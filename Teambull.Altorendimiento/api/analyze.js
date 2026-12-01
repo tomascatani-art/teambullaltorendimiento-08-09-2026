@@ -1,3 +1,5 @@
+import { leerPase, modoSeguro } from "./_pase.js";
+
 // Función serverless de Vercel: puente seguro entre la app (navegador) y la API de Google Gemini.
 // La API key vive acá, en el servidor, protegida como variable de entorno — nunca en el navegador.
 // Gemini tiene una capa gratuita (sin tarjeta de crédito) con límite de pedidos por minuto,
@@ -13,6 +15,13 @@ export default async function handler(req, res) {
     return;
   }
 
+  // Con el modo seguro, solo la usa quien ingresó a la app (si no, cualquiera podría gastar
+  // el cupo gratis de Gemini desde afuera).
+  if (modoSeguro() && !leerPase(req)) {
+    res.status(401).json({ error: "Tenés que ingresar de nuevo." });
+    return;
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     res.status(500).json({ error: "Falta configurar GEMINI_API_KEY en las variables de entorno de Vercel." });
@@ -21,7 +30,7 @@ export default async function handler(req, res) {
 
   try {
     const { content } = req.body || {};
-    if (!content) {
+    if (!Array.isArray(content) || !content.length || content.length > 12) {
       res.status(400).json({ error: "Falta el contenido a analizar." });
       return;
     }

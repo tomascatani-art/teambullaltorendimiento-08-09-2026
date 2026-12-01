@@ -2,6 +2,7 @@
 // Se llama automáticamente desde la app cada vez que se manda un mensaje de chat.
 
 import webpush from "web-push";
+import { leerPase, modoSeguro } from "./_pase.js";
 
 const SUPABASE_URL = "https://phoqazemsipnxibpxboq.supabase.co";
 // Con el modo seguro activo, team_data solo se puede leer con la clave secreta.
@@ -27,6 +28,13 @@ export default async function handler(req, res) {
       res.status(400).json({ error: "Falta userId (a quién avisarle)." });
       return;
     }
+    // Con el modo seguro, solo manda avisos quien ingresó a la app: el coach a cualquiera, y cada
+    // alumno/a solo al coach. Así nadie de afuera puede mandarles notificaciones falsas a los chicos.
+    if (modoSeguro()) {
+      const pase = leerPase(req);
+      if (!pase) { res.status(401).json({ error: "Tenés que ingresar de nuevo." }); return; }
+      if (pase.r !== "coach" && userId !== "coach") { res.status(403).json({ error: "No podés mandarle avisos a esa persona." }); return; }
+    }
 
     const subRes = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
@@ -38,7 +46,8 @@ export default async function handler(req, res) {
       return;
     }
 
-    const payload = JSON.stringify({ title: title || "Team Bull", body: body || "", url: url || "/" });
+    const destino = typeof url === "string" && url.startsWith("/") && !url.startsWith("//") ? url : "/"; // solo dentro de la app
+    const payload = JSON.stringify({ title: String(title || "Team Bull").slice(0, 120), body: String(body || "").slice(0, 500), url: destino });
     let sent = 0;
     const vencidas = [];
 
