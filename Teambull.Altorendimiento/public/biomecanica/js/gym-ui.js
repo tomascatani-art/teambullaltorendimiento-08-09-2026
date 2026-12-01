@@ -3,7 +3,7 @@
 import { store } from './store.js';
 import { readFrameTimes, probeFrameTimes } from './pose.js';
 import { seekVideo } from './clip.js';
-import { trackForward } from './track.js';
+import { trackForward, cutPatch, matchPatch } from './track.js';
 import { openLink, newCode } from './gym-link.js';
 import { fpsHint, fpsVerdict, GUIDE, halfFrameMs, jumpErrCm } from './fpsguide.js';
 import { unlock, beep } from './beep.js';
@@ -32,6 +32,7 @@ export const JUMPS = {
 let H = null, ready = false;
 const S = { mode: 'bar', sound: true, live: null, file: null, url: null, times: null, frameDur: 1 / 30, W: 0, Hh: 0, tool: null, scale: null, scalePts: [], pts: [], res: null, abort: null, jumps: [], marks: {}, hint: '', auto: null, lupa: false, lupaPt: null, zoom: 1, zv: null, zm: null, disco: null, recorte: null, comprimido: '', evId: null, date: '', keepVid: true, sesion: [], rango: { a: null, b: null } };
 const video = () => $('gy-video'), overlay = () => $('gy-overlay');
+window.__swimGym = S; // para las pruebas automáticas
 // Deshacer: copia de lo marcado antes de cada cambio (disco, punto seguido, correcciones, saltos)
 const hist = [];
 function snap() {
@@ -313,6 +314,13 @@ function onTap(e) {
       if (S.scale && seguirAlMarcar()) { const [a, c] = S.scalePts; arrancarSeguimiento([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]); return; }
     }
     panel(); draw();
+  } else if (S.tool === 'disco-toque') {
+    // un toque en el centro: el círculo se ajusta solo al borde del disco (después se confirma con «Listo»)
+    const fit = medirDisco(p);
+    S.disco = fit || { x: p[0], y: p[1], r: S.W * 0.12 / (S.zoom || 1) };
+    S.tool = 'disco';
+    S.hint = fit ? 'Lo medí solo: fijate que el círculo coincida con el borde del disco y tocá «✓ Listo, es el disco».' : 'No pude medirlo solo: ajustá el círculo al borde del disco y tocá «✓ Listo, es el disco».';
+    panel(); draw();
   } else if (S.tool === 'center') { snap(); S.tool = null; if (S.live) liveTrack(p); else track(p); }
   else if (S.tool === 'fix') {
     snap();
@@ -529,6 +537,137 @@ function gestos() {
   }, { passive: false });
 }
 
+
+// ---------- disco automático ----------
+// Cuadro actual del video en grises, a la escala sc.
+function grisDe(sc) {
+  const w = Math.max(8, Math.round(S.W * sc)), h = Math.max(8, Math.round(S.Hh * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(video(), 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, G = new Float32Array(w * h);
+  for (let k = 0, q = 0; k < G.length; k++, q += 4) G[k] = 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2];
+  return { G, w, h };
+}
+// Medir el disco con un toque en su centro: desde ese punto se buscan bordes en 64 direcciones y se
+// elige el círculo que más direcciones comparten (ajustando un poco el centro). Entre los círculos que
+// casi empatan se queda con el más grande: el borde de afuera del disco, no los anillos de adentro.
+function medirDisco(p) {
+  try {
+    const sc = Math.min(1, 640 / Math.max(S.W, S.Hh)), { G, w, h } = grisDe(sc);
+    const at = (x, y) => { const xi = Math.min(w - 2, Math.max(0, x | 0)), yi = Math.min(h - 2, Math.max(0, y | 0)), fx = x - xi, fy = y - yi, i = yi * w + xi; return G[i] * (1 - fx) * (1 - fy) + G[i + 1] * fx * (1 - fy) + G[i + w] * (1 - fx) * fy + G[i + w + 1] * fx * fy; };
+    const N = 64, rmin = 6, rmax = Math.floor(0.45 * Math.min(w, h)), c0 = [p[0] * sc, p[1] * sc];
+    let mejor = null;
+    const cands = [];
+    for (let dy = -12; dy <= 12; dy += 3) for (let dx = -12; dx <= 12; dx += 3) {
+      const cx = c0[0] + dx, cy = c0[1] + dy, sup = new Float32Array(rmax + 2);
+      for (let a = 0; a < N; a++) {
+        const ca = Math.cos(2 * Math.PI * a / N), sa = Math.sin(2 * Math.PI * a / N), prof = new Float32Array(rmax + 3), dr = new Float32Array(rmax + 2);
+        for (let r = 0; r <= rmax + 2; r++) prof[r] = at(cx + ca * r, cy + sa * r);
+        let mx = 0;
+        for (let r = rmin; r <= rmax; r++) { dr[r] = Math.abs(prof[r + 1] - prof[r - 1]); if (dr[r] > mx) mx = dr[r]; }
+        if (mx < 8) continue; // sin bordes en esta dirección
+        for (let r = rmin; r <= rmax; r++) if (Math.max(dr[r - 1] || 0, dr[r], dr[r + 1] || 0) >= 0.4 * mx) sup[r]++;
+      }
+      for (let r = rmin; r <= rmax; r++) { cands.push({ x: cx, y: cy, r, s: sup[r] }); if (!mejor || sup[r] > mejor.s) mejor = { x: cx, y: cy, r, s: sup[r] }; }
+    }
+    if (!mejor || mejor.s < 0.5 * N) return null;
+    const ok = cands.filter(c => c.s >= Math.max(0.5 * N, 0.8 * mejor.s));
+    let g = ok.reduce((a, c) => (c.r > a.r || (c.r === a.r && c.s > a.s) ? c : a), ok[0]);
+    // afinado: en cada dirección el punto de borde más fuerte cerca de ese radio, y un círculo
+    // ajustado a esos puntos (dos vueltas, descartando los que quedan lejos)
+    let c = { x: g.x, y: g.y, r: g.r };
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      const pts = [];
+      for (let a = 0; a < 128; a++) {
+        const ca = Math.cos(2 * Math.PI * a / 128), sa = Math.sin(2 * Math.PI * a / 128);
+        // el borde más de afuera que sea fuerte (no un anillo de adentro del disco)
+        const rs = [], ds = [];
+        for (let r = Math.max(rmin, c.r - 4); r <= Math.min(rmax, c.r + 6); r += 0.5) { rs.push(r); ds.push(Math.abs(at(c.x + ca * (r + 1), c.y + sa * (r + 1)) - at(c.x + ca * (r - 1), c.y + sa * (r - 1)))); }
+        const mx = Math.max(...ds);
+        if (mx < 12) continue;
+        let k = -1;
+        for (let i = ds.length - 1; i >= 0; i--) if (ds[i] >= 0.6 * mx && (i === ds.length - 1 || ds[i] >= ds[i + 1]) && (i === 0 || ds[i] >= ds[i - 1])) { k = i; break; }
+        if (k >= 0) pts.push([c.x + ca * rs[k], c.y + sa * rs[k]]);
+      }
+      const res = pts.map(q => Math.abs(Math.hypot(q[0] - c.x, q[1] - c.y) - c.r)).sort((a, b) => a - b);
+      const lim = Math.max(1.5, 2.5 * (res[res.length >> 1] || 0));
+      const usar = pts.filter(q => Math.abs(Math.hypot(q[0] - c.x, q[1] - c.y) - c.r) <= lim);
+      if (usar.length < 40) break;
+      // círculo por mínimos cuadrados (Kåsa): x² + y² + D x + E y + F = 0
+      let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sz = 0, sxz = 0, syz = 0; const n = usar.length;
+      for (const [x, y] of usar) { const z = x * x + y * y; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; sz += z; sxz += x * z; syz += y * z; }
+      const M = [[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]], v = [-sxz, -syz, -sz];
+      const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+      const d0 = det(M); if (Math.abs(d0) < 1e-9) break;
+      const col = (k) => M.map((row, i) => row.map((x, j) => (j === k ? v[i] : x)));
+      const D = det(col(0)) / d0, E = det(col(1)) / d0, F = det(col(2)) / d0;
+      const nc = { x: -D / 2, y: -E / 2, r: Math.sqrt(D * D / 4 + E * E / 4 - F) };
+      if (!Number.isFinite(nc.r) || Math.hypot(nc.x - g.x, nc.y - g.y) > 10 || Math.abs(nc.r - g.r) > 8) break;
+      c = nc;
+    }
+    return { x: c.x / sc, y: c.y / sc, r: c.r / sc };
+  } catch { return null; }
+}
+// Al empezar a seguir el disco en vivo se guarda cómo se ve su centro (la punta de la barra, que no
+// cambia aunque el disco gire). En la serie siguiente se lo busca solo en la imagen: primero cerca de
+// donde estaba y, si no está, en todo el cuadro.
+function guardarMolde(G, w, h, p, sc) {
+  const rk = S.scale ? (S.scale.px / 2) * sc : 20;
+  S.moldeDisco = { G, w, h, p, sc, half: Math.max(5, Math.round(0.45 * rk)) };
+}
+function achicar(G, w, h) {
+  const w2 = w >> 1, h2 = h >> 1, R = new Float32Array(w2 * h2);
+  for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { const i = 2 * y * w + 2 * x; R[y * w2 + x] = (G[i] + G[i + 1] + G[i + w] + G[i + w + 1]) / 4; }
+  return { G: R, w: w2, h: h2 };
+}
+function buscarDisco() {
+  const m = S.moldeDisco;
+  if (!m || !S.W) return null;
+  try {
+    const fr = grisDe(m.sc), T = cutPatch(m.G, m.w, m.h, m.p[0], m.p[1], m.half);
+    const ult = S.pts[S.pts.length - 1], cerca = ult ? [ult.x * m.sc, ult.y * m.sc] : m.p;
+    let r = matchPatch(fr.G, fr.w, fr.h, T, m.half, cerca[0], cerca[1], Math.round(m.half * 6), true);
+    if (r.score < 0.7) {
+      const a = achicar(m.G, m.w, m.h), b = achicar(fr.G, fr.w, fr.h), h2 = Math.max(3, m.half >> 1);
+      const g = matchPatch(b.G, b.w, b.h, cutPatch(a.G, a.w, a.h, m.p[0] / 2, m.p[1] / 2, h2), h2, b.w / 2, b.h / 2, Math.max(b.w, b.h));
+      r = matchPatch(fr.G, fr.w, fr.h, T, m.half, g.x * 2, g.y * 2, 4, true);
+    }
+    return r.score >= 0.6 ? [r.x / m.sc, r.y / m.sc] : null;
+  } catch { return null; }
+}
+
+// Al terminar una serie en vivo sin cortar la cámara: queda guardada en la sesión y la pantalla del
+// deportista pasa sola a la siguiente (esperando la primera repetición).
+function cerrarSerieVivo() {
+  const L = S.live;
+  if (!L || S.rango.a == null) return;
+  const u = S.pts[S.pts.length - 1];
+  if (u) S.rango = { ...S.rango, b: u.t };
+  compute();
+  if (serieValida()) S.sesion.push(serieActual());
+  S.res = null; S.rango = { a: null, b: null }; L.sentKey = null;
+  S.pts = S.pts.slice(-2); // el recorrido de la serie anterior ya no se dibuja
+}
+async function empezarSerieVivo() {
+  const L = S.live;
+  if (!L || L.done) return;
+  unlock();
+  if (S.rango.a != null) { if (!(S.res?.reps?.length)) return; cerrarSerieVivo(); }
+  if (!S.abort) {
+    // se perdió el disco entre series (se tapó al apoyar la barra): se lo busca solo
+    const p = buscarDisco();
+    if (!p) { S.tool = 'center'; S.hint = 'No encontré el disco: tocá su centro y después «▶ Empieza la serie».'; sendState(true); panel(); draw(); return; }
+    S.tool = null; S.iniPendiente = true;
+    liveTrack(p);
+  } else {
+    const u = S.pts[S.pts.length - 1];
+    S.rango = { a: u ? u.t : 0, b: null };
+  }
+  S.hint = `Serie ${S.sesion.length + 1}: contando. Para la próxima tocá «▶ Empieza la serie ${S.sesion.length + 2}» y para cortar, «Terminar la serie».`;
+  sendState(true); liveUpdate(true); panel();
+}
+
 // Recortar: la barra del video y la reproducción quedan solo en el tramo del salto.
 function recortar(r) {
   const pl = $('gy-player');
@@ -693,7 +832,7 @@ async function startLive(seguir = null) {
   S.live.rec = grabarVivo(stream, S.live);
   S.file = { name: 'en vivo' }; S.times = null; S.grabado = null; S.W = v.videoWidth; S.Hh = v.videoHeight;
   S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.tool = 'scale'; S.hint = ''; hist.length = 0; S.evId = null; S.rango = { a: null, b: null };
-  if (seguir?.scale) { S.scale = seguir.scale; S.scalePts = seguir.scalePts; S.tool = 'center'; S.hint = `Serie ${S.sesion.length + 1}: con la barra quieta, tocá el centro del disco.`; }
+  if (seguir?.scale) { S.scale = seguir.scale; S.scalePts = seguir.scalePts; S.tool = 'center'; S.hint = `Serie ${S.sesion.length + 1}: con la barra quieta, tocá el centro del disco.`; setTimeout(() => { if (S.live && !S.live.done && S.tool === 'center' && !S.abort) { const p = buscarDisco(); if (p) { S.tool = null; liveTrack(p); } } }, 700); }
   $('gy-stage').style.aspectRatio = `${S.W} / ${S.Hh}`; $('gy-stage').style.setProperty('--ar', S.W / S.Hh);
   $('gy-work').hidden = false;
   panel();
@@ -815,17 +954,18 @@ async function liveTrack(p0) {
     cx.drawImage(v, 0, 0, Wk, Hk);
     const d = cx.getImageData(0, 0, Wk, Hk).data, G = new Float32Array(Wk * Hk);
     for (let k = 0, q = 0; k < G.length; k++, q += 4) G[k] = 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2];
+    if (i === 0) guardarMolde(G, Wk, Hk, [p0[0] * sc, p0[1] * sc], sc);
     return { G, w: Wk, h: Hk };
   };
   S.res = S.pts.length ? S.res : null;
   S.abort = new AbortController();
-  S.hint = S.rango.a == null ? 'Sigo el disco. Tocá «▶ Empieza la serie» justo antes de la primera repetición: recién ahí cuento.' : 'Siguiendo el disco en vivo…'; panel();
+  if (!S.iniPendiente) S.hint = S.rango.a == null ? 'Sigo el disco. Tocá «▶ Empieza la serie» justo antes de la primera repetición: recién ahí cuento.' : 'Siguiendo el disco en vivo…'; panel();
   let first = true, k0 = 0, res;
   try {
     res = await trackForward(getGray, 0, [p0[0] * sc, p0[1] * sc], {
-      maxFrames: 60 * 600, half: M.half, search: M.search, minScore: M.minScore, subpixel: true, signal: S.abort.signal,
+      maxFrames: 60 * 3600, half: M.half, search: M.search, minScore: M.minScore, subpixel: true, signal: S.abort.signal,
       onPoint: (pt, k) => {
-        if (first) { S.pts.push({ t: times[0], x: p0[0], y: p0[1] }); first = false; }
+        if (first) { S.pts.push({ t: times[0], x: p0[0], y: p0[1] }); first = false; if (S.iniPendiente) { S.iniPendiente = false; S.rango = { a: times[0], b: null }; } }
         S.pts.push({ t: times[pt.i], x: pt.x / sc, y: pt.y / sc });
         if (k - k0 >= 5) { k0 = k; liveUpdate(); } // unas 6 veces por segundo a 30 cuadros
       },
@@ -978,7 +1118,7 @@ function endLive() {
 
 function stopLive() {
   if (S.liveFin) { S.liveFin.link?.close(); S.liveFin = null; }
-  S.grabado = null; S.sesion = [];
+  S.grabado = null; S.sesion = []; S.moldeDisco = null; S.iniPendiente = false;
   const L = S.live;
   if (!L) return;
   if (!L.done) { L.done = true; S.abort?.abort(); try { L.rec?.r.stop(); } catch {} L.stream.getTracks().forEach(tr => tr.stop()); L.peer?.close(); }
@@ -1009,18 +1149,21 @@ function renderTools() {
   if (S.mode === 'bar') {
     const tracking = !!S.abort, done = !!S.live?.done;
     if (S.tool === 'disco') h += b('gy-disco-ok', '✓ Listo, es el disco', { primary: true }) + b('gy-scale', 'Cancelar');
+    else if (S.tool === 'disco-toque') h += b('gy-scale', 'Cancelar');
     else if (!done) h += b('gy-scale', S.scale ? 'Disco ✓' : '1 · Marcar disco', { primary: !S.scale });
     if (tracking) h += b('gy-stop', 'Detener', { primary: true });
-    else if (!done && S.tool !== 'disco') h += b('gy-center', S.tool === 'center' ? 'Tocá el centro…' : S.pts.length ? (S.live ? 'Tocar el centro de nuevo' : 'Tocar el centro') : '2 · Seguir la barra', { on: S.tool === 'center', primary: !!S.scale && !S.pts.length });
+    else if (!done && S.tool !== 'disco' && S.tool !== 'disco-toque') h += b('gy-center', S.tool === 'center' ? 'Tocá el centro…' : S.pts.length ? (S.live ? 'Tocar el centro de nuevo' : 'Tocar el centro') : '2 · Seguir la barra', { on: S.tool === 'center', primary: !!S.scale && !S.pts.length });
     if (S.pts.length > 1 && !S.live && !tracking) {
       h += b('gy-fix', S.tool === 'fix' ? 'Listo' : 'Corregir punto', { on: S.tool === 'fix' });
       h += b('gy-from', 'Seguir desde acá', { attr: curPoint() ? '' : ' disabled title="En este cuadro no hay punto: tocá el centro"' });
     }
-    if (S.live && !done && tracking && S.rango.a == null) h += b('gy-ini-vivo', '▶ Empieza la serie', { primary: true });
+    const nSerie = S.sesion.length + 1;
+    if (S.live && !done && S.scale && S.rango.a == null && (tracking || S.moldeDisco)) h += b('gy-ini-vivo', nSerie > 1 ? `▶ Empieza la serie ${nSerie}` : '▶ Empieza la serie', { primary: true });
+    else if (S.live && !done && S.rango.a != null && S.res?.reps?.length) h += b('gy-ini-vivo', `▶ Empieza la serie ${nSerie + 1}`, { primary: true });
     if ((S.zoom || 1) > 1 && !S.live) h += b('gy-zoom-off', `🔍 ${fmtZoom()} · Quitar zoom`, { on: true });
     if (S.live && !done) h += b('gy-live-sound', S.sound ? 'Sonido ✓' : 'Sin sonido', { on: S.sound }) + b('gy-live-end', 'Terminar la serie', { primary: true });
     if (finVivo() && !tracking) h += b('gy-otra-serie', 'Siguiente serie ▶', { primary: true });
-    tip = S.tool === 'disco' ? 'Arrastrá el círculo hasta el disco y agrandalo o achicalo con dos dedos (o desde el punto del borde) hasta que coincida con el borde del disco.'
+    tip = S.tool === 'disco-toque' ? 'Tocá el centro del disco: lo mido solo.' : S.tool === 'disco' ? 'Arrastrá el círculo hasta el disco y agrandalo o achicalo con dos dedos (o desde el punto del borde) hasta que coincida con el borde del disco.'
       : S.tool === 'center' ? 'Tocá el centro del disco.'
       : S.tool === 'fix' ? 'Arrastrá el punto naranja al centro del disco (o tocá donde va). Pasá de cuadro con ◀ ▶ y corregí los que haga falta.'
       : !S.scale && !S.live ? 'Con dos dedos podés hacer zoom sobre el video; con un dedo lo movés.'
@@ -1251,8 +1394,11 @@ function fvHtml() {
 function bindPanel() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('gy-scale', () => {
-    if (S.tool === 'disco') { S.tool = null; S.disco = null; panel(); draw(); return; }
-    S.tool = 'disco'; if (!S.live) video().pause();
+    if (S.tool === 'disco' || S.tool === 'disco-toque') { S.tool = null; S.disco = null; panel(); draw(); return; }
+    if (!S.live) video().pause();
+    // la primera vez: un toque en el centro y el círculo se ajusta solo
+    if (S.scalePts.length !== 2) { S.tool = 'disco-toque'; S.disco = null; S.hint = 'Tocá el centro del disco: lo mido solo.'; panel(); draw(); return; }
+    S.tool = 'disco';
     // arranca con el círculo anterior, o uno mediano en el centro de lo que se ve
     if (S.scalePts.length === 2) { const [a, c] = S.scalePts; S.disco = { x: (a[0] + c[0]) / 2, y: (a[1] + c[1]) / 2, r: Math.hypot(c[0] - a[0], c[1] - a[1]) / 2 }; }
     else { const v = centroVisible(); S.disco = { x: v[0], y: v[1], r: S.W * 0.12 / (S.zoom || 1) }; }
@@ -1285,13 +1431,7 @@ function bindPanel() {
   on('gy-rango-borrar', () => { snap(); S.rango = { a: null, b: null }; S.hint = 'Se quitaron las marcas de inicio y fin.'; compute(); panel(); draw(); });
   document.querySelectorAll('[data-gyir]').forEach(b => b.onclick = () => { const t = S.rango[b.dataset.gyir]; if (t != null) { video().pause(); seekFrame(frameAt(t + 1e-4)); } });
   on('gy-fin', () => { video().pause(); marcarRango('b'); });
-  on('gy-ini-vivo', () => {
-    if (!S.live || S.live.done) return;
-    const u = S.pts[S.pts.length - 1];
-    S.rango = { a: u ? u.t : 0, b: null };
-    S.hint = 'Contando desde ahora. Al terminar la última repetición tocá «Terminar la serie».';
-    unlock(); liveUpdate(true); panel();
-  });
+  on('gy-ini-vivo', () => empezarSerieVivo());
   const pl = $('gy-plate');
   if (pl) pl.onchange = () => { if (S.scalePts.length === 2) { S.scale = barScale(S.scalePts[0], S.scalePts[1], num(pl.value) / 1000); compute(); panel(); } };
   document.querySelectorAll('[data-gyrep]').forEach(b => b.onclick = () => { if (S.live) return; const r = S.res.reps[+b.dataset.gyrep - 1]; video().pause(); seekFrame(frameAt(r.t0)); });

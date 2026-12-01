@@ -117,7 +117,7 @@ function render(st) {
   const last = reps[reps.length - 1];
   const big = $('gy-show-big'), zone = $('gy-show-zone'), rep = $('gy-show-rep'), list = $('gy-show-list');
   const ex = EXERCISES[st?.ex]?.label || '';
-  rep.textContent = last ? `${st.serie > 1 ? `Serie ${st.serie} · ` : ''}Rep ${last.n}${ex ? ' · ' + ex : ''}${Number.isFinite(st.load) ? ` · ${f(st.load, 1)} kg` : ''}` : st ? (st.done ? 'Serie terminada' : 'Esperando la primera repetición…') : (X.link ? 'Esperando la serie del celular…' : 'Escribí el código que muestra el celular (después queda guardado)');
+  rep.textContent = last ? `${st.serie > 1 ? `Serie ${st.serie} · ` : ''}Rep ${last.n}${ex ? ' · ' + ex : ''}${Number.isFinite(st.load) ? ` · ${f(st.load, 1)} kg` : ''}` : st ? (st.done ? 'Serie terminada' : `${st.serie > 1 ? `Serie ${st.serie} · ` : ''}Esperando la primera repetición…`) : (X.link ? 'Esperando la serie del celular…' : 'Escribí el código que muestra el celular (después queda guardado)');
   big.innerHTML = last ? `${f(last.mv)}<small> m/s</small>` : '–';
   const z = last ? zoneOf(last.mv) : null;
   // en qué fase está trabajando según la velocidad (tabla de Prilepin y su adaptación a la práctica)
