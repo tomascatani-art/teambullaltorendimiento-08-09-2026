@@ -937,6 +937,20 @@ const SINONIMOS_EJERCICIO = [
   ["arranque", ["snatch", "power snatch"]],
   ["prensa", ["prensa de piernas", "prensa 45", "leg press"]],
 ];
+// ¿Ya está este ejercicio en la biblioteca? Sin fijarse en mayúsculas, acentos ni espacios de más,
+// y un ejercicio con variante ("Jalón al pecho — Agarre supino") cuenta si el ejercicio base está.
+function estaEnBiblioteca(nombre) {
+  const n = String(nombre || "").trim();
+  if (!n) return true;
+  const base = n.split(/\s[—–-]\s/)[0].trim();
+  if (_clavesBiblioteca.n !== EXERCISES.length) {
+    const set = new Set();
+    EXERCISES.forEach((e) => { const nom = String(e.nombre || ""); set.add(limpiarNombreEjercicio(nom)); set.add(limpiarNombreEjercicio(nom.split(/\s[—–-]\s/)[0])); });
+    _clavesBiblioteca.n = EXERCISES.length; _clavesBiblioteca.set = set;
+  }
+  return _clavesBiblioteca.set.has(limpiarNombreEjercicio(n)) || _clavesBiblioteca.set.has(limpiarNombreEjercicio(base));
+}
+const _clavesBiblioteca = { n: -1, set: new Set() };
 function limpiarNombreEjercicio(s) {
   return normalizarTexto(s)
     .replace(/[^a-z0-9ñ ]+/g, " ")
@@ -3023,7 +3037,7 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
   // Si el nombre que escribiste no existe en la biblioteca general, ofrecemos guardarlo ahí también
   // (con un toque, opcional) — así queda disponible para cualquier otro plan en el futuro.
   const nombreLimpio = fila.nombre.trim();
-  const yaEnBiblioteca = !nombreLimpio || EXERCISES.some((e) => e.nombre.toLowerCase() === nombreLimpio.toLowerCase());
+  const yaEnBiblioteca = estaEnBiblioteca(nombreLimpio);
   const guardarEnBiblioteca = () => {
     onAddToLibrary({ id: uid(), nombre: nombreLimpio, categoria: "Otro", emoji: fila.emoji || "⭐", color: "#7DD6C0", material: "Sin especificar", dificultad: "Intermedio", video: fila.video || `https://www.youtube.com/results?search_query=${encodeURIComponent(nombreLimpio + " técnica")}`, custom: true });
   };
@@ -3253,7 +3267,7 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
   );
 }
 
-function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, historialRMAlumno, onConfirmarRM, notasAlumno, nombreAlumno, onResponderNota, onCopiarDia }) {
+function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, historialRMAlumno, rmPrincipal, onConfirmarRM, notasAlumno, nombreAlumno, onResponderNota, onCopiarDia }) {
   const [warmPicking, setWarmPicking] = useState(false);
   const [dragIdx, setDragIdx] = useState(null);
   // Días minimizados en el editor (para no tener que subir y bajar tanto).
@@ -3352,7 +3366,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
       <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 700, marginBottom: 8 }}>ENTRADA EN CALOR</div>
       {plan.calentamiento.map((w, wi) => {
         const nombreLimpioW = (w.nombre || "").trim();
-        const yaEnBibliotecaW = !nombreLimpioW || EXERCISES.some((e) => e.nombre.toLowerCase() === nombreLimpioW.toLowerCase());
+        const yaEnBibliotecaW = estaEnBiblioteca(nombreLimpioW);
         const ultimoW = wi === plan.calentamiento.length - 1;
         return (
         <div key={w.id} style={{ display: "flex", gap: 4, alignItems: "stretch", marginBottom: 6 }}>
@@ -3485,6 +3499,8 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
         const pendientes = Object.entries(historialRMAlumno)
           .map(([ejercicio, historial]) => ({ ejercicio, valor: historial && historial.length ? historial[historial.length - 1] : null, existente: plan.rm.find((r) => r.ejercicio && mismoEjercicio(r.ejercicio, ejercicio)) }))
           .filter((p) => p.valor != null && !(p.existente && parseFloat(String(p.existente.valor).replace(",", ".")) === p.valor))
+          // En una rutina extra, el RM que ya está confirmado en la planificación principal no se vuelve a pedir.
+          .filter((p) => !(rmPrincipal || []).some((r) => r.ejercicio && mismoEjercicio(r.ejercicio, p.ejercicio) && parseFloat(String(r.valor).replace(",", ".")) === p.valor))
           // si en el historial hay dos nombres para el mismo RM del plan, se muestra uno solo (el de nombre igual)
           .filter((p, i, arr) => !p.existente || !arr.some((q, j) => j !== i && q.existente && q.existente.id === p.existente.id && (normalizarTexto(q.ejercicio) === normalizarTexto(q.existente.ejercicio) ? normalizarTexto(p.ejercicio) !== normalizarTexto(p.existente.ejercicio) || j < i : j < i && normalizarTexto(p.ejercicio) !== normalizarTexto(p.existente.ejercicio))));
         if (!pendientes.length) return null;
@@ -4735,7 +4751,7 @@ function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
   );
 }
 
-function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onAddAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onToggleFijoPlanSecundario, plantelGrupos, onCrearPlantelGrupo, onRenombrarPlantelGrupo, onEliminarPlantelGrupo, onAsignarPlantelGrupo }) {
+function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onAddAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onPasarExtraAPrincipal, onToggleFijoPlanSecundario, plantelGrupos, onCrearPlantelGrupo, onRenombrarPlantelGrupo, onEliminarPlantelGrupo, onAsignarPlantelGrupo }) {
   const [creando, setCreando] = useState(false);
   const [credencialesNuevas, setCredencialesNuevas] = useState(null);
   const [verBajas, setVerBajas] = useState(false);
@@ -4880,7 +4896,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
       </div>
     );
   }
-  return <AlumnoDetalle alumno={alumno} alumnos={alumnos} templates={templates} onBack={() => setSelectedId(null)} onAsignarPlantilla={onAsignarPlantilla} onCopiarPlan={onCopiarPlan} onCopiarVersionAOtro={onCopiarVersionAOtro} onCopiarSoloCalentamiento={onCopiarSoloCalentamiento} onGuardarComoPlantilla={onGuardarComoPlantilla} onUpdatePlan={onUpdatePlan} onUpdateAlumno={onUpdateAlumno} onDeleteAlumno={() => { onDeleteAlumno(alumno.id); setSelectedId(null); }} onSendMsg={onSendMsg} onGuardarVersion={onGuardarVersion} onRestaurarVersion={onRestaurarVersion} onEliminarVersion={onEliminarVersion} onGuardarHistorialRM={onGuardarHistorialRM} onAddToLibrary={onAddToLibrary} version={version} coaches={coaches} coachIdActual={coachIdActual} onCompartirAlumno={onCompartirAlumno} onDejarDeCompartir={onDejarDeCompartir} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} grupos={grupos} onCompartirGrupo={onCompartirGrupo} onAgregarPlanSecundario={onAgregarPlanSecundario} onQuitarPlanSecundario={onQuitarPlanSecundario} onToggleFijoPlanSecundario={onToggleFijoPlanSecundario} plantelGrupos={plantelGrupos} onAsignarPlantelGrupo={onAsignarPlantelGrupo} />;
+  return <AlumnoDetalle alumno={alumno} alumnos={alumnos} templates={templates} onBack={() => setSelectedId(null)} onAsignarPlantilla={onAsignarPlantilla} onCopiarPlan={onCopiarPlan} onCopiarVersionAOtro={onCopiarVersionAOtro} onCopiarSoloCalentamiento={onCopiarSoloCalentamiento} onGuardarComoPlantilla={onGuardarComoPlantilla} onUpdatePlan={onUpdatePlan} onUpdateAlumno={onUpdateAlumno} onDeleteAlumno={() => { onDeleteAlumno(alumno.id); setSelectedId(null); }} onSendMsg={onSendMsg} onGuardarVersion={onGuardarVersion} onRestaurarVersion={onRestaurarVersion} onEliminarVersion={onEliminarVersion} onGuardarHistorialRM={onGuardarHistorialRM} onAddToLibrary={onAddToLibrary} version={version} coaches={coaches} coachIdActual={coachIdActual} onCompartirAlumno={onCompartirAlumno} onDejarDeCompartir={onDejarDeCompartir} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} grupos={grupos} onCompartirGrupo={onCompartirGrupo} onAgregarPlanSecundario={onAgregarPlanSecundario} onQuitarPlanSecundario={onQuitarPlanSecundario} onPasarExtraAPrincipal={onPasarExtraAPrincipal} onToggleFijoPlanSecundario={onToggleFijoPlanSecundario} plantelGrupos={plantelGrupos} onAsignarPlantelGrupo={onAsignarPlantelGrupo} />;
 }
 
 // Carpeta de mediciones: modal a pantalla completa con todas las fotos guardadas, cada una con su
@@ -4946,7 +4962,7 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
   );
 }
 
-function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onToggleFijoPlanSecundario, plantelGrupos, onAsignarPlantelGrupo }) {
+function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onPasarExtraAPrincipal, onToggleFijoPlanSecundario, plantelGrupos, onAsignarPlantelGrupo }) {
   const [tab, setTab] = useState("plan");
   const [msg, setMsg] = useState("");
   const [busquedaChat, setBusquedaChat] = useState("");
@@ -5065,10 +5081,11 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <PlanEditor
             plan={{ calentamiento: [], dias: [], rm: [], ...p.plan, meta: { ...((p.plan && p.plan.meta) || {}) } }}
             onChange={(pl) => onUpdateAlumno(alumno.id, { planesSecundarios: alumno.planesSecundarios.map((x) => (x.id === p.id ? { ...x, plan: pl } : x)) })}
-            version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} nombreAlumno={alumno.nombre}
+            version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} rmPrincipal={(alumno.plan && alumno.plan.rm) || []} nombreAlumno={alumno.nombre}
           />
           <button onClick={cerrarExtra} className="font-body" style={{ width: "100%", marginTop: 4, background: "#FF6B35", color: "#121017", border: "none", borderRadius: 10, fontWeight: 700, fontSize: 14, padding: 13, cursor: "pointer" }}>✓ Listo, volver al perfil</button>
           <div className="font-body" style={{ color: "#6B6678", fontSize: 10, textAlign: "center", marginTop: 6 }}>Los cambios se guardan solos.</div>
+          {onPasarExtraAPrincipal && <button onClick={() => { if (window.confirm(`¿Pasar "${p.nombre}" a la planificación principal de ${alumno.nombre}?\n\nLa principal que tiene ahora queda guardada en "Versiones guardadas" y la podés deshacer.`)) onPasarExtraAPrincipal(alumno.id, p.id); }} className="font-body" style={{ width: "100%", marginTop: 12, background: "rgba(255,201,74,0.12)", color: "#FFC94A", border: "1px solid #FFC94A", borderRadius: 10, fontWeight: 700, fontSize: 13, padding: 11, cursor: "pointer" }}>⬆ Pasar esta rutina a principal</button>}
         </div>
       </div>
     );
@@ -5319,6 +5336,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                 <button onClick={() => onToggleFijoPlanSecundario(alumno.id, p.id)} title={p.fijo ? "Quitar fija" : "Fijar siempre disponible"} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, padding: 0, color: p.fijo ? "#FFC94A" : "#3A3646", flexShrink: 0 }}>★</button>
                 <span onClick={() => setExtraAbierta(extraAbierta === p.id ? null : p.id)} className="font-body" style={{ flex: "1 1 70px", minWidth: 0, color: p.fijo ? "#FFC94A" : "#7DD6C0", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{p.nombre}{p.fijo && <span className="font-body" style={{ color: "#FFC94A", fontSize: 8, fontWeight: 700 }}> · FIJA</span>}</span>
                 <button onClick={() => setExtraAbierta(extraAbierta === p.id ? null : p.id)} title="Ver y editar los ejercicios de esta rutina" className="font-body" style={{ background: extraAbierta === p.id ? "#FF6B35" : "rgba(255,107,53,0.12)", border: "1px solid #FF6B35", borderRadius: 6, color: extraAbierta === p.id ? "#121017" : "#FF6B35", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>{extraAbierta === p.id ? "▲ Cerrar" : "✎ Ver"}</button>
+                {onPasarExtraAPrincipal && <button onClick={() => { if (window.confirm(`¿Pasar "${p.nombre}" a la planificación principal de ${alumno.nombre}?\n\nLa principal que tiene ahora queda guardada en "Versiones guardadas" y la podés deshacer.`)) onPasarExtraAPrincipal(alumno.id, p.id); }} title="Pasar esta rutina a la planificación principal" className="font-body" style={{ background: "rgba(255,201,74,0.12)", border: "1px solid #FFC94A", borderRadius: 6, color: "#FFC94A", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>⬆ A principal</button>}
                 <button onClick={() => compartirPlan({ ...alumno, nombre: `${alumno.nombre} — ${p.nombre}`, plan: { meta: {}, calentamiento: [], dias: [], rm: [], ...p.plan, meta: { ...((p.plan && p.plan.meta) || {}) } } })} title="Compartir solo esta rutina (PDF / WhatsApp)" className="font-body" style={{ background: "rgba(125,214,192,0.12)", border: "1px solid #7DD6C0", borderRadius: 6, color: "#7DD6C0", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>📤 Compartir</button>
                 <button onClick={() => { if (window.confirm(`¿Eliminar la planificación "${p.nombre}"? Esta acción no se puede deshacer.`)) onQuitarPlanSecundario(alumno.id, p.id); }} className="font-body" style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 12, cursor: "pointer", padding: "0 2px", lineHeight: 1, flexShrink: 0 }}>✕</button>
               </div>
@@ -10163,14 +10181,14 @@ export default function GymPlannerCoachApp() {
   // una foto de cómo estaba antes. El botón flotante (siempre visible, no hay que scrollear)
   // permite revertir esa última acción con un toque.
   const [lastUndo, setLastUndo] = useState(null);
-  const guardarParaDeshacer = (alumnoId, label) => {
+  const guardarParaDeshacer = (alumnoId, label, conExtras = false) => {
     const actual = alumnos.find((a) => a.id === alumnoId);
     if (!actual) return;
-    setLastUndo({ alumnoId, planAnterior: actual.plan, label });
+    setLastUndo({ alumnoId, planAnterior: actual.plan, label, ...(conExtras ? { extrasAnteriores: actual.planesSecundarios, historialAnterior: actual.historialPlanes } : {}) });
   };
   const deshacerUltimaAccion = () => {
     if (!lastUndo) return;
-    setAlumnos((prev) => prev.map((a) => (a.id === lastUndo.alumnoId ? { ...a, plan: lastUndo.planAnterior } : a)));
+    setAlumnos((prev) => prev.map((a) => (a.id === lastUndo.alumnoId ? { ...a, plan: lastUndo.planAnterior, ...(lastUndo.extrasAnteriores ? { planesSecundarios: lastUndo.extrasAnteriores, historialPlanes: lastUndo.historialAnterior } : {}) } : a)));
     setLastUndo(null);
   };
 
@@ -10207,6 +10225,29 @@ export default function GymPlannerCoachApp() {
   // La alumna la va a poder ver aparte, sin que le pise el plan de entrenamiento activo.
   const agregarPlanSecundario = (alumnoId, nombre, plan) => {
     setAlumnos((prev) => prev.map((a) => (a.id === alumnoId ? { ...a, planesSecundarios: [...a.planesSecundarios, { id: uid(), nombre, plan: clonarPlan(plan), fijo: false }] } : a)));
+  };
+  // Pasa una rutina extra a ser la planificación principal. La principal que tenía queda guardada en
+  // "Versiones guardadas" (como cuando se le asigna una plantilla) y se puede deshacer con el botón.
+  // Los RM son los de la persona: se mantienen los del plan principal y se suman los de la extra.
+  const pasarExtraAPrincipal = (alumnoId, planId) => {
+    const a0 = alumnos.find((a) => a.id === alumnoId);
+    const ex = a0 && (a0.planesSecundarios || []).find((p) => p.id === planId);
+    if (!ex) return;
+    guardarParaDeshacer(alumnoId, `Pasaste "${ex.nombre}" a principal de ${a0.nombre}`, true);
+    setAlumnos((prev) => prev.map((a) => {
+      if (a.id !== alumnoId) return a;
+      const nuevo = clonarPlan({ meta: {}, calentamiento: [], dias: [], rm: [], ...ex.plan, meta: { ...((ex.plan && ex.plan.meta) || {}) } });
+      const rm = ((a.plan && a.plan.rm) || []).map((r) => ({ ...r }));
+      (nuevo.rm || []).forEach((r) => {
+        const igual = rm.find((x) => normalizarTexto(x.ejercicio || "").trim() === normalizarTexto(r.ejercicio || "").trim() || mismoEjercicio(x.ejercicio, r.ejercicio));
+        if (!igual) rm.push({ ...r });
+        else if (!String(igual.valor || "").trim() && String(r.valor || "").trim()) igual.valor = r.valor;
+      });
+      const metaVieja = (a.plan && a.plan.meta) || {};
+      const meta = { ...nuevo.meta, masaAdiposa: nuevo.meta.masaAdiposa || metaVieja.masaAdiposa || "", masaMuscular: nuevo.meta.masaMuscular || metaVieja.masaMuscular || "" };
+      return { ...conPlanAnteriorGuardado(a, `antes de pasar ${ex.nombre} a principal`), plan: { ...nuevo, meta, rm }, planesSecundarios: (a.planesSecundarios || []).filter((p) => p.id !== planId) };
+    }));
+    registrarActividad(`pasó "${ex.nombre}" a principal de ${a0.nombre}`);
   };
   const quitarPlanSecundario = (alumnoId, planId) => {
     setAlumnos((prev) => prev.map((a) => (a.id === alumnoId ? { ...a, planesSecundarios: a.planesSecundarios.filter((p) => p.id !== planId) } : a)));
@@ -10534,7 +10575,7 @@ export default function GymPlannerCoachApp() {
     // plantillas personalizadas, solo puede armar las suyas.
     const templatesVisibles = templates.filter((t) => t.coachIds == null || t.coachIds.includes(session.coachId));
     if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={coachNombre} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} />;
-    else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} />;
+    else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onPasarExtraAPrincipal={pasarExtraAPrincipal} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} />;
     else if (tab === "plantillas") body = <CoachPlantillas templates={templatesVisibles} alumnos={alumnosVisibles} onAsignar={asignarPlantilla} onAgregarPlanSecundario={agregarPlanSecundario} onCrearPlantilla={crearPlantilla} onEditarPlantilla={editarPlantilla} onEliminarPlantilla={eliminarPlantilla} onAddToLibrary={addCustomExercise} version={libVersion} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} coachIdActual={session.coachId} />;
     else if (tab === "biomecanica") body = null;
     else if (tab === "ejercicios") body = <CoachEjercicios onAddExercise={addCustomExercise} version={libVersion} onToggleFav={toggleFavorito} onEditVideo={editarVideoLibreria} onEliminarExercise={eliminarExercise} gruposMuscularesPersonalizados={gruposMuscularesPersonalizados} onAgregarGrupoMuscularPersonalizado={agregarGrupoMuscularPersonalizado} />;
