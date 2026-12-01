@@ -12,38 +12,17 @@
 //   TB_SECRET                  cualquier texto largo y secreto, para firmar los pases
 // Si falta alguna, responde { seguro: false } y la app sigue funcionando como antes.
 
-import crypto from "crypto";
 import zlib from "zlib";
+import { crearPase, leerPase, paseVigente, claveServidor, secreto, bloqueado, anotarFallo, anotarExito, esperar } from "./_pase.js";
 
 const SUPABASE_URL = "https://phoqazemsipnxibpxboq.supabase.co";
 const TABLA = `${SUPABASE_URL}/rest/v1/team_data?id=eq.main`;
 const BACKUPS = `${SUPABASE_URL}/rest/v1/team_data_backups`;
-const DURACION_PASE = 30 * 24 * 60 * 60 * 1000; // 30 días
+const SUSCRIPCIONES = `${SUPABASE_URL}/rest/v1/push_subscriptions`;
 const COPIAS_A_GUARDAR = 60;
 
-const clave = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
-const secreto = () => process.env.TB_SECRET;
+const clave = claveServidor;
 const cabeceras = (extra) => ({ apikey: clave(), Authorization: `Bearer ${clave()}`, ...extra });
-
-// ---------- pases firmados ----------
-const b64 = (s) => Buffer.from(s).toString("base64url");
-const firmar = (txt) => crypto.createHmac("sha256", secreto()).update(txt).digest("base64url");
-function crearPase(rol, id) {
-  const cuerpo = b64(JSON.stringify({ r: rol, i: id, e: Date.now() + DURACION_PASE }));
-  return `${cuerpo}.${firmar(cuerpo)}`;
-}
-function leerPase(req) {
-  const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
-  if (!m) return null;
-  const [cuerpo, firma] = m[1].split(".");
-  if (!cuerpo || !firma) return null;
-  const esperada = firmar(cuerpo);
-  if (firma.length !== esperada.length || !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return null;
-  try {
-    const p = JSON.parse(Buffer.from(cuerpo, "base64url").toString());
-    return p.e > Date.now() ? p : null;
-  } catch { return null; }
-}
 
 // ---------- entrada y salida (comprimidas: los datos pueden pesar varios MB) ----------
 async function leerCuerpo(req) {
@@ -111,6 +90,8 @@ async function copiaDelDia(data, forzar) {
 }
 
 // ---------- lo que ve cada uno ----------
+// Campos de la ficha que solo cambia el coach.
+const DEL_COACH = ["usuario", "password", "coachIds", "cuota", "activo"];
 const sinClaves = ({ password, recoveryPin, ...resto }) => resto;
 function vistaAlumno(data, id) {
   return {
@@ -134,6 +115,7 @@ export default async function handler(req, res) {
         return responder(req, res, 200, { copias: r.ok ? await r.json() : [], tabla: r.ok });
       }
       const data = await leerDatos();
+      if (!paseVigente(pase, data)) return responder(req, res, 401, { seguro: true, error: "Tenés que ingresar de nuevo." });
       return responder(req, res, 200, { seguro: true, data: vista(data, pase), updated_at: versionLeida });
     }
     if (req.method !== "POST") return responder(req, res, 405, { error: "Método no permitido" });
@@ -142,21 +124,30 @@ export default async function handler(req, res) {
     if (cuerpo.accion === "estado") return responder(req, res, 200, { seguro: true });
 
     if (cuerpo.accion === "login") {
-      const data = await leerDatos();
       const u = String(cuerpo.usuario || "").trim(), p = String(cuerpo.password || "").trim();
+      if (bloqueado(req, "login", u)) return responder(req, res, 429, { seguro: true, error: "Demasiados intentos. Esperá 15 minutos y probá de nuevo." });
+      const data = await leerDatos();
       const c = (data?.coaches || []).find((x) => x.usuario === u && x.password === p);
       const a = !c && (data?.alumnos || []).find((x) => x.usuario === u && x.password === p);
-      if (!c && !a) return responder(req, res, 401, { seguro: true, error: "Usuario o contraseña incorrectos." });
+      if (!c && !a) {
+        anotarFallo(req, "login", u);
+        await esperar(700); // cada intento fallido tarda: probar contraseñas al azar se vuelve muy lento
+        return responder(req, res, 401, { seguro: true, error: "Usuario o contraseña incorrectos." });
+      }
+      anotarExito(req, "login", u);
       const pase = c ? { r: "coach", i: c.id } : { r: "athlete", i: a.id };
-      return responder(req, res, 200, { seguro: true, token: crearPase(pase.r, pase.i), rol: pase.r, id: pase.i, data: vista(data, pase), updated_at: versionLeida });
+      return responder(req, res, 200, { seguro: true, token: crearPase(pase.r, pase.i, (c || a).password), rol: pase.r, id: pase.i, data: vista(data, pase), updated_at: versionLeida });
     }
 
     if (cuerpo.accion === "recuperar") {
+      const u = String(cuerpo.usuario || "").trim();
+      if (bloqueado(req, "pin", u)) return responder(req, res, 429, { ok: false, texto: "Demasiados intentos. Esperá 15 minutos y probá de nuevo." });
       const data = await leerDatos();
-      const c = (data?.coaches || []).find((x) => x.usuario === String(cuerpo.usuario || "").trim());
-      if (!c) return responder(req, res, 200, { ok: false, texto: "No existe ese usuario." });
+      const c = (data?.coaches || []).find((x) => x.usuario === u);
+      if (!c) { anotarFallo(req, "pin", u); await esperar(700); return responder(req, res, 200, { ok: false, texto: "No existe ese usuario." }); }
       if (!c.recoveryPin) return responder(req, res, 200, { ok: false, texto: "Ese usuario todavía no configuró un PIN de recuperación.", sinPin: true, telefono: c.telefono || "" });
-      if (c.recoveryPin !== String(cuerpo.pin || "").trim()) return responder(req, res, 200, { ok: false, texto: "El PIN no coincide." });
+      if (c.recoveryPin !== String(cuerpo.pin || "").trim()) { anotarFallo(req, "pin", u); await esperar(700); return responder(req, res, 200, { ok: false, texto: "El PIN no coincide." }); }
+      anotarExito(req, "pin", u);
       return responder(req, res, 200, { ok: true, texto: `Tu contraseña es: ${c.password}` });
     }
 
@@ -167,18 +158,41 @@ export default async function handler(req, res) {
       const nuevo = cuerpo.data;
       if (!nuevo || !Array.isArray(nuevo.alumnos)) return responder(req, res, 400, { error: "Datos inválidos." });
       const actual = await leerDatos();
+      if (!paseVigente(pase, actual)) return responder(req, res, 401, { seguro: true, error: "Tenés que ingresar de nuevo." });
       if (pase.r === "coach") {
         await copiaDelDia(actual, false);
         return responder(req, res, 200, { ok: true, updated_at: await escribirDatos(nuevo) });
       }
-      // alumno/a: solo su propia ficha; usuario, contraseña y coaches los maneja el coach
+      // alumno/a: solo su propia ficha. Lo que maneja el coach (usuario, contraseña, coaches, cuota,
+      // si está activo/a) se toma siempre de la nube: así nadie puede, por ejemplo, sacarse la pausa
+      // por falta de pago tocando la app desde su celular.
       const mio = nuevo.alumnos.find((x) => x.id === pase.i);
       const enNube = (actual?.alumnos || []).find((x) => x.id === pase.i);
       if (!mio || !enNube) return responder(req, res, 403, { error: "No encontramos tu ficha." });
-      const ficha = { ...mio, usuario: enNube.usuario, password: enNube.password, coachIds: enNube.coachIds === undefined ? null : enNube.coachIds };
+      const ficha = { ...mio, id: enNube.id };
+      for (const k of DEL_COACH) { if (k in enNube) ficha[k] = enNube[k]; else delete ficha[k]; }
       const uidMax = Math.max(Number(actual._uidMax) || 0, Number(nuevo._uidMax) || 0);
       const version = await escribirDatos({ ...actual, _uidMax: uidMax, alumnos: actual.alumnos.map((x) => (x.id === pase.i ? ficha : x)) });
       return responder(req, res, 200, { ok: true, updated_at: version });
+    }
+
+    // Guarda el celular de esta persona para mandarle notificaciones. El "a quién" sale del pase,
+    // no de lo que manda la app: nadie puede anotar su celular para recibir los avisos de otro.
+    if (cuerpo.accion === "suscribir") {
+      const sub = cuerpo.subscription;
+      if (!sub || typeof sub.endpoint !== "string" || !/^https:\/\//.test(sub.endpoint)) return responder(req, res, 400, { error: "Suscripción inválida." });
+      const userId = pase.r === "coach" ? "coach" : pase.i;
+      const r = await fetch(`${SUSCRIPCIONES}?on_conflict=endpoint`, {
+        method: "POST",
+        headers: cabeceras({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({ user_id: userId, subscription: sub, endpoint: sub.endpoint }),
+      });
+      if (!r.ok) {
+        // si la tabla no tiene "endpoint" como único, se guarda como fila nueva
+        const r2 = await fetch(SUSCRIPCIONES, { method: "POST", headers: cabeceras({ "Content-Type": "application/json", Prefer: "return=minimal" }), body: JSON.stringify({ user_id: userId, subscription: sub, endpoint: sub.endpoint }) });
+        if (!r2.ok) return responder(req, res, 500, { error: `No se pudo guardar (${r2.status}).` });
+      }
+      return responder(req, res, 200, { ok: true });
     }
 
     if (cuerpo.accion === "restaurar" && pase.r === "coach") {

@@ -8333,7 +8333,7 @@ Sé específico con lo que se ve en la imagen, no genérico. Tono profesional y 
       // el navegador no puede ni debe tener la API key. La función del servidor la guarda de forma segura.
       const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: conPase({ "Content-Type": "application/json" }),
         body: JSON.stringify({ content }),
       });
       let data;
@@ -8766,7 +8766,7 @@ Reglas: "reps" es la cantidad de repeticiones (1 si es una sola) y "metros" la d
   for (let intento = 0; intento < 3; intento++) {
     if (intento) await new Promise((r) => setTimeout(r, 2500 * intento));
     try {
-      const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
+      const res = await fetch("/api/analyze", { method: "POST", headers: conPase({ "Content-Type": "application/json" }), body: JSON.stringify({ content }) });
       let data; try { data = await res.json(); } catch { data = null; }
       if (!res.ok) { ultimoError = (typeof data?.error === "string" ? data.error : data?.error?.message) || `Error ${res.status}`; continue; }
       const txt = (data?.content || []).map((b) => b.text || "").join("\n");
@@ -9324,6 +9324,11 @@ async function activarNotificaciones(userId) {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToUint8Array(VAPID_PUBLIC_KEY) });
     }
 
+    if (MODO_SEGURO) {
+      // con el modo seguro, el servidor anota este celular a nombre de quien ingresó
+      const r = await apiDatos({ accion: "suscribir", subscription: sub.toJSON() });
+      return r.status === 200 && r.json?.ok ? { ok: true } : { ok: false, motivo: r.json?.error || `Error ${r.status}` };
+    }
     await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
@@ -9339,7 +9344,7 @@ async function activarNotificaciones(userId) {
 function enviarNotificacion(userId, title, body) {
   fetch("/api/notify", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: conPase({ "Content-Type": "application/json" }),
     body: JSON.stringify({ userId, title, body }),
   }).catch(() => {}); // si falla, no interrumpe el envío del mensaje en sí
 }
@@ -9416,6 +9421,10 @@ function normalizarDatos(d) {
 const MODO_SEGURO_KEY = "teambull_modo_seguro";
 let MODO_SEGURO = (() => { try { return window.localStorage.getItem(MODO_SEGURO_KEY) === "1"; } catch { return false; } })();
 let PASE = null; // pase firmado que devuelve el servidor al ingresar (solo en memoria)
+// Agrega el pase a un pedido al servidor propio (/api/...), para que sepa quién lo hace.
+function conPase(headers) {
+  return PASE ? { ...headers, Authorization: `Bearer ${PASE}` } : headers;
+}
 // Versión (updated_at) de lo último que este celular trajo o guardó en la nube. Antes de bajar todo
 // se pregunta solo la versión: si nadie cambió nada, no se baja ni se compara nada.
 let VERSION_NUBE = null;
