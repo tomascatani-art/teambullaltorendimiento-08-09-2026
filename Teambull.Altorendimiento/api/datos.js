@@ -50,7 +50,12 @@ export default async function handler(req, res) {
     const cuerpo = await leerCuerpo(req);
     switch (cuerpo.accion) {
       case "estado": return responder(req, res, 200, { seguro: true });
-      case "login": return devolver(req, res, await rpc("tb_login", { p_usuario: String(cuerpo.usuario || ""), p_password: String(cuerpo.password || "") }));
+      case "login": {
+        const r = await rpc("tb_login", { p_usuario: String(cuerpo.usuario || ""), p_password: String(cuerpo.password || "") });
+        // la app ya tiene los datos en el celular: solo necesita el pase y la versión (no bajar varios MB)
+        if (cuerpo.sinDatos && r && typeof r === "object") delete r.data;
+        return devolver(req, res, r);
+      }
       case "recuperar": return responder(req, res, 200, await rpc("tb_recuperar", { p_usuario: String(cuerpo.usuario || ""), p_pin: String(cuerpo.pin || "") }));
       case "guardar": return devolver(req, res, await rpc("tb_guardar", { p_token, p_data: cuerpo.data ?? null }));
       case "restaurar": return devolver(req, res, await rpc("tb_restaurar", { p_token, p_copia: Number(cuerpo.copiaId) || 0 }));
