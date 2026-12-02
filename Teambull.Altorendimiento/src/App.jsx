@@ -8460,7 +8460,7 @@ const BLOQUES_AGUA_BASE = ["Entrada en calor", "Principal", "Vuelta a la calma"]
 const nuevaSerieAgua = () => ({ id: uid(), reps: "1", metros: "", detalle: "" });
 const nuevoPlanAgua = () => ({ id: uid(), titulo: "", fecha: todayISO(), nota: "", bloques: BLOQUES_AGUA_BASE.map((n) => ({ id: uid(), nombre: n, series: [nuevaSerieAgua()] })) });
 const metrosSerieAgua = (s) => (Number(s.reps) || 1) * (Number(s.metros) || 0);
-const metrosBloqueAgua = (b) => (b.series || []).reduce((t, s) => t + metrosSerieAgua(s), 0);
+const metrosBloqueAgua = (b) => (Number(b.vueltas) > 1 ? Number(b.vueltas) : 1) * (b.series || []).reduce((t, s) => t + metrosSerieAgua(s), 0);
 const metrosPlanAgua = (p) => (p.bloques || []).reduce((t, b) => t + metrosBloqueAgua(b), 0);
 const fmtMetros = (m) => `${m.toLocaleString("es-AR")} m`;
 const fechaAgua = (iso) => {
@@ -8521,7 +8521,7 @@ function generarPDFPlanAgua(plan, nombre) {
     lugar(70);
     doc.rect(M, y, ANCHO, 22, C.celeste);
     doc.rect(M, y, 3, 22, C.azul);
-    doc.texto(M + 10, y + 15, pdfCodificar(b.nombre.toUpperCase()), "F2", 10, C.azul);
+    doc.texto(M + 10, y + 15, pdfCodificar(`${b.nombre.toUpperCase()}${Number(b.vueltas) > 1 ? `   x ${b.vueltas} VUELTAS` : ""}`), "F2", 10, C.azul);
     const mb = pdfCodificar(fmtMetros(metrosBloqueAgua(b)));
     doc.texto(M + ANCHO - 8 - pdfAncho(mb, "F2", 10), y + 15, mb, "F2", 10, C.azul);
     y += 22;
@@ -8567,7 +8567,7 @@ function generarPDFPlanAgua(plan, nombre) {
   return doc.generar();
 }
 function htmlPlanAgua(plan, nombre) {
-  const bloques = bloquesConAlgo(plan).map((b) => `<table><tr class="bq"><td colspan="2">${escHTML(b.nombre)}</td><td class="r">${fmtMetros(metrosBloqueAgua(b))}</td></tr>
+  const bloques = bloquesConAlgo(plan).map((b) => `<table><tr class="bq"><td colspan="2">${escHTML(b.nombre)}${Number(b.vueltas) > 1 ? ` &nbsp;× ${b.vueltas} vueltas` : ""}</td><td class="r">${fmtMetros(metrosBloqueAgua(b))}</td></tr>
     <tr class="th"><td>Series</td><td>Dist.</td><td>Descripción</td></tr>` +
     b.series.filter((s) => s.metros || s.detalle).map((s) => `<tr><td class="n">${Number(s.reps) > 1 ? `${s.reps} x` : ""}</td><td class="n">${s.metros ? `${s.metros} m` : ""}</td><td>${escHTML(s.detalle)}</td></tr>`).join("") + `</table>`).join("");
   return `<html><head><meta charset="utf-8"><title>${escHTML(plan.titulo || "Sesión de agua")}</title><style>
@@ -8642,7 +8642,7 @@ function TarjetaPlanAgua({ plan, abierta, onToggle, pie }) {
           {bloquesConAlgo(plan).map((b) => (
             <div key={b.id} style={{ marginTop: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(79,195,247,0.10)", borderLeft: "3px solid #4FC3F7", borderRadius: "0 6px 6px 0", padding: "6px 10px" }}>
-                <span className="font-display" style={{ color: "#4FC3F7", fontSize: 13, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase" }}>{b.nombre}</span>
+                <span className="font-display" style={{ color: "#4FC3F7", fontSize: 13, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase" }}>{b.nombre}{Number(b.vueltas) > 1 ? <span style={{ color: "#F4F1EA", marginLeft: 8 }}>× {b.vueltas} vueltas</span> : null}</span>
                 <span className="font-display" style={{ color: "#4FC3F7", fontSize: 13, fontWeight: 600 }}>{fmtMetros(metrosBloqueAgua(b))}</span>
               </div>
               {b.series.filter((s) => s.metros || s.detalle).map((s, i) => (
@@ -8677,12 +8677,13 @@ const inputAgua = { background: "#26232F", border: "1px solid #322E3D", borderRa
 const NOMBRES_BLOQUE_AGUA = /^(entrada en calor|calentamiento|ec|activaci[oó]n|principal|central|parte principal|bloque|serie principal|vuelta a la calma|vc|aflojar|aflojamiento|enfriamiento|regenerativo|t[eé]cnica|patada|brazada|piernas|brazos|velocidad|sprint|resistencia|aer[oó]bico)\b/i;
 // Lee renglones tipo «4x50 espalda c/1:10», «400 libre», «2 x (4x25 mariposa)», «300m crol».
 function leerRenglonAgua(t) {
-  const linea = t.replace(/[•·\-–*]\s+/, "").replace(/\s+/g, " ").trim();
-  let m = linea.match(/^(\d{1,2})\s*[x×*]\s*\(\s*(\d{1,2})\s*[x×*]\s*(\d{2,4})\s*(?:m|mts?|metros)?\b\.?\s*([^)]*)\)?\s*(.*)$/i);
+  const linea = t.replace(/^[•·\-–*]\s+/, "").replace(/\s+/g, " ").trim();
+  let m = linea.match(/^(\d{1,2})\s*[x×*]\s*\(\s*(\d{1,2})\s*[x×*]\s*(\d{2,4})\s*(?:(?:m|mts?|metros)(?![a-záéíóúñ]))?(?!\d)\.?\s*([^)]*)\)?\s*(.*)$/i);
   if (m) return { reps: String(Number(m[1]) * Number(m[2])), metros: m[3], detalle: `${m[4]} ${m[5]}`.replace(/\s+/g, " ").trim() };
-  m = linea.match(/^(\d{1,3})\s*[x×*]\s*(\d{2,4})\s*(?:m|mts?|metros)?\b\.?\s*[:\-–]?\s*(.*)$/i);
-  if (m) return { reps: m[1], metros: m[2], detalle: m[3].trim() };
-  m = linea.match(/^(\d{2,4})\s*(?:m|mts?|metros)?\b\.?\s*[:\-–]?\s*(.*)$/i);
+  m = linea.match(/^(\d{1,3})\s*[x×*]\s*(\d{2,4})\s*(?:(?:m|mts?|metros)(?![a-záéíóúñ]))?(?!\d)\.?\s*[:\-–]?\s*(.*)$/i);
+  if (m && Number(m[2]) >= 15) return { reps: m[1], metros: m[2], detalle: m[3].trim() }; // «3x6 bb» son brazadas, no metros
+  if (m) return null;
+  m = linea.match(/^(\d{2,4})(?!\s*['":])\s*(?:(?:m|mts?|metros)(?![a-záéíóúñ]))?(?!\d)\.?\s*[:\-–]?\s*(.*)$/i);
   if (m && Number(m[1]) >= 25) return { reps: "1", metros: m[1], detalle: m[2].trim() };
   return null;
 }
@@ -8711,47 +8712,146 @@ function limpiarChatAgua(texto) {
 function prolijoAgua(t) {
   let x = String(t || "").replace(/\s+/g, " ").trim()
     .replace(/(\d)'\s?(\d{2})"?/g, "$1:$2").replace(/(\d)'(?!\d)/g, "$1:00").replace(/(\d)"/g, "$1 s")
-    .replace(/\bc\s?\/\s?/gi, "c/ ").replace(/\s+([,.;])/g, "$1").replace(/^[-–:,.]\s*/, "");
+    .replace(/\bc\s?\/\s?/gi, "c/ ").replace(/\s+([,.;])/g, "$1").replace(/^[-–:,.]\s*/, "").replace(/\s*[\/+]\s*$/, "");
   if (/^[a-záéíóúñ]{1,3}$/i.test(x)) return x.toUpperCase(); // abreviaturas sueltas: «pp» → «PP»
   return x ? x.charAt(0).toUpperCase() + x.slice(1) : "";
 }
+// Deja el texto parejo: saca caracteres invisibles (Google Docs mete muchos) y unifica comillas y tildes
+// de los tiempos (1´30, 50¨, 1’25 → 1'30, 50", 1'25).
+function normalizarTextoAgua(t) {
+  return String(t || "").replace(/[​-‍⁠﻿­]/g, "").replace(/\f/g, "\n").replace(/ /g, " ")
+    .replace(/[´’‘`]{2}/g, '"').replace(/[´’‘`]/g, "'").replace(/[¨”“″]/g, '"').replace(/''/g, '"').replace(/\r/g, "");
+}
 // Un renglón con varias series: «1x200 sensi+1x400 pp» o «4x50 crol 2x100 espalda». El «+» y cada
 // «NxM» arrancan otra serie, salvo dentro de paréntesis («4x100 (50 crol + 50 espalda)»).
-function partirRenglonAgua(l) {
+function partirRenglonAgua(l0) {
+  const l = String(l0).replace(/([a-záéíóúñ])(\d{1,3}\s*[x×]\s*\d{2,4})/gi, "$1 $2").replace(/(\d)\s*[x×]\s*\/\s*(\d)/gi, "$1x$2");
   const partes = []; let actual = "", nivel = 0;
   for (let i = 0; i < l.length; i++) {
     const c = l[i];
     if (c === "(") nivel++;
     if (c === ")") nivel = Math.max(0, nivel - 1);
     if (nivel === 0 && c === "+") { partes.push(actual); actual = ""; continue; }
+    if (nivel === 0 && c === "/" && /^\/\s*\d{1,3}\s*[x×*]\s*\d{2,4}\b/i.test(l.slice(i)) && actual.trim() && leerRenglonAgua(actual)) { partes.push(actual); actual = ""; continue; }
     if (nivel === 0 && /\s/.test(c) && /^\s*\d{1,3}\s*[x×*]\s*\(?\s*\d{2,4}\b/i.test(l.slice(i)) && actual.trim()) { partes.push(actual); actual = ""; continue; }
     actual += c;
   }
   partes.push(actual);
   return partes.map((p) => p.trim()).filter((p, i, arr) => p || arr.length === 1);
 }
+const DIAS_AGUA = "lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo";
+const MESES_AGUA = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const RE_DIA_AGUA = new RegExp(`^(?:${DIAS_AGUA})\\s+(\\d{1,2})\\s+de\\s+([a-záéíóú]+)(?:\\s+(?:de(?:l)?\\s+)?(\\d{4}))?`, "i");
+// Un archivo con varias sesiones («Lunes 12 de Octubre 2026 AM», «Martes 13 de Octubre 2026»...) se
+// separa en una sesión por cada encabezado de día. Lo que hay antes del primero (el calendario) se ignora.
+function dividirSesionesAgua(texto) {
+  const lineas = normalizarTextoAgua(texto).split("\n");
+  const sesiones = []; let actual = null;
+  lineas.forEach((l) => {
+    const t = l.trim();
+    const m = t.match(RE_DIA_AGUA);
+    if (m && t.length < 90 && !/\d{1,3}\s*x\s*\d/i.test(t)) {
+      const mes = MESES_AGUA.findIndex((x) => m[2].toLowerCase().replace("setiembre", "septiembre").startsWith(x.slice(0, 3)));
+      // El día de la semana escrito manda: si el coach puso mal el año («Lunes 19 de Octubre 2027»),
+      // se usa el año vecino en el que ese día cae lunes.
+      const escrito = Number(m[3]) || new Date().getFullYear();
+      const dia = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"].indexOf(t.split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+      const anio = mes < 0 || dia < 0 ? escrito : [escrito, escrito - 1, escrito + 1].find((a) => new Date(a, mes, Number(m[1])).getDay() === dia) || escrito;
+      const fecha = mes >= 0 ? `${anio}-${String(mes + 1).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}` : todayISO();
+      actual = { titulo: t.replace(/\s+/g, " "), fecha, lineas: [] };
+      sesiones.push(actual);
+      return;
+    }
+    if (actual) actual.lineas.push(l);
+  });
+  if (!sesiones.length) return [{ titulo: "", fecha: todayISO(), texto: lineas.join("\n") }];
+  return sesiones.map((s) => ({ titulo: s.titulo, fecha: s.fecha, texto: s.lineas.join("\n") })).filter((s) => /\d/.test(s.texto));
+}
+const RE_TOTAL_BLOQUE_AGUA = /\(\s*\d[\d.]*\s*(?:m|mts?|metros)\.?\s*\)\s*$/i;
 function textoAPlanAgua(texto) {
   const plan = { ...nuevoPlanAgua(), bloques: [] };
   let bloque = null;
-  let corte = false; // hubo un renglón en blanco: lo que sigue es otro bloque
-  const nuevoBloque = (nombre, auto) => { bloque = { id: uid(), nombre: nombreBloqueAgua(nombre), series: [], auto }; plan.bloques.push(bloque); corte = false; };
-  String(texto || "").split(/\r?\n/).map((l) => l.replace(/(^|\s|[x×*(])(\d)\.(\d{3})\b/gi, "$1$2$3")).flatMap(partirRenglonAgua).map((l) => l.trim().replace(/^[•·*–-]\s*/, "")).forEach((l) => {
-    if (!l) { if (bloque && bloque.series.length) corte = true; return; }
-    if (/^total\b/i.test(l)) return;
-    // «EC: 400 libre» o «Principal - 8x100»: el bloque y la primera serie en el mismo renglón
-    const mixto = l.match(/^([^\d:–-]{2,30}?)\s*[:–-]?\s*(\d.*)$/);
-    if (mixto && leerRenglonAgua(mixto[2])) { nuevoBloque(mixto[1].trim()); bloque.series.push({ id: uid(), ...leerRenglonAgua(mixto[2]) }); return; }
-    const s = leerRenglonAgua(l);
-    if (s) { if (!bloque || corte) nuevoBloque("Principal", true); bloque.series.push({ id: uid(), ...s }); return; }
-    const limpio = l.replace(/[:：]\s*$/, "").replace(/\s*\(?\d[\d.]*\s*m\)?\s*$/i, "").trim();
-    const esTitulo = l.length <= 45 && (NOMBRES_BLOQUE_AGUA.test(limpio) || /:\s*$/.test(l) || (limpio === limpio.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(limpio)));
+  let corte = false; // terminó el bloque: lo que sigue va en otro
+  const nuevoBloque = (nombre, auto, vueltas) => { bloque = { id: uid(), nombre: nombreBloqueAgua(nombre), series: [], columnas: [[]], auto, vueltas: vueltas || 1 }; plan.bloques.push(bloque); corte = false; };
+  // 1) renglones: se pegan los que quedaron cortados («...(1200» + «mts)», «...+» + «1x100», «en 50"+ 2x100»)
+  let crudas = normalizarTextoAgua(texto).split("\n").map((l) => l.replace(/\s+$/, ""));
+  const conPunto = crudas.some((l) => /^\s*\.\s*$/.test(l)); // si el coach separa con «.», las líneas en blanco no cortan
+  const lineas = [];
+  crudas.forEach((l) => {
+    const t = l.trim();
+    const prev = lineas.length ? lineas[lineas.length - 1] : null;
+    if (!t) { lineas.push(""); return; }
+    const ultimaReal = [...lineas].reverse().find((x) => x !== "");
+    const sigue = ultimaReal !== undefined && ultimaReal !== "." && (
+      /\+\s*$/.test(ultimaReal) || /^\+/.test(t) || /^(m|mts?|metros)\s*\)/i.test(t)
+      || (/^\d{1,2}['":]\d{2}\b/.test(t) && /\ben\s*$/i.test(ultimaReal))
+      || (/^[a-záéíóúñ]/.test(t) && !RE_TOTAL_BLOQUE_AGUA.test(ultimaReal) && /\d/.test(ultimaReal) && !/^\d{1,2}\s*x\s*$/i.test(ultimaReal.trim()) && (conPunto || prev !== "")));
+    if (sigue) { const i = lineas.lastIndexOf(ultimaReal); lineas[i] = `${ultimaReal.trim()} ${t}`; lineas.length = i + 1; return; }
+    lineas.push(l);
+  });
+  // 2) cada renglón
+  lineas.forEach((l0) => {
+    let l = l0.trim().replace(/^[•·*–-]\s+/, "");
+    if (!l) { if (!conPunto && bloque && bloque.series.length) corte = true; return; }
+    if (l === ".") { if (bloque) corte = true; return; }
+    if (/^(vol\w*\s*total|total)\b/i.test(l)) return;
+    const cierra = RE_TOTAL_BLOQUE_AGUA.test(l);
+    l = l.replace(RE_TOTAL_BLOQUE_AGUA, "").trim();
+    // «3x» solo, o «3x<tab>2x15 ...»: vueltas de un bloque
+    const vu = l.match(/^(\d{1,2})\s*[x×]\s*(?:$|(?:\t|\s{2,})(?=\d))/i);
+    if (vu) { nuevoBloque("Principal", true, Number(vu[1])); l = l.slice(vu[0].length).trim(); if (!l) return; }
+    // celdas (columnas separadas por tabs o espacios grandes)
+    const celdas = l.split(/\t+|\s{3,}/).map((c) => c.trim()).filter(Boolean);
+    const series = [];
+    let textoSuelto = null;
+    celdas.forEach((celda, ci) => {
+      // un número solo en otra columna es un total («...200 ABL<tab>6000»): no es una serie
+      if (celdas.length > 1 && /^\(?\d[\d.]*\s*(m|mts?|metros)?\)?$/i.test(celda)) return;
+      let previo = null; // lo que no es serie se suma a la serie de al lado («4x50 pull + manoplas 38"»)
+      partirRenglonAgua(celda).forEach((parte) => {
+        const mixto = parte.match(/^([^\d:–-]{2,30}?)\s*[:–-]?\s*(\d.*)$/);
+        if (mixto && leerRenglonAgua(mixto[2]) && !/^(c\/|con|en|al|a)\b/i.test(mixto[1].trim()) && /^[a-záéíóúñ ]+$/i.test(mixto[1].trim()) && NOMBRES_BLOQUE_AGUA.test(mixto[1].trim())) { previo = { ci, nombre: mixto[1].trim(), s: leerRenglonAgua(mixto[2]) }; series.push(previo); return; }
+        const s = leerRenglonAgua(parte);
+        if (s) { previo = { ci, s }; series.push(previo); return; }
+        if (!parte) return;
+        if (previo && previo.s) { previo.s.detalle = `${previo.s.detalle} + ${parte}`.replace(/^\s*\+\s*/, ""); return; }
+        previo = { ci, s: { reps: "1", metros: "", detalle: parte }, texto: true }; series.push(previo);
+      });
+    });
+    if (series.length && series.every((x) => x.texto)) { if (celdas.length === 1) textoSuelto = series.map((x) => x.s.detalle).join(" + "); series.length = 0; }
+    if (series.length) {
+      series.forEach(({ ci, nombre, s }) => {
+        if (nombre) nuevoBloque(nombre);
+        else if (!bloque || corte) nuevoBloque("Principal", true);
+        while (bloque.columnas.length <= ci) bloque.columnas.push([]);
+        bloque.columnas[ci].push({ id: uid(), ...s });
+        bloque.series = bloque.columnas.flat();
+      });
+      if (cierra) corte = true;
+      return;
+    }
+    if (textoSuelto === null) return;
+    // «(REPETIR LA SERIE 2 VECES»: el bloque se hace 2 veces
+    const rep = textoSuelto.match(/repet\w*\b.*?(\d{1,2})\s*(?:veces|vueltas)/i) || textoSuelto.match(/^\(?\s*x\s*(\d{1,2})\s*\)?$/i);
+    if (rep && bloque && bloque.series.length) { bloque.vueltas = Number(rep[1]); if (cierra) corte = true; return; }
+    // «(1-20 MTS AL 100% CON LARGADA)»: aclaración de la serie de arriba
+    if (/^\(/.test(textoSuelto) && bloque && bloque.series.length && !corte) {
+      const ult = bloque.series[bloque.series.length - 1];
+      ult.detalle = `${ult.detalle} ${textoSuelto}`.trim();
+      if (cierra) corte = true;
+      return;
+    }
+    // «3x6+2x8+1x10 bb ff»: series sin metros (brazadas), quedan como renglón del bloque
+    if (/^\d{1,3}\s*[x×]\s*\d/i.test(textoSuelto)) {
+      if (!bloque || corte) nuevoBloque("Principal", true);
+      bloque.columnas[0].push({ id: uid(), reps: "1", metros: "", detalle: textoSuelto }); bloque.series = bloque.columnas.flat(); return;
+    }
+    const limpio = textoSuelto.replace(/[:：]\s*$/, "").trim();
+    const esTitulo = textoSuelto.length <= 45 && (NOMBRES_BLOQUE_AGUA.test(limpio) || /:\s*$/.test(textoSuelto) || (limpio === limpio.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(limpio)));
     if (!plan.titulo && !bloque && !/^(entrada en calor|calentamiento|e\.?c\.?|principal|central)\b/i.test(limpio)) { plan.titulo = (limpio === limpio.toUpperCase() ? limpio.charAt(0) + limpio.slice(1).toLowerCase() : limpio).slice(0, 60); return; }
-    if (esTitulo && NOMBRES_BLOQUE_AGUA.test(limpio)) { nuevoBloque(limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase()); return; }
-    if (esTitulo && !plan.titulo && !bloque) { plan.titulo = limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase(); return; }
     if (esTitulo) { nuevoBloque(limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase()); return; }
-    if (bloque && bloque.series.length && !corte) { bloque.series.push({ id: uid(), reps: "1", metros: "", detalle: l }); return; }
-    if (!plan.titulo && !bloque) { plan.titulo = l.slice(0, 60); return; }
-    plan.nota = plan.nota ? `${plan.nota}\n${l}` : l;
+    if (bloque && bloque.series.length && !corte) { bloque.columnas[0].push({ id: uid(), reps: "1", metros: "", detalle: textoSuelto }); bloque.series = bloque.columnas.flat(); return; }
+    plan.nota = plan.nota ? `${plan.nota}\n${textoSuelto}` : textoSuelto;
   });
   // Renglones sin metros al final de todo («traer tabla y pullbuoy») van a la nota, no a una serie.
   const ultimo = plan.bloques[plan.bloques.length - 1];
@@ -8759,8 +8859,8 @@ function textoAPlanAgua(texto) {
   while (ultimo && ultimo.series.length > 1 && !ultimo.series[ultimo.series.length - 1].metros) sueltos.unshift(ultimo.series.pop().detalle);
   if (sueltos.length) plan.nota = [plan.nota, ...sueltos].filter(Boolean).join("\n");
   plan.bloques = plan.bloques.filter((b) => b.series.length);
-  // Bloques separados con un renglón en blanco y sin nombre: el primero es la entrada en calor,
-  // el último la vuelta a la calma y los del medio la parte principal.
+  // Bloques sin nombre: el primero es la entrada en calor, el último la vuelta a la calma y los del
+  // medio la parte principal (si son vueltas, «Principal · 3 vueltas» lo muestra la tarjeta).
   const n = plan.bloques.length;
   const usados = new Set(plan.bloques.filter((b) => !b.auto).map((b) => b.nombre.toLowerCase()));
   plan.bloques.forEach((b, i) => {
@@ -8770,7 +8870,7 @@ function textoAPlanAgua(texto) {
     while (usados.has(nombre.toLowerCase())) nombre = `${sugerido} ${k++}`;
     usados.add(nombre.toLowerCase()); b.nombre = nombre;
   });
-  plan.bloques = plan.bloques.map(({ auto, ...b }) => ({ ...b, series: b.series.map((x) => ({ ...x, detalle: prolijoAgua(x.detalle) })) }));
+  plan.bloques = plan.bloques.map(({ auto, columnas, ...b }) => ({ ...b, vueltas: b.vueltas > 1 ? b.vueltas : undefined, series: b.series.map((x) => ({ ...x, detalle: prolijoAgua(x.detalle) })) }));
   plan.titulo = prolijoAgua(plan.titulo); plan.nota = plan.nota ? prolijoAgua(plan.nota) : "";
   return plan;
 }
@@ -8811,46 +8911,88 @@ Reglas: "reps" es la cantidad de repeticiones (1 si es una sola) y "metros" la d
   throw new Error(ultimoError);
 }
 
-// Panel arriba del editor: pegar texto, subir Excel o subir captura.
-function CargarPlanAgua({ onCargado }) {
+// Un PDF (por ejemplo una planificación de Google Docs) pasa a texto renglón por renglón. Las columnas
+// que están lejos quedan separadas con un tab, para que «3x   2x15 ...» se entienda como vueltas.
+async function pdfATextoAgua(file) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const worker = await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url");
+  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const paginas = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const tc = await page.getTextContent();
+    const filas = [];
+    tc.items.forEach((it) => {
+      if (!it.str || !it.str.trim()) return;
+      const x = it.transform[4], y = it.transform[5];
+      let fila = filas.find((r) => Math.abs(r.y - y) < 3);
+      if (!fila) { fila = { y, items: [] }; filas.push(fila); }
+      fila.items.push({ x, w: it.width || 0, s: it.str });
+    });
+    filas.sort((p, q) => q.y - p.y);
+    const saltos = filas.slice(1).map((f, i) => filas[i].y - f.y).filter((d) => d > 0).sort((p, q) => p - q);
+    const normal = saltos.length ? saltos[Math.floor(saltos.length / 2)] : 14;
+    const lineas = [];
+    filas.forEach((fila, i) => {
+      if (i > 0 && filas[i - 1].y - fila.y > normal * 1.8) lineas.push("");
+      fila.items.sort((p, q) => p.x - q.x);
+      let out = "", fin = null;
+      fila.items.forEach((it) => {
+        if (fin !== null) { const gap = it.x - fin; if (gap > 14) out += "\t"; else if (gap > 1.5 && !/\s$/.test(out) && !/^\s/.test(it.s)) out += " "; }
+        out += it.s; fin = it.x + it.w;
+      });
+      lineas.push(out);
+    });
+    paginas.push(lineas.join("\n"));
+  }
+  return paginas.join("\n");
+}
+
+// Panel arriba del editor: pegar texto/chat, subir PDF, Excel o captura. Si trae varias sesiones
+// (un PDF con todo el mes), avisa con onVarias para elegir cuáles cargar.
+function CargarPlanAgua({ onCargado, onVarias }) {
   const [modo, setModo] = useState(null); // "texto"
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState(null); // { cargando, error, ok }
   const listo = (plan, como) => { onCargado(plan); setModo(null); setTexto(""); setEstado({ ok: `✓ Cargada ${como}: ${fmtMetros(metrosPlanAgua(plan))}. Revisala y elegí quién la ve.` }); };
   const desdeTexto = async (t0, como) => {
     const t = limpiarChatAgua(t0);
-    const local = textoAPlanAgua(t);
-    if (metrosPlanAgua(local) > 0) { listo(local, como); return; }
+    const sesiones = dividirSesionesAgua(t).map((x) => {
+      const p = textoAPlanAgua(x.texto);
+      if (x.titulo) { p.titulo = x.titulo; p.fecha = x.fecha; }
+      return p;
+    }).filter((p) => metrosPlanAgua(p) > 0);
+    if (sesiones.length > 1 && onVarias) { setModo(null); setTexto(""); setEstado(null); onVarias(sesiones, como); return; }
+    if (sesiones.length === 1) { listo(sesiones[0], como); return; }
     setEstado({ cargando: "Leyendo con IA..." });
     try { listo(await iaAPlanAgua({ texto: t }), como); } catch (e) { setEstado({ error: `No la pude leer: ${e.message}` }); }
   };
-  const boton = { flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 4px", cursor: "pointer", textAlign: "center" };
+  const boton = { background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 4px", cursor: "pointer", textAlign: "center" };
+  const archivo = (accept, etiqueta, leyendo, leer, como) => (
+    <label className="font-body" style={boton}>{etiqueta}
+      <input type="file" accept={accept} style={{ display: "none" }} onChange={async (e) => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+        setModo(null); setEstado({ cargando: leyendo });
+        try { await leer(f); } catch (err) { setEstado({ error: `No pude abrir ${como}: ${err.message}` }); }
+      }} />
+    </label>
+  );
   return (
     <div style={{ background: "rgba(79,195,247,0.07)", border: "1px solid rgba(79,195,247,0.35)", borderRadius: 12, padding: 10, marginBottom: 10 }}>
       <div className="font-body" style={{ color: "#4FC3F7", fontSize: 11, fontWeight: 700, marginBottom: 7 }}>⚡ Cargala sola desde:</div>
-      <div style={{ display: "flex", gap: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
         <button onClick={() => { setModo(modo === "texto" ? null : "texto"); setEstado(null); }} className="font-body" style={{ ...boton, borderColor: modo === "texto" ? "#4FC3F7" : "#322E3D" }}>📝 Texto / chat</button>
-        <label className="font-body" style={boton}>📊 Excel
-          <input type="file" accept=".xlsx,.xls,.csv,.ods" style={{ display: "none" }} onChange={async (e) => {
-            const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-            setModo(null); setEstado({ cargando: "Leyendo el Excel..." });
-            try { await desdeTexto(await excelATextoAgua(f), "del Excel"); } catch (err) { setEstado({ error: `No pude abrir el Excel: ${err.message}` }); }
-          }} />
-        </label>
-        <label className="font-body" style={boton}>📷 Captura
-          <input type="file" accept="image/*" style={{ display: "none" }} onChange={async (e) => {
-            const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-            setModo(null); setEstado({ cargando: "Leyendo la captura con IA... (unos segundos)" });
-            try {
-              const dataUrl = await archivoADataURL(f, 1600, 0.85);
-              listo(await iaAPlanAgua({ imagenBase64: dataUrl.split(",")[1], tipoImagen: dataUrl.slice(5, dataUrl.indexOf(";")) }), "de la captura");
-            } catch (err) { setEstado({ error: `No pude leer la captura: ${err.message}. Probá de nuevo en un rato o pegá el texto.` }); }
-          }} />
-        </label>
+        {archivo("application/pdf,.pdf", "📄 PDF", "Leyendo el PDF...", async (f) => desdeTexto(await pdfATextoAgua(f), "del PDF"), "el PDF")}
+        {archivo(".xlsx,.xls,.csv,.ods", "📊 Excel", "Leyendo el Excel...", async (f) => desdeTexto(await excelATextoAgua(f), "del Excel"), "el Excel")}
+        {archivo("image/*", "📷 Captura", "Leyendo la captura con IA... (unos segundos)", async (f) => {
+          const dataUrl = await archivoADataURL(f, 1600, 0.85);
+          listo(await iaAPlanAgua({ imagenBase64: dataUrl.split(",")[1], tipoImagen: dataUrl.slice(5, dataUrl.indexOf(";")) }), "de la captura");
+        }, "la captura")}
       </div>
       {modo === "texto" && (
         <div style={{ marginTop: 8 }}>
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={7} placeholder={"Pegá el chat tal cual (se limpian horas, nombres y emojis) o escribí la sesión, por ejemplo:\n\nEntrada en calor\n400 libre suave\n4x50 técnica espalda c/1:10\n\nPrincipal\n8x100 libre ritmo c/1:45"} className="font-body" style={{ ...inputAgua, width: "100%", resize: "vertical" }} />
+          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={7} placeholder={"Pegá el chat o la planificación tal cual (se limpian horas, nombres y emojis), por ejemplo:\n\n1x300 c/patas + 2x100 medley (1200 mts)\n.\n3x\n3x100 regresivo en 1'30\n4x50 pp (1800 mts)\n.\n1x300 pp\n\nSi pegás varios días («Lunes 12 de Octubre...») se cargan todos."} className="font-body" style={{ ...inputAgua, width: "100%", resize: "vertical" }} />
           <button disabled={!texto.trim()} onClick={() => desdeTexto(texto, "del texto")} className="font-body" style={{ width: "100%", marginTop: 6, background: texto.trim() ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 8, color: texto.trim() ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "9px 0", cursor: texto.trim() ? "pointer" : "default" }}>Pasarlo a la sesión</button>
         </div>
       )}
@@ -8859,18 +9001,80 @@ function CargarPlanAgua({ onCargado }) {
   );
 }
 
+// «¿Quién la ve?»: todos, por grupo o de a uno.
+function ElegirNadadoresAgua({ activos, plantelGrupos, para, setPara }) {
+  const todosMarcados = activos.length > 0 && activos.every((a) => para.includes(a.id));
+  const toggle = (id) => setPara((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  return (
+    <>
+      <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700, marginBottom: 6 }}>¿Quién la ve?</div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+        <Pill active={todosMarcados} onClick={() => setPara(todosMarcados ? [] : activos.map((a) => a.id))} activeColor="#4FC3F7">Todos/as</Pill>
+        {(plantelGrupos || []).map((g) => {
+          const ids = activos.filter((a) => a.plantelGrupoId === g.id).map((a) => a.id);
+          const marcado = ids.length > 0 && ids.every((id) => para.includes(id));
+          return <Pill key={g.id} active={marcado} onClick={() => setPara((l) => (marcado ? l.filter((id) => !ids.includes(id)) : [...new Set([...l, ...ids])]))} activeColor="#4FC3F7">{g.nombre}</Pill>;
+        })}
+      </div>
+      <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 14 }}>
+        {activos.map((a) => (
+          <button key={a.id} onClick={() => toggle(a.id)} className="font-body" style={{ background: para.includes(a.id) ? "rgba(79,195,247,0.16)" : "#1C1A24", border: `1px solid ${para.includes(a.id) ? "#4FC3F7" : "#322E3D"}`, borderRadius: 999, color: para.includes(a.id) ? "#F4F1EA" : "#8B8698", fontSize: 11, padding: "5px 10px", cursor: "pointer" }}>{para.includes(a.id) ? "✓ " : ""}{nombreCorto(a.nombre)}</button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Varias sesiones de un archivo: se ve cómo quedó cada una, se eligen cuáles y para quién.
+function ImportarVariasAgua({ sesiones, como, activos, plantelGrupos, paraInicial, onGuardarTodas, onEditarUna, onVolver }) {
+  const [elegidas, setElegidas] = useState(() => sesiones.map((x) => x.id));
+  const [abiertaId, setAbiertaId] = useState(sesiones[0] && sesiones[0].id);
+  const [para, setPara] = useState(paraInicial || []);
+  const total = sesiones.filter((x) => elegidas.includes(x.id)).reduce((t, x) => t + metrosPlanAgua(x), 0);
+  return (
+    <div>
+      <div style={{ background: "rgba(51,214,166,0.08)", border: "1px solid rgba(51,214,166,0.4)", borderRadius: 12, padding: "10px 12px", marginBottom: 12 }}>
+        <div className="font-body" style={{ color: "#33D6A6", fontSize: 12.5, fontWeight: 700 }}>✓ Encontré {sesiones.length} sesiones {como}</div>
+        <div className="font-body" style={{ color: "#8B8698", fontSize: 11, marginTop: 2 }}>Tocá cada una para ver cómo la leyó. Destildá las que no quieras cargar.</div>
+      </div>
+      {sesiones.map((x) => (
+        <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <button onClick={() => setElegidas((l) => (l.includes(x.id) ? l.filter((i) => i !== x.id) : [...l, x.id]))} style={{ marginTop: 14, width: 24, height: 24, flexShrink: 0, borderRadius: 6, border: `1.5px solid ${elegidas.includes(x.id) ? "#4FC3F7" : "#4A4658"}`, background: elegidas.includes(x.id) ? "#4FC3F7" : "transparent", color: "#0B2230", fontWeight: 800, fontSize: 13, cursor: "pointer", padding: 0 }}>{elegidas.includes(x.id) ? "✓" : ""}</button>
+          <div style={{ flex: 1, minWidth: 0, opacity: elegidas.includes(x.id) ? 1 : 0.45 }}>
+            <TarjetaPlanAgua plan={x} abierta={abiertaId === x.id} onToggle={() => setAbiertaId(abiertaId === x.id ? null : x.id)}
+              pie={<button onClick={() => onEditarUna(x)} className="font-body" style={{ ...botonAgua, width: "100%", marginTop: 8 }}>✎ Corregir esta antes de cargarla</button>} />
+          </div>
+        </div>
+      ))}
+      <div style={{ height: 6 }} />
+      <ElegirNadadoresAgua activos={activos} plantelGrupos={plantelGrupos} para={para} setPara={setPara} />
+      <div style={{ display: "flex", gap: 8 }}>
+        <button onClick={onVolver} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Volver</button>
+        <button disabled={!para.length || !elegidas.length} onClick={() => onGuardarTodas(sesiones.filter((x) => elegidas.includes(x.id)), para)} className="font-body" style={{ flex: 2.2, background: para.length && elegidas.length ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 10, color: para.length && elegidas.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "11px 0", cursor: para.length && elegidas.length ? "pointer" : "default" }}>
+          Cargar {elegidas.length} sesiones · {fmtMetros(total)} · {para.length} nadador{para.length === 1 ? "" : "es"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, onGuardar, onCancelar }) {
   const [p, setP] = useState(inicial);
   const [para, setPara] = useState(alumnoIdsIniciales || []);
+  const [varias, setVarias] = useState(null); // { sesiones, como }
   const activos = alumnos.filter((a) => a.activo !== false);
   const setBloque = (bid, fn) => setP((x) => ({ ...x, bloques: x.bloques.map((b) => (b.id === bid ? fn(b) : b)) }));
   const setSerie = (bid, sid, campo, valor) => setBloque(bid, (b) => ({ ...b, series: b.series.map((s) => (s.id === sid ? { ...s, [campo]: valor } : s)) }));
-  const toggle = (id) => setPara((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
-  const todosMarcados = activos.length > 0 && activos.every((a) => para.includes(a.id));
   const total = metrosPlanAgua(p);
+  if (varias) {
+    return <ImportarVariasAgua sesiones={varias.sesiones} como={varias.como} activos={activos} plantelGrupos={plantelGrupos} paraInicial={para}
+      onVolver={() => setVarias(null)}
+      onEditarUna={(x) => { setP({ ...x, id: p.id }); setVarias(null); }}
+      onGuardarTodas={(lista, ids) => { lista.forEach((x) => onGuardar(x, ids)); }} />;
+  }
   return (
     <div>
-      <CargarPlanAgua onCargado={(nuevo) => setP((x) => ({ ...x, titulo: nuevo.titulo || x.titulo, nota: nuevo.nota || x.nota, bloques: nuevo.bloques }))} />
+      <CargarPlanAgua onCargado={(nuevo) => setP((x) => ({ ...x, titulo: nuevo.titulo || x.titulo, nota: nuevo.nota || x.nota, fecha: nuevo.fecha && nuevo.fecha !== todayISO() ? nuevo.fecha : x.fecha, bloques: nuevo.bloques }))} onVarias={(sesiones, como) => setVarias({ sesiones, como })} />
       <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
         <input value={p.titulo} onChange={(e) => setP({ ...p, titulo: e.target.value })} placeholder="Nombre (ej: Aeróbico)" className="font-body" style={{ ...inputAgua, flex: 1 }} />
         <input type="date" value={p.fecha} onChange={(e) => setP({ ...p, fecha: e.target.value })} className="font-body" style={{ ...inputAgua, width: 140 }} />
@@ -8880,6 +9084,9 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <span style={{ color: "#7DD6C0", fontSize: 11, opacity: 0.7 }}>✎</span>
             <input value={b.nombre} onChange={(e) => setBloque(b.id, (x) => ({ ...x, nombre: e.target.value }))} placeholder="Nombre del bloque" title="Tocá para cambiar el nombre" className="font-body" style={{ background: "none", border: "none", borderBottom: "1px dashed rgba(125,214,192,0.35)", color: "#7DD6C0", fontSize: 12, fontWeight: 700, flex: 1, padding: "0 0 2px", outline: "none", minWidth: 0 }} />
+            <span className="font-body" style={{ color: "#8B8698", fontSize: 10.5, display: "flex", alignItems: "center", gap: 3 }}>
+              ×<input inputMode="numeric" value={b.vueltas || 1} onChange={(e) => setBloque(b.id, (x) => ({ ...x, vueltas: Number(e.target.value.replace(/\D/g, "")) > 1 ? Number(e.target.value.replace(/\D/g, "")) : undefined }))} title="Vueltas del bloque" style={{ ...inputAgua, width: 28, padding: "2px 0", fontSize: 11, textAlign: "center" }} />vta
+            </span>
             <span className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>{fmtMetros(metrosBloqueAgua(b))}</span>
             <button onClick={() => setP((x) => ({ ...x, bloques: x.bloques.filter((y) => y.id !== b.id) }))} style={{ background: "none", border: "none", color: "#6B6678", fontSize: 12, cursor: "pointer", padding: 0 }}>✕</button>
           </div>
@@ -8898,20 +9105,7 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
       <button onClick={() => setP((x) => ({ ...x, bloques: [...x.bloques, { id: uid(), nombre: "Bloque nuevo", series: [nuevaSerieAgua()] }] }))} className="font-body" style={{ background: "none", border: "1px dashed #322E3D", borderRadius: 10, color: "#8B8698", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: "7px 0", width: "100%", marginBottom: 8 }}>＋ Bloque</button>
       <textarea value={p.nota} onChange={(e) => setP({ ...p, nota: e.target.value })} placeholder="Nota para los nadadores (opcional)" rows={2} className="font-body" style={{ ...inputAgua, width: "100%", resize: "vertical", marginBottom: 12 }} />
 
-      <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700, marginBottom: 6 }}>¿Quién la ve?</div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
-        <Pill active={todosMarcados} onClick={() => setPara(todosMarcados ? [] : activos.map((a) => a.id))} activeColor="#4FC3F7">Todos/as</Pill>
-        {(plantelGrupos || []).map((g) => {
-          const ids = activos.filter((a) => a.plantelGrupoId === g.id).map((a) => a.id);
-          const marcado = ids.length > 0 && ids.every((id) => para.includes(id));
-          return <Pill key={g.id} active={marcado} onClick={() => setPara((l) => (marcado ? l.filter((id) => !ids.includes(id)) : [...new Set([...l, ...ids])]))} activeColor="#4FC3F7">{g.nombre}</Pill>;
-        })}
-      </div>
-      <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 14 }}>
-        {activos.map((a) => (
-          <button key={a.id} onClick={() => toggle(a.id)} className="font-body" style={{ background: para.includes(a.id) ? "rgba(79,195,247,0.16)" : "#1C1A24", border: `1px solid ${para.includes(a.id) ? "#4FC3F7" : "#322E3D"}`, borderRadius: 999, color: para.includes(a.id) ? "#F4F1EA" : "#8B8698", fontSize: 11, padding: "5px 10px", cursor: "pointer" }}>{para.includes(a.id) ? "✓ " : ""}{nombreCorto(a.nombre)}</button>
-        ))}
-      </div>
+      <ElegirNadadoresAgua activos={activos} plantelGrupos={plantelGrupos} para={para} setPara={setPara} />
       <div style={{ display: "flex", gap: 8 }}>
         <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
         <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 10, color: para.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
