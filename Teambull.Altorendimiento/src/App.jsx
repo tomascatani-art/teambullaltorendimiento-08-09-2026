@@ -10281,6 +10281,10 @@ export default function GymPlannerCoachApp() {
         if (recordado.rol === "coach") { setSession({ role: "coach", coachId: recordado.id }); setTab("dashboard"); }
         else { setSession({ role: "athlete", athleteId: recordado.id }); setTab("inicio"); }
         setRemotoListo(true);
+      } else if (MODO_SEGURO) {
+        // este aparato ya sabe que la app está en modo seguro: la pantalla de ingreso sale al toque,
+        // sin esperar a que el servidor lo confirme (eso tardaba 1-2 s cuando el servidor "despertaba")
+        setRemotoListo(true);
       }
       if (await detectarModoSeguro()) {
         if (recordado) await sincronizarSesion(atajo ? { version: pedido, sinc: sincArranque } : { datos: pedido }, () => cancelado);
