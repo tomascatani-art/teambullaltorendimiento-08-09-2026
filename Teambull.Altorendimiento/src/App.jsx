@@ -9421,6 +9421,15 @@ function normalizarDatos(d) {
 const MODO_SEGURO_KEY = "teambull_modo_seguro";
 let MODO_SEGURO = (() => { try { return window.localStorage.getItem(MODO_SEGURO_KEY) === "1"; } catch { return false; } })();
 let PASE = null; // pase firmado que devuelve el servidor al ingresar (solo en memoria)
+// El pase queda guardado en este celular (como la sesión de cualquier app): al volver a abrir la
+// app se entra directo, sin esperar a revisar la contraseña ni bajar todo antes de ver algo.
+// Vence a los 30 días o si el coach te cambia la contraseña; "Cerrar sesión" lo borra.
+const PASE_KEY = "teambull_pase_v1";
+function recordarPase(p) { try { window.localStorage.setItem(PASE_KEY, JSON.stringify(p)); } catch {} }
+function olvidarPase() { try { window.localStorage.removeItem(PASE_KEY); } catch {} }
+function paseRecordado() {
+  try { const p = JSON.parse(window.localStorage.getItem(PASE_KEY) || "null"); return p && p.token && p.rol && p.id != null ? p : null; } catch { return null; }
+}
 // Agrega el pase a un pedido al servidor propio (/api/...), para que sepa quién lo hace.
 function conPase(headers) {
   return PASE ? { ...headers, Authorization: `Bearer ${PASE}` } : headers;
@@ -9480,6 +9489,7 @@ async function ingresarSeguro(usuario, password) {
     if (!r.json || !r.json.token) return { ok: false, error: `No se pudo ingresar (${r.json?.error || "HTTP " + r.status}).` };
     PASE = r.json.token;
     VERSION_NUBE = r.json.updated_at || null;
+    recordarPase({ token: r.json.token, rol: r.json.rol, id: r.json.id });
     return { ok: true, rol: r.json.rol, id: r.json.id, data: r.json.data };
   } catch {
     return { ok: false, error: "Sin conexión: para ingresar hace falta internet." };
@@ -9894,7 +9904,31 @@ export default function GymPlannerCoachApp() {
       // Para abrir más rápido: los datos se piden al mismo tiempo que se consulta el modo seguro
       // (antes era una cosa después de la otra, y esa consulta puede tardar 1-2 segundos).
       const adelantado = MODO_SEGURO ? null : cargarGuardadoRemoto();
-      if (await detectarModoSeguro()) { if (!cancelado) setRemotoListo(true); return; }
+      // Sesión recordada: se entra al toque con lo que ya tiene el celular y se actualiza atrás.
+      const recordado = MODO_SEGURO ? paseRecordado() : null;
+      if (recordado) {
+        PASE = recordado.token;
+        if (recordado.rol === "coach") { setSession({ role: "coach", coachId: recordado.id }); setTab("dashboard"); }
+        else { setSession({ role: "athlete", athleteId: recordado.id }); setTab("inicio"); }
+      }
+      if (await detectarModoSeguro()) {
+        if (recordado) {
+          const r = await cargarGuardadoRemoto();
+          if (cancelado) return;
+          if (r.ok) {
+            remotoSincronizadoRef.current = true;
+            setRemotoSincronizado(true);
+            baseRemotaRef.current = r.data ? normalizarDatos(r.data) : null;
+            aplicarRemotoInicial(r.data);
+          } else if (/sesión venció/.test(r.detalle || "")) {
+            // el pase ya no sirve (venció o cambió la contraseña): a ingresar de nuevo
+            PASE = null; olvidarPase(); setSession(null);
+          } else setDetalleErrorSync(r.detalle || "");
+        }
+        if (!cancelado) setRemotoListo(true);
+        return;
+      }
+      if (recordado) { PASE = null; olvidarPase(); setSession(null); }
       let intento = adelantado ? await adelantado : await cargarGuardadoRemoto();
       // Si falla, reintentamos un par de veces más antes de resignarnos — una mala conexión
       // momentánea no debería hacer que arranquemos "a ciegas" con datos locales viejos.
@@ -10128,6 +10162,7 @@ export default function GymPlannerCoachApp() {
   const logout = () => {
     setSession(null); setSelectedCoachAlumno(null); setBioMontada(false); setBioCompleta(false);
     // en modo seguro, sin sesión no se lee ni se guarda nada en la nube hasta volver a ingresar
+    olvidarPase();
     if (MODO_SEGURO) { PASE = null; remotoSincronizadoRef.current = false; setRemotoSincronizado(false); baseRemotaRef.current = null; }
   };
   // Deja registrado cuándo entra cada alumno/a a la app, para que el coach lo vea en su Dashboard.
