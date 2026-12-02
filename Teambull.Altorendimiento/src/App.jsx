@@ -9476,7 +9476,12 @@ async function apiDatos(cuerpo, query) {
       headers["Content-Type"] = "application/octet-stream";
     } else { body = json; headers["Content-Type"] = "application/json"; }
   }
-  const res = await fetch("/api/datos" + (query || ""), { method: cuerpo ? "POST" : "GET", headers, body, cache: "no-store" });
+  // si el servidor no contesta en 30 s se corta (y se reintenta), así la app nunca queda colgada esperando
+  const corte = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = corte ? setTimeout(() => corte.abort(), 30000) : null;
+  let res;
+  try { res = await fetch("/api/datos" + (query || ""), { method: cuerpo ? "POST" : "GET", headers, body, cache: "no-store", signal: corte?.signal }); }
+  finally { if (timer) clearTimeout(timer); }
   let json = null;
   try { json = await res.json(); } catch { json = null; }
   return { status: res.status, json };
@@ -9504,8 +9509,8 @@ async function ingresarSeguro(usuario, password, sinDatos) {
     VERSION_NUBE = r.json.updated_at || null;
     recordarPase({ token: r.json.token, rol: r.json.rol, id: r.json.id });
     return { ok: true, rol: r.json.rol, id: r.json.id, data: r.json.data };
-  } catch {
-    return { ok: false, error: "Sin conexión: para ingresar hace falta internet." };
+  } catch (e) {
+    return { ok: false, error: `Sin conexión: para ingresar hace falta internet. (${e?.message || "error de red"})` };
   }
 }
 
@@ -9768,6 +9773,7 @@ export default function GymPlannerCoachApp() {
   }, []);
 
   const [session, setSession] = useState(null);
+  const sessionRefTmp = useRef(null); sessionRefTmp.current = session;
   const [coaches, setCoaches] = useState(guardado.coaches || COACHES_INICIAL);
   const [coachNombre, setCoachNombre] = useState(guardado.coachNombre || "Tomás Catani");
   const MENSAJE_RECORDATORIO_DEFAULT = "Hoy tenés entrenamiento — no te olvides de contarle a tu coach cómo venís.";
@@ -9884,7 +9890,10 @@ export default function GymPlannerCoachApp() {
   const baseRemotaRef = useRef(null);
   const datosActualesRef = useRef(null);
   const datosArranqueRef = useRef(null); // los datos con los que abrió la app (los del celular)
-  const confirmadoRef = useRef(null); // los últimos datos que la nube confirmó iguales (marca de sincronizado)
+  const confirmadoRef = useRef(null);
+  const credencialesRef = useRef(null); // usuario y contraseña (solo en memoria) mientras el servidor no confirmó el ingreso
+  const reintentandoRef = useRef(false);
+  const sessionRef = sessionRefTmp; // los últimos datos que la nube confirmó iguales (marca de sincronizado)
   const colaGuardadoRef = useRef(Promise.resolve());
   // Aplica en pantalla datos que llegaron de la nube (ya combinados con los de este celular).
   const aplicarDatos = (d) => {
@@ -10035,6 +10044,29 @@ export default function GymPlannerCoachApp() {
   useEffect(() => {
     if (remotoSincronizado) return;
     const intervalo = setInterval(async () => {
+      if (reintentandoRef.current) return;
+      if (MODO_SEGURO) {
+        // en modo seguro: si todavía no hay pase (se entró con la copia del celular y el servidor no
+        // contestó), se vuelve a pedir; con pase, se traen los datos y se combinan con lo que haya acá
+        if (!sessionRef.current) return;
+        reintentandoRef.current = true;
+        try {
+          if (!PASE) {
+            const c = credencialesRef.current;
+            if (!c) return;
+            const r = await ingresarSeguro(c.u, c.pw, true);
+            if (!r.ok) {
+              if (/Sin conexión/.test(r.error || "")) { setDetalleErrorSync(r.error); return; }
+              credencialesRef.current = null; PASE = null; PASE_QUIEN = null; olvidarPase(); setSession(null);
+              window.alert(r.error || "No se pudo ingresar.");
+              return;
+            }
+            credencialesRef.current = null;
+            await sincronizarSesion({ version: Promise.resolve(VERSION_NUBE), sinc: c.sinc, hayCopia: true }, () => false);
+          } else await sincronizarSesion({ datos: cargarGuardadoRemoto() }, () => false);
+        } finally { reintentandoRef.current = false; }
+        return;
+      }
       const intento = await cargarGuardadoRemoto();
       if (!intento.ok) setDetalleErrorSync(intento.detalle || "");
       if (intento.ok) {
@@ -10244,7 +10276,10 @@ export default function GymPlannerCoachApp() {
         if (cLocal) { setSession({ role: "coach", coachId: cLocal.id }); setTab("dashboard"); }
         else { setSession({ role: "athlete", athleteId: aLocal.id }); setTab("inicio"); }
         datosArranqueRef.current = datosActualesRef.current;
+        credencialesRef.current = { u, pw, sinc };
         (async () => {
+          reintentandoRef.current = true;
+          try {
           let r = await ingresarSeguro(u, pw, true);
           // sin conexión: se reintenta un par de veces; mientras tanto todo queda guardado en el celular
           for (let i = 0; i < 3 && !r.ok && /Sin conexión/.test(r.error || ""); i++) {
@@ -10252,12 +10287,16 @@ export default function GymPlannerCoachApp() {
             r = await ingresarSeguro(u, pw, true);
           }
           if (!r.ok) {
-            if (/Sin conexión/.test(r.error || "")) { setDetalleErrorSync("Sin conexión: tus cambios quedan en este celular."); return; }
+            // sin conexión: se sigue reintentando solo cada 15 s; mientras tanto todo queda en el celular
+            if (/Sin conexión/.test(r.error || "")) { setDetalleErrorSync(r.error); return; }
+            credencialesRef.current = null;
             PASE = null; PASE_QUIEN = null; olvidarPase(); setSession(null);
             window.alert(r.error || "No se pudo ingresar.");
             return;
           }
+          credencialesRef.current = null;
           await sincronizarSesion({ version: Promise.resolve(VERSION_NUBE), sinc, hayCopia: true }, () => false);
+          } finally { reintentandoRef.current = false; }
         })();
         return true;
       }
@@ -10280,6 +10319,7 @@ export default function GymPlannerCoachApp() {
     return false;
   };
   const logout = () => {
+    credencialesRef.current = null;
     setSession(null); setSelectedCoachAlumno(null); setBioMontada(false); setBioCompleta(false);
     // en modo seguro, sin sesión no se lee ni se guarda nada en la nube hasta volver a ingresar
     olvidarPase(); // la copia del celular y su versión quedan: si vuelve a entrar la misma persona, entra al toque
