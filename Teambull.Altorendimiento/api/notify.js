@@ -2,11 +2,8 @@
 // Se llama automáticamente desde la app cada vez que se manda un mensaje de chat.
 
 import webpush from "web-push";
-import { leerPase, modoSeguro } from "./_pase.js";
+import { rpc, seguroActivo, tokenDe, SUPABASE_URL, SUPABASE_KEY } from "./_pase.js";
 
-const SUPABASE_URL = "https://phoqazemsipnxibpxboq.supabase.co";
-// Con el modo seguro activo, team_data solo se puede leer con la clave secreta.
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_publishable_04mcDE0s7wlA5Z2JVAkfbA_67H7Sbvk";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -29,17 +26,20 @@ export default async function handler(req, res) {
       return;
     }
     // Con el modo seguro, solo manda avisos quien ingresó a la app: el coach a cualquiera, y cada
-    // alumno/a solo al coach. Así nadie de afuera puede mandarles notificaciones falsas a los chicos.
-    if (modoSeguro()) {
-      const pase = leerPase(req);
-      if (!pase) { res.status(401).json({ error: "Tenés que ingresar de nuevo." }); return; }
-      if (pase.r !== "coach" && userId !== "coach") { res.status(403).json({ error: "No podés mandarle avisos a esa persona." }); return; }
+    // alumno/a solo al coach (lo controla Supabase en tb_destinos). Así nadie de afuera puede
+    // mandarles notificaciones falsas a los chicos.
+    const seguro = await seguroActivo();
+    let subs;
+    if (seguro) {
+      const r = await rpc("tb_destinos", { p_token: tokenDe(req), p_user_id: String(userId) });
+      if (r?.status !== 200) { res.status(r?.status || 500).json({ error: r?.error || "No autorizado." }); return; }
+      subs = r.subs;
+    } else {
+      const subRes = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      });
+      subs = await subRes.json();
     }
-
-    const subRes = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-    });
-    const subs = await subRes.json();
 
     if (!Array.isArray(subs) || subs.length === 0) {
       res.status(200).json({ sent: 0, info: "Ese usuario no tiene notificaciones activadas en ningún dispositivo." });
@@ -60,11 +60,11 @@ export default async function handler(req, res) {
       }
     }
 
-    for (const id of vencidas) {
-      await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${id}`, {
-        method: "DELETE",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-      });
+    if (vencidas.length) {
+      if (seguro) await rpc("tb_borrar_subs", { p_token: tokenDe(req), p_ids: vencidas }).catch(() => {});
+      else for (const id of vencidas) {
+        await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?id=eq.${id}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+      }
     }
 
     res.status(200).json({ sent, vencidas: vencidas.length });

@@ -1,76 +1,44 @@
-// Pases de sesión firmados, compartidos por las funciones del servidor (/api/datos, /api/notify,
-// /api/analyze). El guion bajo del nombre hace que Vercel no lo publique como una dirección propia.
+// Ayudas compartidas por las funciones del servidor (/api/datos, /api/notify, /api/analyze,
+// /api/reminder-cron). El guion bajo del nombre hace que Vercel no lo publique como dirección.
 //
-// Un pase dice quién sos (coach o alumno/a y tu id), hasta cuándo vale y una huella de tu
-// contraseña: si el coach te cambia la contraseña, los pases viejos dejan de servir.
+// Desde el 1/12/2026 el control de acceso vive dentro de Supabase: las tablas están cerradas a
+// la clave pública y solo se entra por funciones (tb_login, tb_leer, tb_guardar...) que revisan
+// usuario y contraseña, dan un pase firmado y filtran lo que ve cada uno. Ver supabase/seguridad.sql.
 
-import crypto from "crypto";
+export const SUPABASE_URL = "https://phoqazemsipnxibpxboq.supabase.co";
+// Clave pública: está bien que se vea. Con las tablas cerradas, solo sirve para llamar a las funciones.
+export const SUPABASE_KEY = "sb_publishable_04mcDE0s7wlA5Z2JVAkfbA_67H7Sbvk";
 
-export const DURACION_PASE = 30 * 24 * 60 * 60 * 1000; // 30 días
-
-export const claveServidor = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
-// Clave para firmar los pases: TB_SECRET si está cargada; si no, una derivada de la clave secreta
-// de Supabase (así alcanza con cargar una sola variable en Vercel).
-export const secreto = () =>
-  process.env.TB_SECRET ||
-  (claveServidor() ? crypto.createHash("sha256").update("teambull-pases:" + claveServidor()).digest("base64url") : undefined);
-// El modo seguro está encendido cuando el servidor tiene las dos claves.
-export const modoSeguro = () => !!(secreto() && claveServidor());
-
-const b64 = (s) => Buffer.from(s).toString("base64url");
-const firmar = (txt) => crypto.createHmac("sha256", secreto()).update(txt).digest("base64url");
-
-// Huella corta de la contraseña (no se puede volver atrás para saber la contraseña).
-export const huella = (password) => firmar("pw:" + String(password || "")).slice(0, 16);
-
-export function crearPase(rol, id, password) {
-  const cuerpo = b64(JSON.stringify({ r: rol, i: id, h: huella(password), e: Date.now() + DURACION_PASE }));
-  return `${cuerpo}.${firmar(cuerpo)}`;
+export async function rpc(nombre, args) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args || {}),
+  });
+  const texto = await r.text();
+  if (!r.ok) {
+    const e = new Error(`Supabase respondió ${r.status}: ${texto.slice(0, 150)}`);
+    e.status = r.status;
+    throw e;
+  }
+  try { return JSON.parse(texto); } catch { return null; }
 }
 
-export function leerPase(req) {
-  if (!secreto()) return null;
-  const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
-  if (!m) return null;
-  const [cuerpo, firma] = m[1].split(".");
-  if (!cuerpo || !firma) return null;
-  const esperada = firmar(cuerpo);
-  if (firma.length !== esperada.length || !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return null;
-  try {
-    const p = JSON.parse(Buffer.from(cuerpo, "base64url").toString());
-    return p.e > Date.now() ? p : null;
-  } catch { return null; }
+// ¿Ya está instalado el modo seguro en Supabase? (se pregunta como mucho una vez por minuto)
+let seguroCache = { valor: false, hasta: 0 };
+export async function seguroActivo() {
+  if (Date.now() < seguroCache.hasta) return seguroCache.valor;
+  let valor = false;
+  try { valor = (await rpc("tb_estado")) === true; } catch { valor = false; }
+  seguroCache = { valor, hasta: Date.now() + 60 * 1000 };
+  return valor;
 }
 
-// ¿El pase sigue valiendo con los datos de ahora? (la persona existe y no le cambiaron la contraseña)
-export function paseVigente(pase, data) {
-  if (!pase || !data) return false;
-  const lista = pase.r === "coach" ? data.coaches : data.alumnos;
-  const quien = (lista || []).find((x) => x.id === pase.i);
-  if (!quien) return false;
-  if (pase.r === "athlete" && quien.activo === false) return false;
-  return !pase.h || pase.h === huella(quien.password);
-}
+export const tokenDe = (req) => (/^Bearer (.+)$/.exec(req.headers.authorization || "") || [])[1] || "";
 
-// ---------- freno a los intentos repetidos (contraseña o PIN) ----------
-// Vive en la memoria de cada servidor: no es perfecto, pero hace muy lento probar contraseñas
-// una atrás de otra. Después de 8 intentos fallidos en 15 minutos, esa conexión espera.
-const intentos = new Map();
-const VENTANA = 15 * 60 * 1000, MAX_FALLOS = 8;
-const claveIntento = (req, tipo, usuario) => {
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
-  return `${tipo}|${ip}|${String(usuario || "").toLowerCase()}`;
-};
-export function bloqueado(req, tipo, usuario) {
-  const k = claveIntento(req, tipo, usuario), x = intentos.get(k);
-  if (!x || Date.now() - x.desde > VENTANA) { intentos.delete(k); return false; }
-  return x.n >= MAX_FALLOS;
+// ¿Quién hace el pedido? { r: "coach" | "athlete", i: id } o null si no ingresó.
+export async function quien(req) {
+  const t = tokenDe(req);
+  if (!t) return null;
+  try { return await rpc("tb_quien", { p_token: t }); } catch { return null; }
 }
-export function anotarFallo(req, tipo, usuario) {
-  const k = claveIntento(req, tipo, usuario), x = intentos.get(k);
-  if (!x || Date.now() - x.desde > VENTANA) intentos.set(k, { n: 1, desde: Date.now() });
-  else x.n++;
-  if (intentos.size > 5000) intentos.clear();
-}
-export const anotarExito = (req, tipo, usuario) => intentos.delete(claveIntento(req, tipo, usuario));
-export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));

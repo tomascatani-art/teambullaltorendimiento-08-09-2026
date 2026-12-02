@@ -1,4 +1,4 @@
-import { leerPase, modoSeguro } from "./_pase.js";
+import { quien, seguroActivo } from "./_pase.js";
 
 // Función serverless de Vercel: puente seguro entre la app (navegador) y la API de Google Gemini.
 // La API key vive acá, en el servidor, protegida como variable de entorno — nunca en el navegador.
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
 
   // Con el modo seguro, solo la usa quien ingresó a la app (si no, cualquiera podría gastar
   // el cupo gratis de Gemini desde afuera).
-  if (modoSeguro() && !leerPase(req)) {
+  if ((await seguroActivo()) && !(await quien(req))) {
     res.status(401).json({ error: "Tenés que ingresar de nuevo." });
     return;
   }

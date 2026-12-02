@@ -8,17 +8,25 @@
 // Variables de entorno necesarias en Vercel: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET
 
 import webpush from "web-push";
+import { rpc, seguroActivo, SUPABASE_URL, SUPABASE_KEY } from "./_pase.js";
 
-const SUPABASE_URL = "https://phoqazemsipnxibpxboq.supabase.co";
-// Con el modo seguro activo, team_data solo se puede leer con la clave secreta.
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_publishable_04mcDE0s7wlA5Z2JVAkfbA_67H7Sbvk";
+// Con el modo seguro, el cron entra a Supabase con su propia clave (CRON_SECRET): la primera vez
+// que corre, Supabase la anota y desde ahí solo acepta esa (ver tb_cron en supabase/seguridad.sql).
+let CLAVE_CRON = "";
+let SEGURO = false;
 const DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
 async function enviarPush(userId, title, body) {
-  const subRes = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-  });
-  const subs = await subRes.json();
+  let subs;
+  if (SEGURO) {
+    const r = await rpc("tb_destinos", { p_token: CLAVE_CRON, p_user_id: String(userId) });
+    subs = r?.status === 200 ? r.subs : [];
+  } else {
+    const subRes = await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?user_id=eq.${encodeURIComponent(userId)}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    });
+    subs = await subRes.json();
+  }
   if (!Array.isArray(subs)) return 0;
   const payload = JSON.stringify({ title, body, url: "/" });
   let sent = 0;
@@ -61,11 +69,20 @@ export default async function handler(req, res) {
   webpush.setVapidDetails("mailto:notificaciones@teambull.app", vapidPublic, vapidPrivate);
 
   try {
-    const dataRes = await fetch(`${SUPABASE_URL}/rest/v1/team_data?id=eq.main`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-    });
-    const rows = await dataRes.json();
-    const data = rows?.[0]?.data;
+    SEGURO = await seguroActivo();
+    CLAVE_CRON = process.env.CRON_SECRET || "";
+    let data;
+    if (SEGURO) {
+      const r = await rpc("tb_cron", { p_clave: CLAVE_CRON });
+      if (r?.status !== 200) { res.status(401).json({ error: "Supabase no aceptó la clave del cron." }); return; }
+      data = r.data;
+    } else {
+      const dataRes = await fetch(`${SUPABASE_URL}/rest/v1/team_data?id=eq.main`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      });
+      const rows = await dataRes.json();
+      data = rows?.[0]?.data;
+    }
     if (!data?.alumnos) {
       res.status(200).json({ recordatorios: 0, avisosPlan: 0, info: "Sin datos todavía." });
       return;
