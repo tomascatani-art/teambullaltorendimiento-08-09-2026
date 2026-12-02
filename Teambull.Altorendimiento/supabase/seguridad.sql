@@ -253,7 +253,8 @@ end $$;
 
 -- El recordatorio diario (Vercel Cron, 11:00 UTC) entra con su clave CRON_SECRET. La primera vez
 -- que llama, la base guarda una huella de esa clave; desde ahí solo acepta esa misma. Para que
--- nadie se adelante, esa primera vez solo se acepta en el horario del cron (10:55 a 11:15 UTC).
+-- nadie se adelante, esa primera vez solo se acepta en la hora del cron (11:00 a 12:00 UTC; en el plan
+-- gratis de Vercel el cron corre en algún momento de esa hora).
 create or replace function tb_priv.es_cron(p_clave text, registrar boolean) returns boolean language plpgsql as $$
 declare h text; guardada text; hora time := (now() at time zone 'utc')::time;
 begin
@@ -261,7 +262,7 @@ begin
   h := encode(extensions.digest(p_clave, 'sha256'), 'hex');
   select valor into guardada from tb_priv.config where clave = 'cron';
   if guardada is null then
-    if registrar and hora between '10:55' and '11:15' then insert into tb_priv.config values ('cron', h); return true; end if;
+    if registrar and hora between '10:55' and '12:05' then insert into tb_priv.config values ('cron', h); return true; end if;
     return false;
   end if;
   return guardada = h;
