@@ -9421,6 +9421,7 @@ function normalizarDatos(d) {
 const MODO_SEGURO_KEY = "teambull_modo_seguro";
 let MODO_SEGURO = (() => { try { return window.localStorage.getItem(MODO_SEGURO_KEY) === "1"; } catch { return false; } })();
 let PASE = null; // pase firmado que devuelve el servidor al ingresar (solo en memoria)
+let PASE_QUIEN = null; // "coach:ID" o "athlete:ID": de quién es la sesión abierta en este celular
 // El pase queda guardado en este celular (como la sesión de cualquier app): al volver a abrir la
 // app se entra directo, sin esperar a revisar la contraseña ni bajar todo antes de ver algo.
 // Vence a los 30 días o si el coach te cambia la contraseña; "Cerrar sesión" lo borra.
@@ -9488,6 +9489,7 @@ async function ingresarSeguro(usuario, password) {
     if (r.status === 401) return { ok: false, error: "Usuario o contraseña incorrectos." };
     if (!r.json || !r.json.token) return { ok: false, error: `No se pudo ingresar (${r.json?.error || "HTTP " + r.status}).` };
     PASE = r.json.token;
+    PASE_QUIEN = `${r.json.rol}:${r.json.id}`;
     VERSION_NUBE = r.json.updated_at || null;
     recordarPase({ token: r.json.token, rol: r.json.rol, id: r.json.id });
     return { ok: true, rol: r.json.rol, id: r.json.id, data: r.json.data };
@@ -9580,13 +9582,26 @@ function cargarGuardado() {
 let _pendienteLocal = null, _timerLocal = null;
 function escribirLocal() {
   clearTimeout(_timerLocal); _timerLocal = null;
-  if (!_pendienteLocal) return;
+  if (!_pendienteLocal) return true;
   const data = _pendienteLocal; _pendienteLocal = null;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, _uidMax: _uid }));
+    return true;
   } catch {
     // almacenamiento lleno o no disponible: seguimos sin persistir
+    return false;
   }
+}
+// "La copia de este celular es igual a la de la nube en la versión X" (y de quién es esa copia).
+// Al abrir la app se pregunta solo la versión (unos pocos bytes): si sigue siendo X, se usa la
+// copia del celular tal cual y no hace falta bajar todos los datos (varios MB) cada vez que se entra.
+// Se borra apenas hay un cambio sin subir, y se vuelve a anotar recién cuando la nube lo confirma.
+const SYNC_KEY = "teambull_sync_v1";
+function anotarSincronizado(v, quien) {
+  try { if (v && quien) window.localStorage.setItem(SYNC_KEY, JSON.stringify({ v, q: quien })); else window.localStorage.removeItem(SYNC_KEY); } catch {}
+}
+function leerSincronizado() {
+  try { const s = JSON.parse(window.localStorage.getItem(SYNC_KEY) || "null"); return s && s.v && s.q ? s : null; } catch { return null; }
 }
 function guardarTodo(data) {
   _pendienteLocal = data;
@@ -9810,8 +9825,6 @@ export default function GymPlannerCoachApp() {
     // al salir de Biomecánica, que sus videos queden en pausa
     try { document.querySelector('iframe[title="Biomecánica"]')?.contentWindow?.postMessage({ tb: "bio", type: "pausar" }, window.location.origin); } catch {}
   }, [tab]);
-  // Se carga sola en segundo plano unos segundos después de entrar, así al tocar la pestaña ya está lista.
-  useEffect(() => { if (session?.role !== "coach" || bioMontada) return; const t = setTimeout(() => setBioMontada(true), 2500); return () => clearTimeout(t); }, [session, bioMontada]);
   const [libVersion, setLibVersion] = useState(0);
   const [ejerciciosCustom, setEjerciciosCustom] = useState(() => {
     const guardados = guardado.ejerciciosCustom;
@@ -9846,9 +9859,13 @@ export default function GymPlannerCoachApp() {
   // hechos desde otro celular por una mala conexión momentánea en este.
   const remotoSincronizadoRef = useRef(false);
   const [remotoSincronizado, setRemotoSincronizado] = useState(false);
+  // Biomecánica se carga sola en segundo plano, así al tocar la pestaña ya está lista. Espera a que
+  // la app termine de sincronizar, para no competir con la entrada.
+  useEffect(() => { if (session?.role !== "coach" || bioMontada || !remotoSincronizado) return; const t = setTimeout(() => setBioMontada(true), 5000); return () => clearTimeout(t); }, [session, bioMontada, remotoSincronizado]);
   // Lo último que sabemos que quedó en la nube (para combinar sin pisar) y los datos actuales.
   const baseRemotaRef = useRef(null);
   const datosActualesRef = useRef(null);
+  const datosArranqueRef = useRef(null); // los datos con los que abrió la app (los del celular)
   const colaGuardadoRef = useRef(Promise.resolve());
   // Aplica en pantalla datos que llegaron de la nube (ya combinados con los de este celular).
   const aplicarDatos = (d) => {
@@ -9904,31 +9921,64 @@ export default function GymPlannerCoachApp() {
       // Para abrir más rápido: los datos se piden al mismo tiempo que se consulta el modo seguro
       // (antes era una cosa después de la otra, y esa consulta puede tardar 1-2 segundos).
       const adelantado = MODO_SEGURO ? null : cargarGuardadoRemoto();
-      // Sesión recordada: se entra al toque con lo que ya tiene el celular y se actualiza atrás.
+      // Sesión recordada: se entra AL TOQUE con lo que ya tiene el celular y la nube se consulta atrás.
+      // (Antes la pantalla quedaba en "Conectando..." hasta bajar todos los datos.) El guardado en
+      // la nube sigue apagado hasta tener la versión de la nube como base, así un celular con datos
+      // viejos nunca pisa lo de otro.
       const recordado = MODO_SEGURO ? paseRecordado() : null;
+      let pedido = null, atajo = false;
       if (recordado) {
         PASE = recordado.token;
+        PASE_QUIEN = `${recordado.rol}:${recordado.id}`;
+        // Si la copia del celular es la misma que la última que confirmó la nube, alcanza con
+        // preguntar la versión (pocos bytes) en vez de bajar todo.
+        const sinc = leerSincronizado();
+        atajo = !!(sinc && sinc.q === PASE_QUIEN && guardadoRef.current && Array.isArray(guardadoRef.current.alumnos));
+        if (atajo) VERSION_NUBE = sinc.v;
+        pedido = atajo ? versionRemota() : cargarGuardadoRemoto();
         if (recordado.rol === "coach") { setSession({ role: "coach", coachId: recordado.id }); setTab("dashboard"); }
         else { setSession({ role: "athlete", athleteId: recordado.id }); setTab("inicio"); }
+        setRemotoListo(true);
       }
       if (await detectarModoSeguro()) {
         if (recordado) {
-          const r = await cargarGuardadoRemoto();
+          let r = null;
+          if (atajo) {
+            const v = await pedido;
+            if (cancelado) return;
+            if (v && v === VERSION_NUBE) {
+              // nadie cambió nada desde la última vez: la copia del celular ES la de la nube
+              const base = datosArranqueRef.current || normalizarDatos(guardadoRef.current);
+              baseRemotaRef.current = base;
+              remotoSincronizadoRef.current = true;
+              setRemotoSincronizado(true);
+              setDetalleErrorSync("");
+              return;
+            }
+            VERSION_NUBE = null;
+            r = await cargarGuardadoRemoto();
+          } else r = await pedido;
           if (cancelado) return;
           if (r.ok) {
+            const remotoNorm = r.data ? normalizarDatos(r.data) : null;
+            const ini = datosArranqueRef.current, actual = datosActualesRef.current;
+            baseRemotaRef.current = remotoNorm;
             remotoSincronizadoRef.current = true;
+            if (remotoNorm && ini && actual && actual !== ini) {
+              // tocaste algo mientras llegaban los datos: se combina, no se pierde nada
+              aplicarDatos(fusionar3(ini, actual, remotoNorm));
+            } else aplicarRemotoInicial(r.data);
             setRemotoSincronizado(true);
-            baseRemotaRef.current = r.data ? normalizarDatos(r.data) : null;
-            aplicarRemotoInicial(r.data);
+            setDetalleErrorSync("");
           } else if (/sesión venció/.test(r.detalle || "")) {
             // el pase ya no sirve (venció o cambió la contraseña): a ingresar de nuevo
-            PASE = null; olvidarPase(); setSession(null);
+            PASE = null; PASE_QUIEN = null; olvidarPase(); anotarSincronizado(null); setSession(null);
           } else setDetalleErrorSync(r.detalle || "");
         }
         if (!cancelado) setRemotoListo(true);
         return;
       }
-      if (recordado) { PASE = null; olvidarPase(); setSession(null); }
+      if (recordado) { PASE = null; PASE_QUIEN = null; olvidarPase(); anotarSincronizado(null); setSession(null); }
       let intento = adelantado ? await adelantado : await cargarGuardadoRemoto();
       // Si falla, reintentamos un par de veces más antes de resignarnos — una mala conexión
       // momentánea no debería hacer que arranquemos "a ciegas" con datos locales viejos.
@@ -9972,6 +10022,9 @@ export default function GymPlannerCoachApp() {
     if (!remotoListo) return; // todavía no trajimos lo compartido: no guardamos para no pisarlo
     const data = { coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, _uidMax: _uid };
     guardarTodo(data); // copia local rápida (funciona siempre, con o sin internet)
+    if (!datosArranqueRef.current) datosArranqueRef.current = data;
+    // hay un cambio que todavía no confirmó la nube: la próxima vez se baja todo para estar seguros
+    if (data !== baseRemotaRef.current) anotarSincronizado(null);
     datosActualesRef.current = data;
     let cancelado = false;
     if (remotoSincronizadoRef.current) {
@@ -10012,6 +10065,12 @@ export default function GymPlannerCoachApp() {
       tarea.then((r) => {
         if (cancelado) return;
         if (!r.ok) { setErrorGuardadoRemoto(r.detalle || "No se pudo guardar en la nube."); return; }
+        // la nube quedó igual a lo que hay en pantalla: se anota la versión para entrar rápido la próxima vez
+        if (MODO_SEGURO && VERSION_NUBE && PASE_QUIEN && datosActualesRef.current === data
+          && (baseRemotaRef.current === data || igualesSalvoUid(data, baseRemotaRef.current))) {
+          _pendienteLocal = data;
+          if (escribirLocal()) anotarSincronizado(VERSION_NUBE, PASE_QUIEN);
+        }
         setErrorGuardadoRemoto(null);
         setGuardadoOk(true);
         setTimeout(() => setGuardadoOk(false), 1200);
@@ -10022,7 +10081,7 @@ export default function GymPlannerCoachApp() {
     }
     return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, remotoListo]);
+  }, [coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, remotoListo, remotoSincronizado]);
 
   // Trae los cambios de otros celulares (el coach, los alumnos) cada 20 segundos y al volver a la
   // app, y los combina con los de este — así nadie trabaja sobre una copia vieja.
@@ -10162,8 +10221,8 @@ export default function GymPlannerCoachApp() {
   const logout = () => {
     setSession(null); setSelectedCoachAlumno(null); setBioMontada(false); setBioCompleta(false);
     // en modo seguro, sin sesión no se lee ni se guarda nada en la nube hasta volver a ingresar
-    olvidarPase();
-    if (MODO_SEGURO) { PASE = null; remotoSincronizadoRef.current = false; setRemotoSincronizado(false); baseRemotaRef.current = null; }
+    olvidarPase(); anotarSincronizado(null);
+    if (MODO_SEGURO) { PASE = null; PASE_QUIEN = null; remotoSincronizadoRef.current = false; setRemotoSincronizado(false); baseRemotaRef.current = null; }
   };
   // Deja registrado cuándo entra cada alumno/a a la app, para que el coach lo vea en su Dashboard.
   // Se anota al iniciar sesión y cuando vuelve a abrir la app, como máximo una vez cada 10 minutos
