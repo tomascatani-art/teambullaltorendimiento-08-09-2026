@@ -5120,9 +5120,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
       </div>
 
       <div style={{ display: "flex", gap: 6, padding: "10px 20px" }}>
-        {["plan", "perfil", "chat"].map((t) => (
+        {["plan", "agua", "perfil", "chat"].map((t) => (
           <button key={t} onClick={() => setTab(t)} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #322E3D", background: tab === t ? "#FF6B35" : "transparent", color: tab === t ? "#121017" : "#8B8698" }}>
-            {t === "plan" ? "Plan" : t === "perfil" ? "Perfil" : "Chat"}
+            {t === "plan" ? "Plan" : t === "agua" ? "🌊 Agua" : t === "perfil" ? "Perfil" : "Chat"}
           </button>
         ))}
       </div>
@@ -5456,6 +5456,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
         </div>
       )}
 
+      {tab === "agua" && <PlanesAguaDelAlumno alumno={alumno} alumnos={alumnos} />}
       {tab === "perfil" && (
         <div style={{ padding: "0 20px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
@@ -8714,12 +8715,27 @@ function prolijoAgua(t) {
   if (/^[a-záéíóúñ]{1,3}$/i.test(x)) return x.toUpperCase(); // abreviaturas sueltas: «pp» → «PP»
   return x ? x.charAt(0).toUpperCase() + x.slice(1) : "";
 }
+// Un renglón con varias series: «1x200 sensi+1x400 pp» o «4x50 crol 2x100 espalda». El «+» y cada
+// «NxM» arrancan otra serie, salvo dentro de paréntesis («4x100 (50 crol + 50 espalda)»).
+function partirRenglonAgua(l) {
+  const partes = []; let actual = "", nivel = 0;
+  for (let i = 0; i < l.length; i++) {
+    const c = l[i];
+    if (c === "(") nivel++;
+    if (c === ")") nivel = Math.max(0, nivel - 1);
+    if (nivel === 0 && c === "+") { partes.push(actual); actual = ""; continue; }
+    if (nivel === 0 && /\s/.test(c) && /^\s*\d{1,3}\s*[x×*]\s*\(?\s*\d{2,4}\b/i.test(l.slice(i)) && actual.trim()) { partes.push(actual); actual = ""; continue; }
+    actual += c;
+  }
+  partes.push(actual);
+  return partes.map((p) => p.trim()).filter((p, i, arr) => p || arr.length === 1);
+}
 function textoAPlanAgua(texto) {
   const plan = { ...nuevoPlanAgua(), bloques: [] };
   let bloque = null;
   let corte = false; // hubo un renglón en blanco: lo que sigue es otro bloque
   const nuevoBloque = (nombre, auto) => { bloque = { id: uid(), nombre: nombreBloqueAgua(nombre), series: [], auto }; plan.bloques.push(bloque); corte = false; };
-  String(texto || "").split(/\r?\n/).flatMap((l) => l.split(/\s*\+\s*|\s+(?=\d{1,3}\s*[x×*]\s*\(?\s*\d{2,4}\b)/)).map((l) => l.trim().replace(/^[•·*–-]\s*/, "")).forEach((l) => {
+  String(texto || "").split(/\r?\n/).map((l) => l.replace(/(^|\s|[x×*(])(\d)\.(\d{3})\b/gi, "$1$2$3")).flatMap(partirRenglonAgua).map((l) => l.trim().replace(/^[•·*–-]\s*/, "")).forEach((l) => {
     if (!l) { if (bloque && bloque.series.length) corte = true; return; }
     if (/^total\b/i.test(l)) return;
     // «EC: 400 libre» o «Principal - 8x100»: el bloque y la primera serie en el mismo renglón
@@ -8907,55 +8923,113 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
 }
 
 // Coach: acceso chico en el Dashboard + pantalla con la lista y el editor.
+// Una copia nueva de la sesión (otro id, fecha de hoy) para pasársela a otros nadadores.
+const copiaPlanAgua = (plan) => ({ ...plan, id: uid(), fecha: todayISO(), bloques: (plan.bloques || []).map((b) => ({ ...b, id: uid(), series: (b.series || []).map((s) => ({ ...s, id: uid() })) })) });
+const botonAgua = { flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" };
+
+// Lista de sesiones con sus botones (la usan el Dashboard y el perfil del alumno).
+function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoBorrar, abiertaInicial }) {
+  const [abiertaId, setAbiertaId] = useState(abiertaInicial || null);
+  const nombreDe = (id) => nombreCorto(alumnos.find((a) => a.id === id)?.nombre || "");
+  return planes.map(({ plan, alumnoIds }) => (
+    <TarjetaPlanAgua key={plan.id} plan={plan} abierta={abiertaId === plan.id} onToggle={() => setAbiertaId(abiertaId === plan.id ? null : plan.id)}
+      pie={(
+        <div style={{ borderTop: "1px solid #26232F", paddingTop: 8, marginTop: 4 }}>
+          <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, marginBottom: 8 }}>👥 {alumnoIds.map(nombreDe).join(", ")}</div>
+          <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+            <button onClick={() => onCopiar(plan)} className="font-body" style={{ ...botonAgua, flex: 2, background: "#4FC3F7", color: "#0B2230" }}>⧉ Copiar a otro alumno</button>
+            <button onClick={() => onEditar(plan, alumnoIds)} className="font-body" style={botonAgua}>✎ Editar</button>
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button onClick={() => compartirPlanAguaPDF(plan, "")} className="font-body" style={{ ...botonAgua, flex: 1.3, background: "#25D366", color: "#0B2A17" }}>WhatsApp (PDF)</button>
+            <button onClick={() => imprimirPlanAgua(plan, "")} className="font-body" style={botonAgua}>🖨️ Imprimir</button>
+            <button onClick={() => { if (window.confirm(textoBorrar)) onBorrar(plan, alumnoIds); }} className="font-body" style={{ ...botonAgua, flex: "none", color: "#E85D5D", padding: "7px 11px" }}>🗑</button>
+          </div>
+        </div>
+      )} />
+  ));
+}
+
+// Pantalla del editor (nueva / editar / copiar), encima de todo.
+function EditorPlanAguaPantalla({ editando, alumnos, plantelGrupos, onGuardar, onCerrar }) {
+  const titulo = editando.modo === "copiar" ? "🌊 Copiar sesión" : editando.modo === "nueva" ? "🌊 Nueva sesión" : "🌊 Editar sesión";
+  return (
+    <PantallaAgua titulo={titulo} onClose={onCerrar}>
+      {editando.modo === "copiar" && <div className="font-body" style={{ color: "#8B8698", fontSize: 11.5, marginBottom: 10 }}>Es una copia: elegí abajo a quién se la pasás y cambiale la fecha o lo que quieras.</div>}
+      <EditorPlanAgua inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos}
+        onCancelar={onCerrar} onGuardar={(plan, ids) => { onGuardar(plan, ids); onCerrar(plan); }} />
+    </PantallaAgua>
+  );
+}
+
+// Coach: en el Dashboard, el acceso con las últimas sesiones a la vista para copiarlas rápido.
 function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
   const [abierto, setAbierto] = useState(false);
-  const [editando, setEditando] = useState(null); // { plan, alumnoIds }
-  const [abiertaId, setAbiertaId] = useState(null);
+  const [editando, setEditando] = useState(null); // { plan, alumnoIds, modo }
+  const [ultimaId, setUltimaId] = useState(null);
   const planes = planesAguaDelPlantel(alumnos);
-  const proxima = planAguaActual(planes.map((x) => x.plan));
   const nombreDe = (id) => nombreCorto(alumnos.find((a) => a.id === id)?.nombre || "");
+  const copiar = (plan) => setEditando({ plan: copiaPlanAgua(plan), alumnoIds: [], modo: "copiar" });
+  const borrar = (plan) => onBorrar(plan.id);
   return (
     <>
       <div style={{ padding: "0 20px 12px" }}>
-        <button onClick={() => setAbierto(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
-          <span style={{ fontSize: 20 }}>🌊</span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
-            <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{proxima ? `${fechaAgua(proxima.fecha)} · ${proxima.titulo || "Sesión"} · ${fmtMetros(metrosPlanAgua(proxima))}` : "Armá las sesiones de pileta"}</span>
-          </span>
-          <span style={{ color: "#4FC3F7", fontSize: 12, fontWeight: 700 }}>Abrir ›</span>
-        </button>
-      </div>
-      {abierto && (
-        <PantallaAgua titulo={editando ? (editando.nueva ? "🌊 Nueva sesión" : "🌊 Editar sesión") : "🌊 Planificación de agua"} onClose={() => { if (editando) setEditando(null); else setAbierto(false); }}>
-          {editando ? (
-            <EditorPlanAgua inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos}
-              onCancelar={() => setEditando(null)}
-              onGuardar={(plan, ids) => { onGuardar(plan, ids); setAbiertaId(plan.id); setEditando(null); }} />
-          ) : (
-            <>
-              <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], nueva: true })} className="font-body" style={{ width: "100%", background: "#4FC3F7", border: "none", borderRadius: 12, color: "#0B2230", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer", marginBottom: 14 }}>＋ Nueva sesión de agua</button>
-              {planes.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: "20px 0" }}>Todavía no armaste ninguna. Cada sesión se suma sola los metros y la ven los nadadores que elijas en su Inicio.</div>}
-              {planes.map(({ plan, alumnoIds }) => (
-                <TarjetaPlanAgua key={plan.id} plan={plan} abierta={abiertaId === plan.id} onToggle={() => setAbiertaId(abiertaId === plan.id ? null : plan.id)}
-                  pie={(
-                    <div style={{ borderTop: "1px solid #26232F", paddingTop: 8, marginTop: 4 }}>
-                      <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, marginBottom: 8 }}>👥 {alumnoIds.map(nombreDe).join(", ")}</div>
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button onClick={() => compartirPlanAguaPDF(plan, "")} className="font-body" style={{ flex: 1.3, background: "#25D366", border: "none", borderRadius: 8, color: "#0B2A17", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" }}>WhatsApp</button>
-                        <button onClick={() => imprimirPlanAgua(plan, "")} className="font-body" style={{ background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 9px", cursor: "pointer" }}>🖨️</button>
-                        <button onClick={() => setEditando({ plan, alumnoIds })} className="font-body" style={{ flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" }}>✎ Editar</button>
-                        <button onClick={() => setEditando({ plan: { ...plan, id: uid(), fecha: todayISO(), bloques: plan.bloques.map((b) => ({ ...b, id: uid(), series: b.series.map((s) => ({ ...s, id: uid() })) })) }, alumnoIds, nueva: true })} className="font-body" style={{ flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" }}>⧉ Repetir</button>
-                        <button onClick={() => { if (window.confirm("¿Borrar esta sesión de agua? Los nadadores dejan de verla.")) onBorrar(plan.id); }} className="font-body" style={{ background: "#26232F", border: "none", borderRadius: 8, color: "#E85D5D", fontSize: 11, fontWeight: 700, padding: "7px 10px", cursor: "pointer" }}>🗑</button>
-                      </div>
-                    </div>
-                  )} />
-              ))}
-            </>
+        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px" }}>
+            <span style={{ fontSize: 20 }}>🌊</span>
+            <span className="font-body" style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
+              <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{planes.length ? `${planes.length} sesión${planes.length === 1 ? "" : "es"} cargada${planes.length === 1 ? "" : "s"}` : "Armá las sesiones de pileta"}</span>
+            </span>
+            <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], modo: "nueva" })} className="font-body" style={{ background: "#4FC3F7", border: "none", borderRadius: 999, color: "#0B2230", fontSize: 11, fontWeight: 700, padding: "6px 11px", cursor: "pointer" }}>＋ Nueva</button>
+          </div>
+          {planes.slice(0, 4).map(({ plan, alumnoIds }) => (
+            <div key={plan.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid #26232F", padding: "8px 12px" }}>
+              <button onClick={() => { setUltimaId(plan.id); setAbierto(true); }} className="font-body" style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
+                <span style={{ display: "block", color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plan.titulo || "Sesión de agua"} <span style={{ color: "#4FC3F7", fontWeight: 700 }}>· {fmtMetros(metrosPlanAgua(plan))}</span></span>
+                <span style={{ display: "block", color: "#8B8698", fontSize: 9.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fechaAgua(plan.fecha)} · {alumnoIds.map(nombreDe).join(", ")}</span>
+              </button>
+              <button onClick={() => copiar(plan)} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#4FC3F7", fontSize: 10.5, fontWeight: 700, padding: "6px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>⧉ Copiar a otro</button>
+            </div>
+          ))}
+          {planes.length > 0 && (
+            <button onClick={() => { setUltimaId(null); setAbierto(true); }} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", color: "#4FC3F7", fontSize: 11, fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>Ver todas{planes.length > 4 ? ` (${planes.length})` : ""} ›</button>
           )}
+        </div>
+      </div>
+      {abierto && !editando && (
+        <PantallaAgua titulo="🌊 Planificación de agua" onClose={() => setAbierto(false)}>
+          <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], modo: "nueva" })} className="font-body" style={{ width: "100%", background: "#4FC3F7", border: "none", borderRadius: 12, color: "#0B2230", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer", marginBottom: 14 }}>＋ Nueva sesión de agua</button>
+          {planes.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: "20px 0" }}>Todavía no armaste ninguna. Cada sesión se suma sola los metros y la ven los nadadores que elijas en su Inicio.</div>}
+          <ListaPlanesAgua key={ultimaId || "todas"} planes={planes} alumnos={alumnos} abiertaInicial={ultimaId}
+            onEditar={(plan, alumnoIds) => setEditando({ plan, alumnoIds, modo: "editar" })} onCopiar={copiar} onBorrar={borrar}
+            textoBorrar="¿Borrar esta sesión de agua? Los nadadores dejan de verla." />
         </PantallaAgua>
       )}
+      {editando && <EditorPlanAguaPantalla editando={editando} alumnos={alumnos} plantelGrupos={plantelGrupos} onGuardar={onGuardar} onCerrar={(plan) => { if (plan && plan.id) setUltimaId(plan.id); setEditando(null); }} />}
     </>
+  );
+}
+
+// Coach: pestaña «Agua» en el perfil de un alumno: sus sesiones y «＋ Nueva sesión para …».
+function PlanesAguaDelAlumno({ alumno, alumnos }) {
+  const acc = React.useContext(AccionesCtx);
+  const [editando, setEditando] = useState(null);
+  const [vista, setVista] = useState(0);
+  const planes = planesAguaDelPlantel(alumnos).filter((x) => x.alumnoIds.includes(alumno.id));
+  if (!acc || !acc.guardarPlanAgua) return null;
+  return (
+    <div style={{ padding: "0 20px" }}>
+      <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [alumno.id], modo: "nueva" })} className="font-body" style={{ width: "100%", background: "#4FC3F7", border: "none", borderRadius: 12, color: "#0B2230", fontWeight: 700, fontSize: 13.5, padding: "12px 0", cursor: "pointer", marginBottom: 6 }}>＋ Nueva sesión de agua para {nombreCorto(alumno.nombre)}</button>
+      <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, textAlign: "center", marginBottom: 14 }}>Podés pegar el texto o subir la captura y se arma sola.</div>
+      {planes.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: "16px 0" }}>{nombreCorto(alumno.nombre)} todavía no tiene sesiones de agua.</div>}
+      <ListaPlanesAgua key={vista} planes={planes} alumnos={alumnos}
+        onEditar={(plan, alumnoIds) => setEditando({ plan, alumnoIds, modo: "editar" })}
+        onCopiar={(plan) => setEditando({ plan: copiaPlanAgua(plan), alumnoIds: [], modo: "copiar" })}
+        onBorrar={(plan, alumnoIds) => acc.guardarPlanAgua(plan, alumnoIds.filter((id) => id !== alumno.id))}
+        textoBorrar={`¿Sacarle esta sesión a ${nombreCorto(alumno.nombre)}? Los demás nadadores la siguen viendo.`} />
+      {editando && <EditorPlanAguaPantalla editando={editando} alumnos={alumnos} plantelGrupos={acc.plantelGrupos} onGuardar={acc.guardarPlanAgua} onCerrar={() => { setEditando(null); setVista((v) => v + 1); }} />}
+    </div>
   );
 }
 
@@ -10665,7 +10739,7 @@ export default function GymPlannerCoachApp() {
     alumnos.forEach((a) => (a.historialPlanes || []).forEach((v) => verPlan(v.plan)));
     if (Object.keys(nuevos).length) setVideosGuardados((prev) => ({ ...nuevos, ...prev }));
   }, [remotoListo, session, alumnos, templates, videosGuardados]);
-  const accionesCtx = { updateAlumno: (id, patch) => setAlumnos((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a))) };
+  const accionesCtx = { updateAlumno: (id, patch) => setAlumnos((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a))), guardarPlanAgua: (plan, ids) => guardarPlanAgua(plan, ids), plantelGrupos };
   const swimRecordsCtx = { sincronizar: sincronizarSwimRecords, club: clubSwimRecords, setClub: setClubSwimRecords, agregarCompetencia: agregarCompetenciaEquipo };
 
   const finalizarEntrenamiento = (alumnoId) => {
