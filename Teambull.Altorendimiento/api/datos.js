@@ -9,7 +9,8 @@
 //
 // Variables de entorno necesarias en Vercel:
 //   SUPABASE_SERVICE_ROLE_KEY  la clave secreta de Supabase (Settings → API Keys → secret)
-//   TB_SECRET                  cualquier texto largo y secreto, para firmar los pases
+//   TB_SECRET                  (opcional) texto largo y secreto para firmar los pases; si falta,
+//                              se deriva de la clave secreta de Supabase
 // Si falta alguna, responde { seguro: false } y la app sigue funcionando como antes.
 
 import zlib from "zlib";

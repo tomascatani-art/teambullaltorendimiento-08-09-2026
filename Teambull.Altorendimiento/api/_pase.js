@@ -8,8 +8,12 @@ import crypto from "crypto";
 
 export const DURACION_PASE = 30 * 24 * 60 * 60 * 1000; // 30 días
 
-export const secreto = () => process.env.TB_SECRET;
 export const claveServidor = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Clave para firmar los pases: TB_SECRET si está cargada; si no, una derivada de la clave secreta
+// de Supabase (así alcanza con cargar una sola variable en Vercel).
+export const secreto = () =>
+  process.env.TB_SECRET ||
+  (claveServidor() ? crypto.createHash("sha256").update("teambull-pases:" + claveServidor()).digest("base64url") : undefined);
 // El modo seguro está encendido cuando el servidor tiene las dos claves.
 export const modoSeguro = () => !!(secreto() && claveServidor());
 
