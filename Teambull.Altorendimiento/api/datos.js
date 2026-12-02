@@ -35,6 +35,31 @@ function devolver(req, res, r) {
   return responder(req, res, status, resto);
 }
 
+// Datos "livianos": a cada alumno/a se le sacan los campos pesados (historiales, fotos, biomecánica...)
+// salvo lo que hace falta para ver la pantalla; la app los completa al bajar todo.
+const MANTENER = new Set(["id", "nombre", "usuario", "password", "activo", "coachIds", "plan", "planesSecundarios", "planProximo", "plantelGrupoId", "cuota", "wellness", "foto", "mesesArchivados"]);
+const PESADO = 3000; // caracteres
+function tamano(v) {
+  if (v == null) return 0;
+  if (typeof v === "string") return v.length;
+  if (typeof v === "object") { try { return JSON.stringify(v).length; } catch { return 0; } }
+  return 0;
+}
+function aliviar(d) {
+  const out = { ...d };
+  delete out.logActividad;
+  if (tamano(out.templates) > 50000) delete out.templates;
+  if (Array.isArray(d.alumnos)) {
+    out.alumnos = d.alumnos.map((a) => {
+      if (!a || typeof a !== "object") return a;
+      const n = {};
+      for (const [k, v] of Object.entries(a)) if (MANTENER.has(k) || tamano(v) <= PESADO) n[k] = v;
+      return n;
+    });
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   try {
     if (!(await seguroActivo())) return responder(req, res, 200, { seguro: false });
@@ -54,6 +79,9 @@ export default async function handler(req, res) {
         const r = await rpc("tb_login", { p_usuario: String(cuerpo.usuario || ""), p_password: String(cuerpo.password || "") });
         // la app ya tiene los datos en el celular: solo necesita el pase y la versión (no bajar varios MB)
         if (cuerpo.sinDatos && r && typeof r === "object") delete r.data;
+        // primer ingreso del coach en un aparato: primero lo liviano para entrar enseguida; la app baja
+        // el resto atrás (y no sube nada a la nube hasta tenerlo completo)
+        else if (cuerpo.liviano && r && r.rol === "coach" && r.data && typeof r.data === "object") { r.data = aliviar(r.data); r.parcial = true; }
         return devolver(req, res, r);
       }
       case "recuperar": return responder(req, res, 200, await rpc("tb_recuperar", { p_usuario: String(cuerpo.usuario || ""), p_pin: String(cuerpo.pin || "") }));

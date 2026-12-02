@@ -9769,14 +9769,16 @@ async function detectarModoSeguro() {
 }
 async function ingresarSeguro(usuario, password, sinDatos) {
   try {
-    const r = await apiDatos({ accion: "login", usuario, password, ...(sinDatos ? { sinDatos: true } : {}) });
+    // primer ingreso en el aparato: llega primero una versión liviana (sin lo pesado) para entrar
+    // enseguida, y el resto se baja atrás
+    const r = await apiDatos({ accion: "login", usuario, password, ...(sinDatos ? { sinDatos: true } : { liviano: true }) });
     if (r.status === 401) return { ok: false, error: "Usuario o contraseña incorrectos." };
     if (!r.json || !r.json.token) return { ok: false, error: `No se pudo ingresar (${r.json?.error || "HTTP " + r.status}).` };
     PASE = r.json.token;
     PASE_QUIEN = `${r.json.rol}:${r.json.id}`;
     VERSION_NUBE = r.json.updated_at || null;
     recordarPase({ token: r.json.token, rol: r.json.rol, id: r.json.id });
-    return { ok: true, rol: r.json.rol, id: r.json.id, data: r.json.data };
+    return { ok: true, rol: r.json.rol, id: r.json.id, data: r.json.data, parcial: !!r.json.parcial };
   } catch (e) {
     return { ok: false, error: `Sin conexión: para ingresar hace falta internet. (${e?.message || "error de red"})` };
   }
@@ -10446,7 +10448,7 @@ export default function GymPlannerCoachApp() {
   const alertasNotificadasRef = useRef(null);
   if (alertasNotificadasRef.current === null) alertasNotificadasRef.current = cargarAlertasNotificadas();
   useEffect(() => {
-    if (!remotoListo || !notificacionesActivas) return;
+    if (!remotoListo || !notificacionesActivas || (MODO_SEGURO && !remotoSincronizado)) return; // con datos a medio llegar no se avisa nada
     const alertasActuales = alumnos.flatMap((a) => generarAlertas(a, diasAvisoPlan).map((al) => ({ ...al, key: `${a.id}::${al.tipo}` })));
     const clavesActuales = new Set(alertasActuales.map((al) => al.key));
     let cambio = false;
@@ -10464,13 +10466,13 @@ export default function GymPlannerCoachApp() {
     }
     if (cambio) guardarAlertasNotificadas(alertasNotificadasRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alumnos, remotoListo, notificacionesActivas, diasAvisoPlan]);
+  }, [alumnos, remotoListo, remotoSincronizado, notificacionesActivas, diasAvisoPlan]);
   // Archivo mensual automático: cada vez que se abre la app, si ya terminó un mes que todavía
   // no está marcado como archivado para algún alumno, lo marca — no hace falta que el coach
   // toque nada. El informe de ese mes se arma al toque, cuando se lo quiera ver, con los datos
   // reales guardados (nunca se borran), así que nunca queda desactualizado.
   useEffect(() => {
-    if (!remotoListo) return;
+    if (!remotoListo || (MODO_SEGURO && !remotoSincronizado)) return;
     const hoy = new Date();
     const mesPasado = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
     const claveMesPasado = `${mesPasado.getFullYear()}-${String(mesPasado.getMonth() + 1).padStart(2, "0")}`;
@@ -10478,7 +10480,7 @@ export default function GymPlannerCoachApp() {
     if (!faltaArchivar) return;
     setAlumnos((prev) => prev.map((a) => (a.mesesArchivados.includes(claveMesPasado) ? a : { ...a, mesesArchivados: [...a.mesesArchivados, claveMesPasado] })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remotoListo]);
+  }, [remotoListo, remotoSincronizado]);
   const addCustomExercise = (ex) => {
     EXERCISES.push(ex);
     setLibVersion((v) => v + 1);
@@ -10570,6 +10572,23 @@ export default function GymPlannerCoachApp() {
       }
       const r = await ingresarSeguro(usuario, password);
       if (!r.ok) return r.error;
+      if (r.parcial) {
+        // llegó lo liviano: se entra ya y lo completo se baja atrás. Hasta tenerlo, nada se sube a la
+        // nube (no hay base) y lo que se toque se combina cuando llegue.
+        aplicarRemotoInicial(r.data);
+        const ini = r.data ? normalizarDatos(r.data) : null;
+        datosArranqueRef.current = ini; datosActualesRef.current = ini;
+        baseRemotaRef.current = null; remotoSincronizadoRef.current = false; setRemotoSincronizado(false);
+        setDetalleErrorSync("");
+        if (r.rol === "coach") { setSession({ role: "coach", coachId: r.id }); setTab("dashboard"); }
+        else { setSession({ role: "athlete", athleteId: r.id }); setTab("inicio"); }
+        (async () => {
+          reintentandoRef.current = true;
+          try { await sincronizarSesion({ datos: cargarGuardadoRemoto() }, () => false); }
+          finally { reintentandoRef.current = false; }
+        })();
+        return true;
+      }
       anotarDueno(PASE_QUIEN);
       aplicarRemotoInicial(r.data);
       baseRemotaRef.current = r.data ? normalizarDatos(r.data) : null;
@@ -10886,7 +10905,7 @@ export default function GymPlannerCoachApp() {
   // Solo, al abrir la app: actualiza los tiempos de los ya vinculados (cada 6 h como mucho) y, si
   // entra el coach, busca la ficha de los que todavía no están vinculados (una vez por sesión).
   useEffect(() => {
-    if (!remotoListo || !session) return;
+    if (!remotoListo || !session || (MODO_SEGURO && !remotoSincronizado)) return;
     let cancelado = false;
     (async () => {
       const lista = session.role === "coach"
@@ -10910,7 +10929,7 @@ export default function GymPlannerCoachApp() {
     })();
     return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remotoListo, session?.role, session?.athleteId, alumnos.length, clubSwimRecords]);
+  }, [remotoListo, remotoSincronizado, session?.role, session?.athleteId, alumnos.length, clubSwimRecords]);
   // Suma un torneo a las Competencias de todos los nadadores vinculados con SwimRecords.
   const agregarCompetenciaEquipo = (t) => setAlumnos((prev) => prev.map((a) => {
     if (!a.swimrecords?.ids?.length || a.activo === false) return a;
@@ -10923,7 +10942,7 @@ export default function GymPlannerCoachApp() {
   // el mismo ejercicio los tenga en cualquier otra planificación (también las ya armadas).
   const videosJuntadosRef = useRef(false);
   useEffect(() => {
-    if (videosJuntadosRef.current || !remotoListo || session?.role !== "coach") return;
+    if (videosJuntadosRef.current || !remotoListo || (MODO_SEGURO && !remotoSincronizado) || session?.role !== "coach") return;
     videosJuntadosRef.current = true;
     const nuevos = {};
     const ver = (f) => { if (!f || !f.nombre || !esLinkDeVideo(f.video)) return; const k = claveVideoNombre(f.nombre); if (!videosGuardados[k] && !nuevos[k]) nuevos[k] = f.video; };
@@ -10932,7 +10951,7 @@ export default function GymPlannerCoachApp() {
     templates.forEach((t) => verPlan(t.plan));
     alumnos.forEach((a) => (a.historialPlanes || []).forEach((v) => verPlan(v.plan)));
     if (Object.keys(nuevos).length) setVideosGuardados((prev) => ({ ...nuevos, ...prev }));
-  }, [remotoListo, session, alumnos, templates, videosGuardados]);
+  }, [remotoListo, remotoSincronizado, session, alumnos, templates, videosGuardados]);
   const accionesCtx = { updateAlumno: (id, patch) => setAlumnos((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a))), guardarPlanAgua: (plan, ids) => guardarPlanAgua(plan, ids), plantelGrupos };
   const swimRecordsCtx = { sincronizar: sincronizarSwimRecords, club: clubSwimRecords, setClub: setClubSwimRecords, agregarCompetencia: agregarCompetenciaEquipo };
 
@@ -11085,8 +11104,8 @@ export default function GymPlannerCoachApp() {
         <button onClick={logout} className="font-body" style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top, 0px))", right: 14, zIndex: 5, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#8B8698", fontSize: 10, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>Cerrar sesión</button>
       )}
       {session && session.role === "coach" && (
-        <button onClick={verificarGuardado} className="font-body" style={{ position: "absolute", top: "calc(16px + env(safe-area-inset-top, 0px))", left: 14, right: 90, zIndex: 4, fontSize: 9, color: !remotoSincronizado || errorGuardadoRemoto ? "#FF6B35" : guardadoOk ? "#33D6A6" : "#4A4658", transition: "color 0.3s", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
-          {verificando ? "Comprobando..." : !remotoSincronizado ? `⚠ Sin conexión con la nube${detalleErrorSync ? ` · ${detalleErrorSync}` : ""}` : errorGuardadoRemoto ? `⚠ No se guardó en la nube · ${errorGuardadoRemoto}` : guardadoOk ? "✓ Guardado" : "☁ Se guarda solo · tocá para comprobar"}
+        <button onClick={verificarGuardado} className="font-body" style={{ position: "absolute", top: "calc(16px + env(safe-area-inset-top, 0px))", left: 14, right: 90, zIndex: 4, fontSize: 9, color: (!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? "#FF6B35" : guardadoOk ? "#33D6A6" : "#4A4658", transition: "color 0.3s", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
+          {verificando ? "Comprobando..." : !remotoSincronizado ? (detalleErrorSync ? `⚠ Sin conexión con la nube · ${detalleErrorSync}` : "☁ Actualizando tus datos...") : errorGuardadoRemoto ? `⚠ No se guardó en la nube · ${errorGuardadoRemoto}` : guardadoOk ? "✓ Guardado" : "☁ Se guarda solo · tocá para comprobar"}
         </button>
       )}
       <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : 1 }}>
