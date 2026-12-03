@@ -4283,22 +4283,23 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
   const fila = { display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", padding: "8px 0", cursor: "pointer", textAlign: "left" };
   const titulo = (t, n, color) => <div className="font-body" style={{ display: "flex", justifyContent: "space-between", color: color || "#8B8698", fontSize: 10, fontWeight: 800, letterSpacing: ".06em", marginTop: 12, marginBottom: 2 }}><span>{t}</span><span>{n}</span></div>;
   const nombre = { color: "#F4F1EA", fontSize: 13, fontWeight: 700 };
-  const [rmPlegado, plegarRm] = usePlegadoAgua("hoy_rm");
-  const [pesosPlegado, plegarPesos] = usePlegadoAgua("hoy_pesos");
-  // Título que se toca para achicar/agrandar la lista de abajo.
-  const tituloPlegable = (t, n, color, plegado, onToggle) => (
-    <button onClick={onToggle} className="font-body" style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 0, cursor: "pointer", color: color, fontSize: 10, fontWeight: 800, letterSpacing: ".06em", marginTop: 12, marginBottom: 2 }}>
-      <span>{t}</span>
-      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>{n}<span style={{ background: "#26232F", borderRadius: 6, color: "#C9C4D2", fontSize: 10, letterSpacing: 0, padding: "2px 7px" }}>{plegado ? "▸ Ver" : "▾ Achicar"}</span></span>
-    </button>
-  );
+  const [plegado, plegar] = usePlegadoAgua("dash_hoy");
   return (
     <div style={{ padding: "0 20px 14px" }}>
       <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: "12px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <span className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 600, letterSpacing: ".04em" }}>HOY</span>
-          <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{hoyNombreDia} · {entrenaron.length} entrenaron</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{hoyNombreDia} · {entrenaron.length} entrenaron</span>
+            <button onClick={plegar} title={plegado ? "Mostrar" : "Achicar"} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>
+          </span>
         </div>
+        {plegado && (dolores.length + rmNuevos.length + pesosNotas.length > 0) && (
+          <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, marginTop: 4 }}>
+            {[dolores.length && <span key="d" style={{ color: "#E85D5D" }}>⚠️ {dolores.length} con dolor</span>, rmNuevos.length && <span key="r" style={{ color: "#7DD6C0" }}>🏋️ {rmNuevos.length} RM nuevos</span>, pesosNotas.length && <span key="p" style={{ color: "#FFC94A" }}>📝 {pesosNotas.length} pesos anotados</span>].filter(Boolean).reduce((acc, x, k) => (k ? [...acc, " · ", x] : [x]), [])}
+          </div>
+        )}
+        {!plegado && <>
         {dolores.length > 0 && <>{titulo("⚠️ DOLOR O MOLESTIA", dolores.length, "#E85D5D")}
           {dolores.map((d, k) => (
             <button key={k} onClick={() => goAlumnos(d.a.id)} className="font-body" style={fila}>
@@ -4306,15 +4307,15 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
               <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>›</span>
             </button>
           ))}</>}
-        {rmNuevos.length > 0 && <>{tituloPlegable("🏋️ RM NUEVOS PARA CONFIRMAR", rmNuevos.length, "#7DD6C0", rmPlegado, plegarRm)}
-          {!rmPlegado && rmNuevos.map(({ a, x }) => (
+        {rmNuevos.length > 0 && <>{titulo("🏋️ RM NUEVOS PARA CONFIRMAR", rmNuevos.length, "#7DD6C0")}
+          {rmNuevos.map(({ a, x }) => (
             <button key={x.id} onClick={() => goAlumnos(a.id)} className="font-body" style={fila}>
               <span style={{ flex: 1, minWidth: 0 }}><span style={nombre}>{a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ejercicio}: {x.de != null ? `${String(x.de).replace(".", ",")} → ` : ""}</span><span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 800 }}>{String(x.a).replace(".", ",")} kg</span></span>
               <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>›</span>
             </button>
           ))}</>}
-        {pesosNotas.length > 0 && <>{tituloPlegable("📝 PESOS QUE ANOTARON", pesosNotas.length, "#FFC94A", pesosPlegado, plegarPesos)}
-          {!pesosPlegado && pesosNotas.map((x) => (
+        {pesosNotas.length > 0 && <>{titulo("📝 PESOS QUE ANOTARON", pesosNotas.length, "#FFC94A")}
+          {pesosNotas.map((x) => (
             <div key={x.a.id + x.clave} className="font-body" style={{ ...fila, cursor: "default", flexWrap: "wrap" }}>
               <button onClick={() => goAlumnos(x.a.id)} style={{ flex: 1, minWidth: 150, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
                 <span style={nombre}>{x.a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ej}: </span><span style={{ color: "#7DD6C0", fontSize: 13, fontWeight: 800 }}>{String(x.valor).replace(".", ",")} kg</span>
@@ -4331,6 +4332,7 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
           : <div className="font-body" style={{ color: "#6B6678", fontSize: 11, paddingTop: 4 }}>Todavía nadie finalizó un entrenamiento hoy.</div>}
         {lesTocaba.length > 0 && <>{titulo(`LES TOCA ${hoyNombreDia.toUpperCase()} Y TODAVÍA NO`, lesTocaba.length)}
           <div className="font-body" style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 4 }}>{lesTocaba.map((a) => <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 12, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{a.nombre}</button>)}</div></>}
+        </>}
       </div>
     </div>
   );
