@@ -8481,6 +8481,42 @@ function planesAguaDelPlantel(alumnos) {
 // para que si el coach edita la sesión no se pierda la marca.
 const aguaHechaEl = (alumno, planId) => (alumno && alumno.aguaHechas && alumno.aguaHechas[planId]) || null;
 const diaCortoAgua = (iso) => { const [, m, d] = String(iso || "").split("-"); return d ? `${Number(d)}/${Number(m)}` : ""; };
+// Semanas de lunes a domingo: las sesiones se agrupan por la semana en la que caen. Las semanas van de la
+// más nueva a la más vieja y, adentro, los días en orden (lunes, miércoles, viernes...).
+const lunesAgua = (iso) => { const d = new Date(`${iso || todayISO()}T12:00:00`); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+function semanasAgua(items, fechaDe) {
+  const mapa = new Map();
+  items.forEach((x) => { const k = lunesAgua(fechaDe(x)); if (!mapa.has(k)) mapa.set(k, []); mapa.get(k).push(x); });
+  return [...mapa.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([lunes, lista]) => ({ lunes, items: lista.sort((a, b) => (fechaDe(a) || "").localeCompare(fechaDe(b) || "")) }));
+}
+// Cabecera de una semana: «Semana del 30/11 al 6/12», un chip por día con su tic si la hizo, y lo hecho.
+function CabeceraSemanaAgua({ lunes, dias, onTocar }) {
+  const domingo = masDiasAgua(lunes, 6);
+  const hoy = todayISO();
+  const actual = hoy >= lunes && hoy <= domingo;
+  const hechas = dias.filter((d) => d.hecha).length;
+  const metros = dias.reduce((t, d) => t + d.metros, 0);
+  return (
+    <div style={{ margin: "14px 0 8px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+        <span className="font-display" style={{ color: actual ? "#4FC3F7" : "#F4F1EA", fontSize: 14, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase" }}>{actual ? "Esta semana" : `Semana del ${diaCortoAgua(lunes)} al ${diaCortoAgua(domingo)}`}</span>
+        <span className="font-body" style={{ color: "#8B8698", fontSize: 10.5, whiteSpace: "nowrap" }}><b style={{ color: hechas === dias.length ? "#33D6A6" : "#F4F1EA" }}>{hechas}/{dias.length} hechas</b> · {fmtMetros(metros)}</span>
+      </div>
+      <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 6 }}>
+        {dias.map((d) => {
+          const t = new Date(`${d.fecha}T12:00:00`).toLocaleDateString("es-AR", { weekday: "short" }).replace(".", "");
+          return (
+            <span key={d.id} onClick={onTocar ? () => onTocar(d.id, !d.hecha) : undefined} title={onTocar ? (d.hecha ? "Desmarcar" : "Marcar como hecha") : undefined} className="font-body" style={{ cursor: onTocar ? "pointer" : "default", display: "inline-flex", alignItems: "center", gap: 4, background: d.hecha ? "rgba(51,214,166,0.14)" : "#1C1A24", border: `1px solid ${d.hecha ? "#33D6A6" : d.fecha === hoy ? "#4FC3F7" : "#322E3D"}`, borderRadius: 999, color: d.hecha ? "#33D6A6" : "#D8D4E0", fontSize: 11, fontWeight: 700, padding: "4px 9px" }}>
+              <span style={{ width: 14, height: 14, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", background: d.hecha ? "#33D6A6" : "transparent", border: d.hecha ? "none" : "1.5px solid #4A4658", color: "#0B2A1A", fontSize: 10 }}>{d.hecha ? "✓" : ""}</span>
+              {t.charAt(0).toUpperCase() + t.slice(1)} {Number(d.fecha.slice(8))}{d.parcial ? <span style={{ color: "#8B8698", fontWeight: 600 }}>{d.parcial}</span> : null}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 // Lo que le toca ahora: la de hoy, si no la próxima, si no la última que tuvo.
 function planAguaActual(planes) {
   const hoy = todayISO();
@@ -9191,24 +9227,32 @@ function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoB
   const [abiertaId, setAbiertaId] = useState(abiertaInicial || null);
   const nombreDe = (id) => nombreCorto(alumnos.find((a) => a.id === id)?.nombre || "");
   const hechaPor = (plan, id) => aguaHechaEl(alumnos.find((a) => a.id === id), plan.id);
+  const semanas = semanasAgua(planes, (x) => x.plan.fecha);
+  const orden = semanas.flatMap((w) => w.items);
+  const mismaSemana = (i, d) => orden[i + d] && lunesAgua(orden[i].plan.fecha) === lunesAgua(orden[i + d].plan.fecha);
   const mover = (i, d) => {
-    const a = planes[i], b = planes[i + d];
-    if (!a || !b || !onGuardar) return;
+    const a = orden[i], b = orden[i + d];
+    if (!a || !b || !onGuardar || !mismaSemana(i, d)) return;
     const fa = a.plan.fecha || todayISO(), fb = b.plan.fecha || todayISO();
-    if (fa === fb) { onGuardar({ ...a.plan, fecha: masDiasAgua(fa, d < 0 ? 1 : -1) }, a.alumnoIds); return; }
+    if (fa === fb) { onGuardar({ ...a.plan, fecha: masDiasAgua(fa, d) }, a.alumnoIds); return; }
     onGuardar({ ...a.plan, fecha: fb }, a.alumnoIds);
     onGuardar({ ...b.plan, fecha: fa }, b.alumnoIds);
   };
   const flecha = (activa) => ({ background: activa ? "#26232F" : "transparent", border: "none", borderRadius: 6, color: activa ? "#4FC3F7" : "#3A3646", fontSize: 11, width: 26, height: 24, cursor: activa ? "pointer" : "default", padding: 0 });
-  return planes.map(({ plan, alumnoIds }, i) => {
+  const cabecera = (w) => <CabeceraSemanaAgua key={`s-${w.lunes}`} lunes={w.lunes} dias={w.items.map(({ plan, alumnoIds }) => {
+    const n = alumnoIds.filter((id) => hechaPor(plan, id)).length;
+    return { id: plan.id, fecha: plan.fecha || todayISO(), metros: metrosPlanAgua(plan), hecha: n > 0 && n === alumnoIds.length, parcial: n > 0 && n < alumnoIds.length ? ` ${n}/${alumnoIds.length}` : "" };
+  })} />;
+  return orden.flatMap(({ plan, alumnoIds }, i) => {
+    const nuevaSemana = i === 0 || lunesAgua(orden[i - 1].plan.fecha) !== lunesAgua(plan.fecha);
     const hechos = alumnoIds.filter((id) => hechaPor(plan, id));
     const marca = !hechos.length ? null : alumnoIds.length === 1 ? `✓ Hecha el ${diaCortoAgua(hechaPor(plan, hechos[0]))}` : `✓ La hicieron ${hechos.length} de ${alumnoIds.length}`;
-    return (
+    return [nuevaSemana ? cabecera(semanas.find((w) => w.lunes === lunesAgua(plan.fecha))) : null, (
     <div key={plan.id} style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
     {onGuardar && (
       <div style={{ display: "flex", flexDirection: "column", gap: 3, paddingTop: 10 }}>
-        <button disabled={i === 0} title="Pasarla al día de la de arriba" onClick={() => mover(i, -1)} style={flecha(i > 0)}>▲</button>
-        <button disabled={i === planes.length - 1} title="Pasarla al día de la de abajo" onClick={() => mover(i, 1)} style={flecha(i < planes.length - 1)}>▼</button>
+        <button disabled={!mismaSemana(i, -1)} title="Pasarla al día de la de arriba" onClick={() => mover(i, -1)} style={flecha(mismaSemana(i, -1))}>▲</button>
+        <button disabled={!mismaSemana(i, 1)} title="Pasarla al día de la de abajo" onClick={() => mover(i, 1)} style={flecha(mismaSemana(i, 1))}>▼</button>
       </div>
     )}
     <div style={{ flex: 1, minWidth: 0 }}>
@@ -9235,7 +9279,7 @@ function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoB
       )} />
     </div>
     </div>
-    );
+    )].filter(Boolean);
   });
 }
 
@@ -9350,7 +9394,9 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
             </div>
             <div style={{ height: 6, background: "#26232F", borderRadius: 99, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${planes.length ? (hechas / planes.length) * 100 : 0}%`, height: "100%", background: "#33D6A6", borderRadius: 99 }} /></div>
           </div>
-          {lista.map((p) => {
+          {semanasAgua(lista, (p) => p.fecha).flatMap((w) => [
+            <CabeceraSemanaAgua key={`s-${w.lunes}`} lunes={w.lunes} dias={w.items.map((p) => ({ id: p.id, fecha: p.fecha || todayISO(), metros: metrosPlanAgua(p), hecha: !!aguaHechaEl(alumno, p.id) }))} onTocar={onMarcarHecha} />,
+            ...w.items.map((p) => {
             const hecha = aguaHechaEl(alumno, p.id);
             return <TarjetaPlanAgua key={p.id} plan={p} marca={hecha ? `✓ Hecha el ${diaCortoAgua(hecha)}` : null} abierta={abiertaId === p.id} onToggle={() => setAbiertaId(abiertaId === p.id ? null : p.id)}
             pie={(
@@ -9366,7 +9412,7 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
               </div>
               </>
             )} />;
-          })}
+          })])}
         </PantallaAgua>
       )}
     </>
