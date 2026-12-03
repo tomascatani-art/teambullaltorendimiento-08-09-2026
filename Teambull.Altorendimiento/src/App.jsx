@@ -4255,6 +4255,12 @@ function CampoBuscarAlumno({ valor, onChange, placeholder = "🔍 Buscar alumno/
   );
 }
 
+// Un panel que se puede achicar y que se acuerda (en este dispositivo) si lo dejaste achicado.
+function usePlegadoAgua(clave) {
+  const [plegado, setPlegado] = useState(() => { try { return localStorage.getItem(`tb_plegado_${clave}`) === "1"; } catch { return false; } });
+  const cambiar = () => setPlegado((v) => { try { localStorage.setItem(`tb_plegado_${clave}`, v ? "0" : "1"); } catch {} return !v; });
+  return [plegado, cambiar];
+}
 // «Hoy» en el Dashboard: quién entrenó, quién marcó dolor o molestia (últimos 2 días) y los RM
 // que cargaron los alumnos y todavía no viste. Tocás un nombre y te lleva a su ficha.
 function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
@@ -4277,6 +4283,15 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
   const fila = { display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", padding: "8px 0", cursor: "pointer", textAlign: "left" };
   const titulo = (t, n, color) => <div className="font-body" style={{ display: "flex", justifyContent: "space-between", color: color || "#8B8698", fontSize: 10, fontWeight: 800, letterSpacing: ".06em", marginTop: 12, marginBottom: 2 }}><span>{t}</span><span>{n}</span></div>;
   const nombre = { color: "#F4F1EA", fontSize: 13, fontWeight: 700 };
+  const [rmPlegado, plegarRm] = usePlegadoAgua("hoy_rm");
+  const [pesosPlegado, plegarPesos] = usePlegadoAgua("hoy_pesos");
+  // Título que se toca para achicar/agrandar la lista de abajo.
+  const tituloPlegable = (t, n, color, plegado, onToggle) => (
+    <button onClick={onToggle} className="font-body" style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 0, cursor: "pointer", color: color, fontSize: 10, fontWeight: 800, letterSpacing: ".06em", marginTop: 12, marginBottom: 2 }}>
+      <span>{t}</span>
+      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>{n}<span style={{ background: "#26232F", borderRadius: 6, color: "#C9C4D2", fontSize: 10, letterSpacing: 0, padding: "2px 7px" }}>{plegado ? "▸ Ver" : "▾ Achicar"}</span></span>
+    </button>
+  );
   return (
     <div style={{ padding: "0 20px 14px" }}>
       <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: "12px 14px" }}>
@@ -4291,15 +4306,15 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
               <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>›</span>
             </button>
           ))}</>}
-        {rmNuevos.length > 0 && <>{titulo("🏋️ RM NUEVOS PARA CONFIRMAR", rmNuevos.length, "#7DD6C0")}
-          {rmNuevos.map(({ a, x }) => (
+        {rmNuevos.length > 0 && <>{tituloPlegable("🏋️ RM NUEVOS PARA CONFIRMAR", rmNuevos.length, "#7DD6C0", rmPlegado, plegarRm)}
+          {!rmPlegado && rmNuevos.map(({ a, x }) => (
             <button key={x.id} onClick={() => goAlumnos(a.id)} className="font-body" style={fila}>
               <span style={{ flex: 1, minWidth: 0 }}><span style={nombre}>{a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ejercicio}: {x.de != null ? `${String(x.de).replace(".", ",")} → ` : ""}</span><span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 800 }}>{String(x.a).replace(".", ",")} kg</span></span>
               <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>›</span>
             </button>
           ))}</>}
-        {pesosNotas.length > 0 && <>{titulo("📝 PESOS QUE ANOTARON", pesosNotas.length, "#FFC94A")}
-          {pesosNotas.map((x) => (
+        {pesosNotas.length > 0 && <>{tituloPlegable("📝 PESOS QUE ANOTARON", pesosNotas.length, "#FFC94A", pesosPlegado, plegarPesos)}
+          {!pesosPlegado && pesosNotas.map((x) => (
             <div key={x.a.id + x.clave} className="font-body" style={{ ...fila, cursor: "default", flexWrap: "wrap" }}>
               <button onClick={() => goAlumnos(x.a.id)} style={{ flex: 1, minWidth: 150, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
                 <span style={nombre}>{x.a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ej}: </span><span style={{ color: "#7DD6C0", fontSize: 13, fontWeight: 800 }}>{String(x.valor).replace(".", ",")} kg</span>
@@ -9304,6 +9319,7 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
   const nombreDe = (id) => nombreCorto(alumnos.find((a) => a.id === id)?.nombre || "");
   const copiar = (plan) => setEditando({ plan: copiaPlanAgua(plan), alumnoIds: [], modo: "copiar" });
   const borrar = (plan) => onBorrar(plan.id);
+  const [plegado, plegar] = usePlegadoAgua("dash_agua");
   return (
     <>
       <div style={{ padding: "0 20px 12px" }}>
@@ -9315,8 +9331,9 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
               <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{planes.length ? `${planes.length} sesión${planes.length === 1 ? "" : "es"} cargada${planes.length === 1 ? "" : "s"}` : "Armá las sesiones de pileta"}</span>
             </span>
             <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], modo: "nueva" })} className="font-body" style={{ background: "#4FC3F7", border: "none", borderRadius: 999, color: "#0B2230", fontSize: 11, fontWeight: 700, padding: "6px 11px", cursor: "pointer" }}>＋ Nueva</button>
+            {planes.length > 0 && <button onClick={plegar} title={plegado ? "Mostrar las sesiones" : "Achicar"} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "6px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>}
           </div>
-          {planes.slice(0, 4).map(({ plan, alumnoIds }) => (
+          {!plegado && planes.slice(0, 4).map(({ plan, alumnoIds }) => (
             <div key={plan.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid #26232F", padding: "8px 12px" }}>
               <button onClick={() => { setUltimaId(plan.id); setAbierto(true); }} className="font-body" style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
                 <span style={{ display: "block", color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plan.titulo || "Sesión de agua"} <span style={{ color: "#4FC3F7", fontWeight: 700 }}>· {fmtMetros(metrosPlanAgua(plan))}</span></span>
@@ -9325,7 +9342,7 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
               <button onClick={() => copiar(plan)} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#4FC3F7", fontSize: 10.5, fontWeight: 700, padding: "6px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>⧉ Copiar a otro</button>
             </div>
           ))}
-          {planes.length > 0 && (
+          {planes.length > 0 && !plegado && (
             <button onClick={() => { setUltimaId(null); setAbierto(true); }} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", color: "#4FC3F7", fontSize: 11, fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>Ver todas{planes.length > 4 ? ` (${planes.length})` : ""} ›</button>
           )}
         </div>
