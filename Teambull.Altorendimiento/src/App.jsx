@@ -6498,7 +6498,7 @@ function JuegoRelevo({ relevos, onGuardar, onClose, ranking, yoId, ganador }) {
   ), document.body);
 }
 
-function AthleteInicio({ alumno, goEntrenar, onCheckin, onUpdateFoto, onMarcarAvisoVisto, onGuardarReaccion, rankingReaccion, ganadorReaccion, onGuardarRelevo, rankingRelevo, ganadorRelevo }) {
+function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpdateFoto, onMarcarAvisoVisto, onGuardarReaccion, rankingReaccion, ganadorReaccion, onGuardarRelevo, rankingRelevo, ganadorRelevo }) {
   const [juego, setJuego] = useState(false);
   const [relevo, setRelevo] = useState(false);
   const [menuJuegos, setMenuJuegos] = useState(false);
@@ -6577,7 +6577,7 @@ function AthleteInicio({ alumno, goEntrenar, onCheckin, onUpdateFoto, onMarcarAv
         <CompetitionCountdown competencias={alumno.competencias} />
         <div style={{ height: 12 }} />
 
-        <AccesoPlanAguaAlumno alumno={alumno} />
+        <AccesoPlanAguaAlumno alumno={alumno} onMarcarHecha={onMarcarAguaHecha} />
         <AccesoPretemporadaAlumno alumno={alumno} />
         {/* Juegos y Biomecánica en vivo: dos accesos chicos, uno al lado del otro */}
         <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
@@ -8477,6 +8477,10 @@ function planesAguaDelPlantel(alumnos) {
   }));
   return [...mapa.values()].sort((x, y) => (y.plan.fecha || "").localeCompare(x.plan.fecha || ""));
 }
+// Sesiones de agua que el nadador marcó como hechas: { [planId]: "2026-12-03" }. Se guarda aparte del plan
+// para que si el coach edita la sesión no se pierda la marca.
+const aguaHechaEl = (alumno, planId) => (alumno && alumno.aguaHechas && alumno.aguaHechas[planId]) || null;
+const diaCortoAgua = (iso) => { const [, m, d] = String(iso || "").split("-"); return d ? `${Number(d)}/${Number(m)}` : ""; };
 // Lo que le toca ahora: la de hoy, si no la próxima, si no la última que tuvo.
 function planAguaActual(planes) {
   const hoy = todayISO();
@@ -8625,7 +8629,7 @@ function PantallaAgua({ titulo, onClose, children }) {
 }
 
 // Cómo se ve una planificación (la misma tarjeta para el coach y para el alumno/a).
-function TarjetaPlanAgua({ plan, abierta, onToggle, pie }) {
+function TarjetaPlanAgua({ plan, abierta, onToggle, pie, marca }) {
   const total = metrosPlanAgua(plan);
   return (
     <div style={{ background: "#1C1A24", border: `1px solid ${plan.fecha === todayISO() ? "#4FC3F7" : "#322E3D"}`, borderRadius: 14, marginBottom: 10, overflow: "hidden" }}>
@@ -8633,6 +8637,7 @@ function TarjetaPlanAgua({ plan, abierta, onToggle, pie }) {
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: "#4FC3F7", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>{fechaAgua(plan.fecha)}</span>
           <span className="font-display" style={{ display: "block", color: "#F4F1EA", fontSize: 17, fontWeight: 700, marginTop: 1 }}>{plan.titulo || "Sesión de agua"}</span>
+          {marca && <span style={{ display: "block", color: "#33D6A6", fontSize: 10.5, fontWeight: 700, marginTop: 2 }}>{marca}</span>}
         </span>
         <span className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 700, whiteSpace: "nowrap" }}>{fmtMetros(total)}</span>
         <span style={{ color: "#8B8698", fontSize: 12 }}>{abierta ? "▴" : "▾"}</span>
@@ -8870,7 +8875,7 @@ function textoAPlanAgua(texto) {
     while (usados.has(nombre.toLowerCase())) nombre = `${sugerido} ${k++}`;
     usados.add(nombre.toLowerCase()); b.nombre = nombre;
   });
-  plan.bloques = plan.bloques.map(({ auto, columnas, ...b }) => ({ ...b, vueltas: b.vueltas > 1 ? b.vueltas : undefined, series: b.series.map((x) => ({ ...x, detalle: prolijoAgua(x.detalle) })) }));
+  plan.bloques = plan.bloques.map(({ auto, columnas, ...b }) => ({ ...b, autoNombre: auto || undefined, vueltas: b.vueltas > 1 ? b.vueltas : undefined, series: b.series.map((x) => ({ ...x, detalle: prolijoAgua(x.detalle) })) }));
   plan.titulo = prolijoAgua(plan.titulo); plan.nota = plan.nota ? prolijoAgua(plan.nota) : "";
   return plan;
 }
@@ -8951,11 +8956,17 @@ async function pdfATextoAgua(file) {
 
 // Panel arriba del editor: pegar texto/chat, subir PDF, Excel o captura. Si trae varias sesiones
 // (un PDF con todo el mes), avisa con onVarias para elegir cuáles cargar.
-function CargarPlanAgua({ onCargado, onVarias }) {
+function CargarPlanAgua({ onCargado, onVarias, hayAlgo }) {
   const [modo, setModo] = useState(null); // "texto"
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState(null); // { cargando, error, ok }
-  const listo = (plan, como) => { onCargado(plan); setModo(null); setTexto(""); setEstado({ ok: `✓ Cargada ${como}: ${fmtMetros(metrosPlanAgua(plan))}. Revisala y elegí quién la ve.` }); };
+  const [pendiente, setPendiente] = useState(null); // { plan, como }: la sesión ya tiene bloques, ¿dónde va esto?
+  const DONDE_AGUA = { calor: "como entrada en calor (arriba)", principal: "a la parte principal", calma: "como vuelta a la calma (al final)", todo: "en lugar de lo que había" };
+  const ubicar = (plan, como, donde) => { onCargado(plan, donde); setPendiente(null); setModo(null); setTexto(""); setEstado({ ok: donde === "todo" ? `✓ Cargada ${como}: ${fmtMetros(metrosPlanAgua(plan))}. Revisala y elegí quién la ve.` : `✓ Sumé ${fmtMetros(metrosPlanAgua(plan))} ${DONDE_AGUA[donde]}. Podés pegar otra parte.` }); };
+  const listo = (plan, como) => {
+    if (!hayAlgo) { ubicar(plan, como, "todo"); return; }
+    setModo(null); setEstado(null); setPendiente({ plan, como });
+  };
   const desdeTexto = async (t0, como) => {
     const t = limpiarChatAgua(t0);
     const sesiones = dividirSesionesAgua(t).map((x) => {
@@ -8996,9 +9007,52 @@ function CargarPlanAgua({ onCargado, onVarias }) {
           <button disabled={!texto.trim()} onClick={() => desdeTexto(texto, "del texto")} className="font-body" style={{ width: "100%", marginTop: 6, background: texto.trim() ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 8, color: texto.trim() ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "9px 0", cursor: texto.trim() ? "pointer" : "default" }}>Pasarlo a la sesión</button>
         </div>
       )}
+      {pendiente && (
+        <div style={{ marginTop: 8, background: "#1C1A24", border: "1px solid #4FC3F7", borderRadius: 10, padding: 10 }}>
+          <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>Leí {fmtMetros(metrosPlanAgua(pendiente.plan))} ({pendiente.plan.bloques.length} bloque{pendiente.plan.bloques.length === 1 ? "" : "s"}). ¿Dónde lo pongo?</div>
+          <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, margin: "2px 0 8px" }}>La sesión ya tiene cosas cargadas. Lo que pegaste se suma, no borra nada.</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            <button onClick={() => ubicar(pendiente.plan, pendiente.como, "calor")} className="font-body" style={{ ...boton, borderColor: "#4FC3F7" }}>⬆ Entrada en calor</button>
+            <button onClick={() => ubicar(pendiente.plan, pendiente.como, "principal")} className="font-body" style={{ ...boton, borderColor: "#4FC3F7" }}>➕ Parte principal</button>
+            <button onClick={() => ubicar(pendiente.plan, pendiente.como, "calma")} className="font-body" style={{ ...boton, borderColor: "#4FC3F7" }}>⬇ Vuelta a la calma</button>
+            <button onClick={() => ubicar(pendiente.plan, pendiente.como, "todo")} className="font-body" style={{ ...boton, color: "#E8A15D" }}>↺ Reemplazar todo</button>
+          </div>
+        </div>
+      )}
       {estado && <div className="font-body" style={{ marginTop: 7, fontSize: 11, color: estado.error ? "#E85D5D" : estado.ok ? "#33D6A6" : "#8B8698" }}>{estado.error || estado.ok || estado.cargando}</div>}
     </div>
   );
+}
+// Suma una parte pegada a la sesión que ya está armada: arriba (entrada en calor), en el medio (principal,
+// antes de una vuelta a la calma si ya hay) o al final (vuelta a la calma). Si es un solo bloque sin nombre
+// propio, toma el nombre del lugar donde va. Los nombres repetidos quedan «Principal 2», «Principal 3»...
+function sumarParteAgua(bloques, nuevos, donde) {
+  const genericos = /^(principal|bloque nuevo|entrada en calor|vuelta a la calma)(\s+\d+)?$/i;
+  const nombreLugar = { calor: "Entrada en calor", principal: "Principal", calma: "Vuelta a la calma" }[donde];
+  const agregados = nuevos.map((b) => (nuevos.length === 1 && (b.autoNombre || genericos.test(b.nombre))
+    ? { ...b, nombre: nombreLugar, autoNombre: donde === "principal" || undefined } : b));
+  const conAlgo = bloques.filter((b) => b.series.some((x) => x.metros || x.detalle));
+  let lista;
+  if (donde === "calor") lista = [...agregados, ...conAlgo];
+  else if (donde === "calma") lista = [...conAlgo, ...agregados];
+  else {
+    const ult = conAlgo[conAlgo.length - 1];
+    const i = ult && !ult.autoNombre && /^vuelta a la calma/i.test(ult.nombre) ? conAlgo.length - 1 : conAlgo.length;
+    lista = [...conAlgo.slice(0, i), ...agregados, ...conAlgo.slice(i)];
+  }
+  // Los bloques que la app nombró sola se vuelven a nombrar por su lugar en la sesión entera.
+  const fijoCalor = lista.some((b) => !b.autoNombre && /^entrada en calor/i.test(b.nombre));
+  const fijoCalma = lista.some((b) => !b.autoNombre && /^vuelta a la calma/i.test(b.nombre));
+  lista = lista.map((b, i) => (!b.autoNombre ? b : { ...b, nombre: i === 0 && !fijoCalor ? "Entrada en calor" : i === lista.length - 1 && !fijoCalma && lista.length > 1 ? "Vuelta a la calma" : "Principal" }));
+  const cuenta = {}, vistos = {};
+  const base = (b) => b.nombre.replace(/\s+\d+$/, "");
+  lista.forEach((b) => { const k = base(b).toLowerCase(); cuenta[k] = (cuenta[k] || 0) + 1; });
+  return lista.map((b) => {
+    const k = base(b).toLowerCase();
+    if (cuenta[k] < 2) return b;
+    vistos[k] = (vistos[k] || 0) + 1;
+    return { ...b, nombre: vistos[k] > 1 ? `${base(b)} ${vistos[k]}` : base(b) };
+  });
 }
 
 // «¿Quién la ve?»: todos, por grupo o de a uno.
@@ -9074,16 +9128,24 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
   }
   return (
     <div>
-      <CargarPlanAgua onCargado={(nuevo) => setP((x) => ({ ...x, titulo: nuevo.titulo || x.titulo, nota: nuevo.nota || x.nota, fecha: nuevo.fecha && nuevo.fecha !== todayISO() ? nuevo.fecha : x.fecha, bloques: nuevo.bloques }))} onVarias={(sesiones, como) => setVarias({ sesiones, como })} />
+      <CargarPlanAgua hayAlgo={metrosPlanAgua(p) > 0} onCargado={(nuevo, donde) => setP((x) => (donde && donde !== "todo"
+        ? { ...x, titulo: x.titulo || nuevo.titulo, nota: [x.nota, nuevo.nota].filter(Boolean).join("\n"), bloques: sumarParteAgua(x.bloques, nuevo.bloques, donde) }
+        : { ...x, titulo: nuevo.titulo || x.titulo, nota: nuevo.nota || x.nota, fecha: nuevo.fecha && nuevo.fecha !== todayISO() ? nuevo.fecha : x.fecha, bloques: nuevo.bloques }))} onVarias={(sesiones, como) => setVarias({ sesiones, como })} />
       <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
         <input value={p.titulo} onChange={(e) => setP({ ...p, titulo: e.target.value })} placeholder="Nombre (ej: Aeróbico)" className="font-body" style={{ ...inputAgua, flex: 1 }} />
         <input type="date" value={p.fecha} onChange={(e) => setP({ ...p, fecha: e.target.value })} className="font-body" style={{ ...inputAgua, width: 140 }} />
       </div>
-      {p.bloques.map((b) => (
+      {p.bloques.map((b, bi) => (
         <div key={b.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10, marginBottom: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <span style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {[-1, 1].map((d) => (
+                <button key={d} disabled={!p.bloques[bi + d]} title={d < 0 ? "Subir bloque" : "Bajar bloque"} onClick={() => setP((x) => { const l = [...x.bloques]; [l[bi], l[bi + d]] = [l[bi + d], l[bi]]; return { ...x, bloques: l }; })}
+                  style={{ background: "none", border: "none", color: p.bloques[bi + d] ? "#8B8698" : "#3A3646", fontSize: 9, lineHeight: 1, cursor: p.bloques[bi + d] ? "pointer" : "default", padding: 0 }}>{d < 0 ? "▲" : "▼"}</button>
+              ))}
+            </span>
             <span style={{ color: "#7DD6C0", fontSize: 11, opacity: 0.7 }}>✎</span>
-            <input value={b.nombre} onChange={(e) => setBloque(b.id, (x) => ({ ...x, nombre: e.target.value }))} placeholder="Nombre del bloque" title="Tocá para cambiar el nombre" className="font-body" style={{ background: "none", border: "none", borderBottom: "1px dashed rgba(125,214,192,0.35)", color: "#7DD6C0", fontSize: 12, fontWeight: 700, flex: 1, padding: "0 0 2px", outline: "none", minWidth: 0 }} />
+            <input value={b.nombre} onChange={(e) => setBloque(b.id, (x) => ({ ...x, nombre: e.target.value, autoNombre: undefined }))} placeholder="Nombre del bloque" title="Tocá para cambiar el nombre" className="font-body" style={{ background: "none", border: "none", borderBottom: "1px dashed rgba(125,214,192,0.35)", color: "#7DD6C0", fontSize: 12, fontWeight: 700, flex: 1, padding: "0 0 2px", outline: "none", minWidth: 0 }} />
             <span className="font-body" style={{ color: "#8B8698", fontSize: 10.5, display: "flex", alignItems: "center", gap: 3 }}>
               ×<input inputMode="numeric" value={b.vueltas || 1} onChange={(e) => setBloque(b.id, (x) => ({ ...x, vueltas: Number(e.target.value.replace(/\D/g, "")) > 1 ? Number(e.target.value.replace(/\D/g, "")) : undefined }))} title="Vueltas del bloque" style={{ ...inputAgua, width: 28, padding: "2px 0", fontSize: 11, textAlign: "center" }} />vta
             </span>
@@ -9122,14 +9184,44 @@ const copiaPlanAgua = (plan) => ({ ...plan, id: uid(), fecha: todayISO(), bloque
 const botonAgua = { flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" };
 
 // Lista de sesiones con sus botones (la usan el Dashboard y el perfil del alumno).
-function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoBorrar, abiertaInicial }) {
+// Mover una sesión arriba/abajo en la lista = cambiarle el día. La lista va de la más nueva a la más vieja,
+// así que «subir» la pasa al día de la de arriba (y la de arriba baja a su día).
+const masDiasAgua = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoBorrar, abiertaInicial, onGuardar }) {
   const [abiertaId, setAbiertaId] = useState(abiertaInicial || null);
   const nombreDe = (id) => nombreCorto(alumnos.find((a) => a.id === id)?.nombre || "");
-  return planes.map(({ plan, alumnoIds }) => (
-    <TarjetaPlanAgua key={plan.id} plan={plan} abierta={abiertaId === plan.id} onToggle={() => setAbiertaId(abiertaId === plan.id ? null : plan.id)}
+  const hechaPor = (plan, id) => aguaHechaEl(alumnos.find((a) => a.id === id), plan.id);
+  const mover = (i, d) => {
+    const a = planes[i], b = planes[i + d];
+    if (!a || !b || !onGuardar) return;
+    const fa = a.plan.fecha || todayISO(), fb = b.plan.fecha || todayISO();
+    if (fa === fb) { onGuardar({ ...a.plan, fecha: masDiasAgua(fa, d < 0 ? 1 : -1) }, a.alumnoIds); return; }
+    onGuardar({ ...a.plan, fecha: fb }, a.alumnoIds);
+    onGuardar({ ...b.plan, fecha: fa }, b.alumnoIds);
+  };
+  const flecha = (activa) => ({ background: activa ? "#26232F" : "transparent", border: "none", borderRadius: 6, color: activa ? "#4FC3F7" : "#3A3646", fontSize: 11, width: 26, height: 24, cursor: activa ? "pointer" : "default", padding: 0 });
+  return planes.map(({ plan, alumnoIds }, i) => {
+    const hechos = alumnoIds.filter((id) => hechaPor(plan, id));
+    const marca = !hechos.length ? null : alumnoIds.length === 1 ? `✓ Hecha el ${diaCortoAgua(hechaPor(plan, hechos[0]))}` : `✓ La hicieron ${hechos.length} de ${alumnoIds.length}`;
+    return (
+    <div key={plan.id} style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
+    {onGuardar && (
+      <div style={{ display: "flex", flexDirection: "column", gap: 3, paddingTop: 10 }}>
+        <button disabled={i === 0} title="Pasarla al día de la de arriba" onClick={() => mover(i, -1)} style={flecha(i > 0)}>▲</button>
+        <button disabled={i === planes.length - 1} title="Pasarla al día de la de abajo" onClick={() => mover(i, 1)} style={flecha(i < planes.length - 1)}>▼</button>
+      </div>
+    )}
+    <div style={{ flex: 1, minWidth: 0 }}>
+    <TarjetaPlanAgua plan={plan} marca={marca} abierta={abiertaId === plan.id} onToggle={() => setAbiertaId(abiertaId === plan.id ? null : plan.id)}
       pie={(
         <div style={{ borderTop: "1px solid #26232F", paddingTop: 8, marginTop: 4 }}>
-          <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, marginBottom: 8 }}>👥 {alumnoIds.map(nombreDe).join(", ")}</div>
+          {onGuardar && (
+            <label className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, color: "#8B8698", fontSize: 11, fontWeight: 700, marginBottom: 8 }}>📅 Día
+              <input type="date" value={plan.fecha || ""} onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) onGuardar({ ...plan, fecha: e.target.value }, alumnoIds); }} className="font-body" style={{ ...inputAgua, padding: "5px 8px", fontSize: 12 }} />
+              <span style={{ fontWeight: 400, fontSize: 10 }}>se acomoda sola</span>
+            </label>
+          )}
+          <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, marginBottom: 8, lineHeight: 1.6 }}>👥 {alumnoIds.map((id, i) => <span key={id}>{i ? ", " : ""}{hechaPor(plan, id) ? <span style={{ color: "#33D6A6", fontWeight: 700 }}>✓ {nombreDe(id)} ({diaCortoAgua(hechaPor(plan, id))})</span> : nombreDe(id)}</span>)}</div>
           <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
             <button onClick={() => onCopiar(plan)} className="font-body" style={{ ...botonAgua, flex: 2, background: "#4FC3F7", color: "#0B2230" }}>⧉ Copiar a otro alumno</button>
             <button onClick={() => onEditar(plan, alumnoIds)} className="font-body" style={botonAgua}>✎ Editar</button>
@@ -9141,7 +9233,10 @@ function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoB
           </div>
         </div>
       )} />
-  ));
+    </div>
+    </div>
+    );
+  });
 }
 
 // Pantalla del editor (nueva / editar / copiar), encima de todo.
@@ -9196,7 +9291,7 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
           <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], modo: "nueva" })} className="font-body" style={{ width: "100%", background: "#4FC3F7", border: "none", borderRadius: 12, color: "#0B2230", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer", marginBottom: 14 }}>＋ Nueva sesión de agua</button>
           {planes.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: "20px 0" }}>Todavía no armaste ninguna. Cada sesión se suma sola los metros y la ven los nadadores que elijas en su Inicio.</div>}
           <ListaPlanesAgua key={ultimaId || "todas"} planes={planes} alumnos={alumnos} abiertaInicial={ultimaId}
-            onEditar={(plan, alumnoIds) => setEditando({ plan, alumnoIds, modo: "editar" })} onCopiar={copiar} onBorrar={borrar}
+            onEditar={(plan, alumnoIds) => setEditando({ plan, alumnoIds, modo: "editar" })} onCopiar={copiar} onBorrar={borrar} onGuardar={onGuardar}
             textoBorrar="¿Borrar esta sesión de agua? Los nadadores dejan de verla." />
         </PantallaAgua>
       )}
@@ -9217,7 +9312,7 @@ function PlanesAguaDelAlumno({ alumno, alumnos }) {
       <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [alumno.id], modo: "nueva" })} className="font-body" style={{ width: "100%", background: "#4FC3F7", border: "none", borderRadius: 12, color: "#0B2230", fontWeight: 700, fontSize: 13.5, padding: "12px 0", cursor: "pointer", marginBottom: 6 }}>＋ Nueva sesión de agua para {nombreCorto(alumno.nombre)}</button>
       <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, textAlign: "center", marginBottom: 14 }}>Podés pegar el texto o subir la captura y se arma sola.</div>
       {planes.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: "16px 0" }}>{nombreCorto(alumno.nombre)} todavía no tiene sesiones de agua.</div>}
-      <ListaPlanesAgua key={vista} planes={planes} alumnos={alumnos}
+      <ListaPlanesAgua key={vista} planes={planes} alumnos={alumnos} onGuardar={acc.guardarPlanAgua}
         onEditar={(plan, alumnoIds) => setEditando({ plan, alumnoIds, modo: "editar" })}
         onCopiar={(plan) => setEditando({ plan: copiaPlanAgua(plan), alumnoIds: [], modo: "copiar" })}
         onBorrar={(plan, alumnoIds) => acc.guardarPlanAgua(plan, alumnoIds.filter((id) => id !== alumno.id))}
@@ -9228,32 +9323,50 @@ function PlanesAguaDelAlumno({ alumno, alumnos }) {
 }
 
 // Alumno/a: acceso chico en Inicio (solo aparece si el coach le cargó alguna).
-function AccesoPlanAguaAlumno({ alumno }) {
+function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
   const [abierto, setAbierto] = useState(false);
   const planes = alumno.planesAgua || [];
   const actual = planAguaActual(planes);
   const [abiertaId, setAbiertaId] = useState(null);
   if (!actual) return null;
   const lista = [...planes].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const hechas = planes.filter((p) => aguaHechaEl(alumno, p.id)).length;
   return (
     <>
       <button onClick={() => { setAbiertaId(actual.id); setAbierto(true); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: `1px solid ${actual.fecha === todayISO() ? "#4FC3F7" : "#322E3D"}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left", marginBottom: 10 }}>
         <span style={{ fontSize: 20 }}>🌊</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
-          <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{fechaAgua(actual.fecha)} · {actual.titulo || "Sesión"} · {fmtMetros(metrosPlanAgua(actual))}</span>
+          <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{fechaAgua(actual.fecha)} · {actual.titulo || "Sesión"} · {fmtMetros(metrosPlanAgua(actual))}{aguaHechaEl(alumno, actual.id) ? <span style={{ color: "#33D6A6", fontWeight: 700 }}> · ✓ Hecha</span> : null}</span>
         </span>
         <span style={{ color: "#4FC3F7", fontSize: 12, fontWeight: 700 }}>Ver ›</span>
       </button>
       {abierto && (
         <PantallaAgua titulo="🌊 Planificación de agua" onClose={() => setAbierto(false)}>
-          {lista.map((p) => <TarjetaPlanAgua key={p.id} plan={p} abierta={abiertaId === p.id} onToggle={() => setAbiertaId(abiertaId === p.id ? null : p.id)}
+          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", marginBottom: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <span className="font-body" style={{ color: "#8B8698", fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>SESIONES HECHAS</span>
+              <span className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 700 }}>{hechas} <span style={{ color: "#8B8698", fontSize: 13 }}>de {planes.length}</span></span>
+            </div>
+            <div style={{ height: 6, background: "#26232F", borderRadius: 99, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${planes.length ? (hechas / planes.length) * 100 : 0}%`, height: "100%", background: "#33D6A6", borderRadius: 99 }} /></div>
+          </div>
+          {lista.map((p) => {
+            const hecha = aguaHechaEl(alumno, p.id);
+            return <TarjetaPlanAgua key={p.id} plan={p} marca={hecha ? `✓ Hecha el ${diaCortoAgua(hecha)}` : null} abierta={abiertaId === p.id} onToggle={() => setAbiertaId(abiertaId === p.id ? null : p.id)}
             pie={(
+              <>
+              {onMarcarHecha && (
+                <button onClick={() => onMarcarHecha(p.id, !hecha)} className="font-body" style={{ width: "100%", marginTop: 8, marginBottom: 8, background: hecha ? "rgba(51,214,166,0.12)" : "#33D6A6", border: hecha ? "1px solid #33D6A6" : "none", borderRadius: 10, color: hecha ? "#33D6A6" : "#0B2A1A", fontSize: 13, fontWeight: 700, padding: "11px 0", cursor: "pointer" }}>
+                  {hecha ? `✓ La hiciste el ${diaCortoAgua(hecha)} · tocá para desmarcar` : "✓ Marcar como hecha"}
+                </button>
+              )}
               <div style={{ display: "flex", gap: 6, borderTop: "1px solid #26232F", paddingTop: 10, marginTop: 4 }}>
                 <button onClick={() => imprimirPlanAgua(p, alumno.nombre)} className="font-body" style={{ flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 0", cursor: "pointer" }}>🖨️ Imprimir</button>
                 <button onClick={() => compartirPlanAguaPDF(p, alumno.nombre)} className="font-body" style={{ flex: 1.4, background: "#25D366", border: "none", borderRadius: 8, color: "#0B2A17", fontSize: 11.5, fontWeight: 700, padding: "9px 0", cursor: "pointer" }}>WhatsApp (PDF)</button>
               </div>
-            )} />)}
+              </>
+            )} />;
+          })}
         </PantallaAgua>
       )}
     </>
@@ -11022,6 +11135,13 @@ export default function GymPlannerCoachApp() {
       return tenia ? { ...a, planesAgua: sin } : a;
     }));
   };
+  // El nadador marca (o desmarca) una sesión de agua como hecha; el coach lo ve en la lista.
+  const marcarAguaHecha = (planId, hecha) => {
+    if (!athlete) return;
+    const marcas = { ...(athlete.aguaHechas || {}) };
+    if (hecha) marcas[planId] = todayISO(); else delete marcas[planId];
+    updateAlumno(athlete.id, { aguaHechas: marcas });
+  };
   const borrarPlanAgua = (planId) => setAlumnos((prev) => prev.map((a) => ((a.planesAgua || []).some((p) => p.id === planId) ? { ...a, planesAgua: a.planesAgua.filter((p) => p.id !== planId) } : a)));
   // Pretemporada: igual que el agua, se copia a cada alumno/a elegido (y se saca a los que ya no están).
   const guardarPretemporada = (plan, alumnoIds) => {
@@ -11082,12 +11202,12 @@ export default function GymPlannerCoachApp() {
   } else if (athlete.wellness.encuestaPendiente && tab !== "entrenar") {
     body = (
       <div style={{ position: "relative", minHeight: "100%" }}>
-        <AthleteInicio alumno={athlete} rankingReaccion={rankingLargada(alumnos, athlete)} ganadorReaccion={ganadorMesPasado(alumnos, athlete, "largada")} rankingRelevo={rankingJuego(alumnos, athlete, "relevo")} ganadorRelevo={ganadorMesPasado(alumnos, athlete, "relevo")} goEntrenar={() => setTab("entrenar")} onCheckin={registrarCheckin} onUpdateFoto={(dataUrl) => updateAlumno(athlete.id, { fotoPerfil: dataUrl })} onMarcarAvisoVisto={() => updateAlumno(athlete.id, { avisoVistoTexto: athlete.avisoCoach, avisoVistoFecha: new Date().toISOString() })} onGuardarReaccion={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "largada", ms))} onGuardarRelevo={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "relevo", ms))} />
+        <AthleteInicio alumno={athlete} rankingReaccion={rankingLargada(alumnos, athlete)} ganadorReaccion={ganadorMesPasado(alumnos, athlete, "largada")} rankingRelevo={rankingJuego(alumnos, athlete, "relevo")} ganadorRelevo={ganadorMesPasado(alumnos, athlete, "relevo")} goEntrenar={() => setTab("entrenar")} onCheckin={registrarCheckin} onUpdateFoto={(dataUrl) => updateAlumno(athlete.id, { fotoPerfil: dataUrl })} onMarcarAvisoVisto={() => updateAlumno(athlete.id, { avisoVistoTexto: athlete.avisoCoach, avisoVistoFecha: new Date().toISOString() })} onGuardarReaccion={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "largada", ms))} onGuardarRelevo={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "relevo", ms))} onMarcarAguaHecha={marcarAguaHecha} />
         <EncuestaSemanalModal onClose={() => updateAlumno(athlete.id, { wellness: { ...athlete.wellness, encuestaPendiente: false } })} onSubmit={(data) => enviarEncuestaSemanal(athlete.id, data)} />
       </div>
     );
   } else {
-    if (tab === "inicio") body = <AthleteInicio alumno={athlete} rankingReaccion={rankingLargada(alumnos, athlete)} ganadorReaccion={ganadorMesPasado(alumnos, athlete, "largada")} rankingRelevo={rankingJuego(alumnos, athlete, "relevo")} ganadorRelevo={ganadorMesPasado(alumnos, athlete, "relevo")} goEntrenar={() => setTab("entrenar")} onCheckin={registrarCheckin} onUpdateFoto={(dataUrl) => updateAlumno(athlete.id, { fotoPerfil: dataUrl })} onMarcarAvisoVisto={() => updateAlumno(athlete.id, { avisoVistoTexto: athlete.avisoCoach, avisoVistoFecha: new Date().toISOString() })} onGuardarReaccion={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "largada", ms))} onGuardarRelevo={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "relevo", ms))} />;
+    if (tab === "inicio") body = <AthleteInicio alumno={athlete} rankingReaccion={rankingLargada(alumnos, athlete)} ganadorReaccion={ganadorMesPasado(alumnos, athlete, "largada")} rankingRelevo={rankingJuego(alumnos, athlete, "relevo")} ganadorRelevo={ganadorMesPasado(alumnos, athlete, "relevo")} goEntrenar={() => setTab("entrenar")} onCheckin={registrarCheckin} onUpdateFoto={(dataUrl) => updateAlumno(athlete.id, { fotoPerfil: dataUrl })} onMarcarAvisoVisto={() => updateAlumno(athlete.id, { avisoVistoTexto: athlete.avisoCoach, avisoVistoFecha: new Date().toISOString() })} onGuardarReaccion={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "largada", ms))} onGuardarRelevo={(ms) => updateAlumno(athlete.id, guardarIntentoJuego(athlete, "relevo", ms))} onMarcarAguaHecha={marcarAguaHecha} />;
     else if (tab === "entrenar") body = <AthleteEntrenar alumno={athlete} onGuardarHistorialRM={(ejercicio, valor) => agregarHistorialRM(athlete.id, ejercicio, valor, "athlete")} onCerrarAvisosRM={() => marcarAvisosRMVistos(athlete.id, "athlete")} onFinalizar={(id) => { finalizarEntrenamiento(id); setTab("inicio"); }} onUpdateNota={(exId, exNombre, texto, claveNota) => updateNota(athlete.id, exId, exNombre, texto, claveNota)} onUpdateKg={(exId, exNombre, kg, claveNota) => updateKgNota(athlete.id, exId, exNombre, kg, claveNota)} rolesPersonalizados={rolesPersonalizados} />;
     else if (tab === "progreso") body = <AthleteProgreso alumno={athlete} onGuardarHistorialRM={(ejercicio, valor) => agregarHistorialRM(athlete.id, ejercicio, valor, "athlete")} onCerrarAvisosRM={() => marcarAvisosRMVistos(athlete.id, "athlete")} onUpdateMarcas={(patch) => updateAlumno(athlete.id, patch)} />;
     else if (tab === "nutricion") body = <CalculadoraScreen alumno={athlete} />;
