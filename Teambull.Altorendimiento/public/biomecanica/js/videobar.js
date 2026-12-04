@@ -173,7 +173,9 @@ function montar({ player, video, prev, next, play, back10, fwd10, speed, dentro,
   const seek = bar.querySelector('.vb-seek');
   let arrastrando = false;
   // tramo que cubre la barra: todo el video o, si la pantalla lo recortó (pl.__rango = {a, b}), solo ese tramo
-  const tramo = () => { const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0; const r = pl.__rango; return r && r.b > r.a ? { a: r.a, b: Math.min(r.b, d || r.b) } : { a: 0, b: d }; };
+  // pl.__fin: fin real del video según sus cuadros (los grabados en iPhone a veces informan una duración de más
+  // y la barra mandaba a un punto que no existe, así que el video volvía para atrás)
+  const tramo = () => { let d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0; if (pl.__fin > 0 && (!d || pl.__fin < d)) d = pl.__fin; const r = pl.__rango; return r && r.b > r.a ? { a: r.a, b: Math.min(r.b, d || r.b) } : { a: 0, b: d }; };
   seek.addEventListener('input', () => {
     arrastrando = true;
     if (!v.paused) v.pause();
@@ -185,6 +187,7 @@ function montar({ player, video, prev, next, play, back10, fwd10, speed, dentro,
     const { a, b } = tramo();
     // recortado: al reproducir, vuelve a empezar el tramo (en loop)
     if (pl.__rango && !v.paused && v.currentTime >= b) v.currentTime = a;
+    else if (!pl.__rango && pl.__fin > 0 && !v.paused && v.currentTime >= pl.__fin) v.pause();
     if (!arrastrando && b > a) seek.value = Math.round(Math.max(0, Math.min(1, (v.currentTime - a) / (b - a))) * 1000);
     q('play').innerHTML = v.paused ? ICON.play : ICON.pause;
   };

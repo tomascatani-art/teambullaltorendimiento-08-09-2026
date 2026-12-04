@@ -56,6 +56,8 @@ const frameAt = (t) => {
   return lo;
 };
 const timeOf = (i) => (S.times ? S.times[Math.max(0, Math.min(S.times.length - 1, i))] : i * S.frameDur);
+// fin real según los cuadros leídos del archivo, para la barra del video (ver videobar.js)
+function marcarFin() { const pl = $('gy-player'); if (!pl) return; pl.__fin = S.times?.length ? S.times[S.times.length - 1] + S.frameDur : null; pl.dispatchEvent(new Event('vb-rango')); }
 const nFrames = () => (S.times ? S.times.length : Math.floor((video().duration || 0) / S.frameDur));
 const curFrame = () => frameAt(video().currentTime);
 const seekFrame = (i) => seekVideo(video(), timeOf(Math.max(0, Math.min(nFrames() - 1, i))) + S.frameDur * 0.5).then(draw);
@@ -260,7 +262,7 @@ function cerrarVideo() {
   const v = video();
   v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load();
   if (S.url) URL.revokeObjectURL(S.url);
-  S.file = null; S.url = null; S.times = null;
+  S.file = null; S.url = null; S.times = null; marcarFin();
   S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.jumps = []; S.marks = {}; S.tool = null; S.hint = ''; S.auto = null; S.lupaPt = null; S.zoom = 1; S.zv = S.zm = S.disco = null; S.recorte = null; recortar(null); S.evId = null; S.date = ''; S.rango = { a: null, b: null }; hist.length = 0;
   aplicarZoom(0);
   $('gy-work').hidden = true;
@@ -286,6 +288,7 @@ async function load(file) {
   if (!timing?.times?.length) timing = await probeFrameTimes(v).catch(() => null);
   if (!timing?.times?.length) { H?.notify?.('No pude leer los cuadros por segundo de este video. Probá con un MP4 o MOV.'); return; }
   S.times = timing.times.filter(t => t < v.duration); S.frameDur = timing.frameDur;
+  marcarFin();
   S.fps = 1 / timing.frameDur;
   S.comprimido = videoComprimido(file, v.duration, S.fps);
   calidadVideo();
@@ -830,7 +833,7 @@ async function startLive(seguir = null) {
   $('gy-show').hidden = true;
   S.live = { stream, code: seguir?.code || miCodigo(), link: seguir?.link || null, kind: seguir?.kind || '', quiereVideo: !!seguir?.quiereVideo, T0: null, times: [], peer: null, done: false };
   S.live.rec = grabarVivo(stream, S.live);
-  S.file = { name: 'en vivo' }; S.times = null; S.grabado = null; S.W = v.videoWidth; S.Hh = v.videoHeight;
+  S.file = { name: 'en vivo' }; S.times = null; marcarFin(); S.grabado = null; S.W = v.videoWidth; S.Hh = v.videoHeight;
   S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.tool = 'scale'; S.hint = ''; hist.length = 0; S.evId = null; S.rango = { a: null, b: null };
   if (seguir?.scale) { S.scale = seguir.scale; S.scalePts = seguir.scalePts; S.tool = 'center'; S.hint = `Serie ${S.sesion.length + 1}: con la barra quieta, tocá el centro del disco.`; setTimeout(() => { if (S.live && !S.live.done && S.tool === 'center' && !S.abort) { const p = buscarDisco(); if (p) { S.tool = null; liveTrack(p); } } }, 700); }
   $('gy-stage').style.aspectRatio = `${S.W} / ${S.Hh}`; $('gy-stage').style.setProperty('--ar', S.W / S.Hh);
@@ -1041,6 +1044,7 @@ async function verGrabacion(L) {
   S.rango = { a: S.rango.a != null ? S.rango.a + off : null, b: S.rango.b != null ? S.rango.b + off : null };
   if (timing?.times?.length) { S.times = timing.times.filter(t => t < v.duration); S.frameDur = timing.frameDur; }
   else S.times = null;
+  marcarFin();
   S.url = url; S.file = file; S.grabado = file; hist.length = 0;
   // la serie ya terminó: desde acá es un video común (el enlace con la pantalla del deportista queda abierto)
   S.liveFin = L; S.live = null;

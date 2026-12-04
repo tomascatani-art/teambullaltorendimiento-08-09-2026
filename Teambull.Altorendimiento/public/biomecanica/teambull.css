@@ -448,3 +448,7 @@ html.vb-full-on .guardar-fijo { display: none !important; }
 .gy-codigo-box b.mono { font-size: 20px; letter-spacing: 3px; color: #FF6B35; }
 .gy-codigo-box input { width: 6em; font-size: 18px; letter-spacing: 3px; text-align: center; }
 .gy-codigo-box .fine { flex-basis: 100%; }
+
+/* iPhone con muesca / isla: en pantalla completa la barra de arriba y el botón Inicio/Fin bajan del área de la cámara */
+.player.vb-full .gy-ov-top { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+.player.vb-full .gy-marca { top: calc(118px + env(safe-area-inset-top, 0px)); }
