@@ -1081,8 +1081,9 @@ async function siguienteSerie() {
 }
 // Series ya hechas en esta sesión (y el RM del día si hay dos cargas o más del mismo ejercicio).
 function sesionHtml() {
-  if (!S.sesion.length) return '';
+  if (!S.sesion.length && !S.serieQuitada) return '';
   const filas = [...S.sesion, ...(serieValida() && !S.evId ? [{ ...serieActual(), actual: true }] : [])];
+  if (!filas.length) return `<div class="gy-sesion"><p class="fine">Quitaste la serie ${S.serieQuitada.i + 1}. <button class="linkish" type="button" id="gy-serie-volver">Deshacer</button></p></div>`;
   let rm = '';
   const variosEj = new Set(filas.map(x => x.ex)).size > 1;
   const ex = filas[filas.length - 1].ex, v1 = EXERCISES[ex]?.v1rm, mismas = filas.filter(x => x.ex === ex && Number.isFinite(x.load));
@@ -1091,8 +1092,8 @@ function sesionHtml() {
     if (r?.load > 0) rm = `<p class="fine ok-line">RM del día en ${esc(EXERCISES[ex].label.toLowerCase())}, con estas series: <b class="mono">${f(r.load, 1)} kg</b>. Al guardar, el plan del alumno/a en Team Bull usa este RM para los pesos con % de hoy.</p>`;
   }
   return `<div class="gy-sesion"><span class="fine-label">Series de esta sesión</span>
-    <div class="table-wrap"><table class="data sheet"><tr><th>Serie</th>${variosEj ? '<th>Ejercicio</th>' : ''}<th>Carga</th><th>Reps</th><th>Mejor vel.</th><th>Corte</th></tr>
-    ${filas.map((x, i) => { const c = corteSerie(x.data.reps, x.data.corte); return `<tr${x.actual ? ' class="hl"' : ''}><th scope="row">${i + 1}${x.actual ? ' <small>(esta)</small>' : ''}</th>${variosEj ? `<td>${esc(EXERCISES[x.ex]?.label || '')}</td>` : ''}<td class="mono">${x.load != null ? f(x.load, 1) + ' kg' : '–'}</td><td class="mono">${x.data.reps.length}</td><td class="mono">${f(x.data.best.mv)}</td><td>${c ? (c.stop ? '⚠ ' : '') + esc(c.corto.replace(/ \(corte .*\)$/, '')) : '–'}</td></tr>`; }).join('')}</table></div>${rm}</div>`;
+    <div class="table-wrap"><table class="data sheet"><tr><th>Serie</th>${variosEj ? '<th>Ejercicio</th>' : ''}<th>Carga</th><th>Reps</th><th>Mejor vel.</th><th>Corte</th><th></th></tr>
+    ${filas.map((x, i) => { const c = corteSerie(x.data.reps, x.data.corte); return `<tr${x.actual ? ' class="hl"' : ''}><th scope="row">${i + 1}${x.actual ? ' <small>(esta)</small>' : ''}</th>${variosEj ? `<td>${esc(EXERCISES[x.ex]?.label || '')}</td>` : ''}<td class="mono">${x.load != null ? f(x.load, 1) + ' kg' : '–'}</td><td class="mono">${x.data.reps.length}</td><td class="mono">${f(x.data.best.mv)}</td><td>${c ? (c.stop ? '⚠ ' : '') + esc(c.corto.replace(/ \(corte .*\)$/, '')) : '–'}</td><td>${x.actual ? '' : `<button class="linkish" type="button" data-gyserdel="${i}">Quitar</button>`}</td></tr>`; }).join('')}</table></div>${S.serieQuitada ? `<p class="fine">Quitaste la serie ${S.serieQuitada.i + 1}. <button class="linkish" type="button" id="gy-serie-volver">Deshacer</button></p>` : ''}${rm}</div>`;
 }
 
 function endLive() {
@@ -1118,7 +1119,7 @@ function endLive() {
 
 function stopLive() {
   if (S.liveFin) { S.liveFin.link?.close(); S.liveFin = null; }
-  S.grabado = null; S.sesion = []; S.moldeDisco = null; S.iniPendiente = false;
+  S.grabado = null; S.sesion = []; S.serieQuitada = null; S.moldeDisco = null; S.iniPendiente = false;
   const L = S.live;
   if (!L) return;
   if (!L.done) { L.done = true; S.abort?.abort(); try { L.rec?.r.stop(); } catch {} L.stream.getTracks().forEach(tr => tr.stop()); L.peer?.close(); }
@@ -1432,6 +1433,9 @@ function bindPanel() {
   document.querySelectorAll('[data-gyir]').forEach(b => b.onclick = () => { const t = S.rango[b.dataset.gyir]; if (t != null) { video().pause(); seekFrame(frameAt(t + 1e-4)); } });
   on('gy-fin', () => { video().pause(); marcarRango('b'); });
   on('gy-ini-vivo', () => empezarSerieVivo());
+  // serie mal tomada: se saca de la sesión antes de guardar (no cuenta para el RM del día ni va a la ficha)
+  document.querySelectorAll('[data-gyserdel]').forEach(b => b.onclick = () => { const i = +b.dataset.gyserdel; const x = S.sesion[i]; if (!x) return; S.sesion.splice(i, 1); S.serieQuitada = { i, x }; panel(); });
+  on('gy-serie-volver', () => { const q = S.serieQuitada; if (!q) return; S.sesion.splice(Math.min(q.i, S.sesion.length), 0, q.x); S.serieQuitada = null; panel(); });
   const pl = $('gy-plate');
   if (pl) pl.onchange = () => { if (S.scalePts.length === 2) { S.scale = barScale(S.scalePts[0], S.scalePts[1], num(pl.value) / 1000); compute(); panel(); } };
   document.querySelectorAll('[data-gyrep]').forEach(b => b.onclick = () => { if (S.live) return; const r = S.res.reps[+b.dataset.gyrep - 1]; video().pause(); seekFrame(frameAt(r.t0)); });
@@ -1503,7 +1507,7 @@ async function save() {
       for (const x of series) {
         rec = await store.saveEvaluation({ athleteId: aid, kind: 'gym', date, title: `Gym · ${EXERCISES[x.ex].label}`, event: Number.isFinite(x.load) ? `${f(x.load, 1)} kg` : '', summary: { mv: x.data.best.mv }, data: x.data, videoLocal: store.backend !== 'cloud' && S.keepVid ? x.file || null : null });
       }
-      S.sesion = []; S.evId = rec?.id || null; S.date = date;
+      S.sesion = []; S.serieQuitada = null; S.evId = rec?.id || null; S.date = date;
       panel();
       H?.notify?.(`Guardé las ${series.length} series en la ficha con fecha ${date.split('-').reverse().join('/')}.`);
       return;
