@@ -3729,6 +3729,12 @@ const AccionesCtx = React.createContext(null);
 // RM del plan para el renglón «RM de X» dentro de cada ejercicio del editor del coach
 const RmEditorCtx = React.createContext(null);
 const MESES_NOMBRE = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+// Interruptor «Acceso a la app» del perfil: el coach le cierra el ingreso a un/a alumno/a sin darlo/a
+// de baja (sigue en la lista, con su plan e historial) y lo vuelve a abrir cuando quiera, con la misma
+// contraseña. Va adentro de `cuota` porque eso solo lo puede cambiar el coach (el celular del alumno
+// no lo puede pisar al guardar).
+const MENSAJE_INGRESO_PAUSADO = "Tu acceso a la app está pausado. Hablá con tu coach.";
+function ingresoPausado(alumno) { return !!(alumno && alumno.cuota && alumno.cuota.ingresoPausado); }
 function estadoCuota(alumno, hoy = todayISO()) {
   const c = alumno.cuota;
   if (!c || !c.activa) return null;
@@ -4400,6 +4406,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
               {hallados.map((a) => (
                 <button key={a.id} onClick={() => { setBuscaAlumno(""); goAlumnos(a.id); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
                   <span style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 700, flex: 1 }}>{a.nombre}{a.activo === false ? " (baja)" : ""}</span>
+                  {a.activo !== false && ingresoPausado(a) && <span className="font-body" title="Acceso a la app pausado" style={{ color: "#E85D5D", border: "1px solid #E85D5D", borderRadius: 999, fontSize: 9, fontWeight: 700, padding: "2px 7px", whiteSpace: "nowrap" }}>Pausado</span>}
                   <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>Abrir ›</span>
                 </button>
               ))}
@@ -4899,6 +4906,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
                     <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600 }}>{a.nombre}</div>
                     <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{a.equipo || "Sin equipo"} · {a.objetivo || "Sin objetivo"}</div>
                   </div>
+                  {ingresoPausado(a) && <span className="font-body" title="Acceso a la app pausado" style={{ color: "#E85D5D", border: "1px solid #E85D5D", borderRadius: 999, fontSize: 9.5, fontWeight: 700, padding: "3px 8px", whiteSpace: "nowrap" }}>Pausado</span>}
                   <span style={{ color: "#8B8698" }}>›</span>
                 </button>
               ))}
@@ -5493,6 +5501,24 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               )}
             </div>
           </div>
+
+          {(() => {
+            const pausado = ingresoPausado(alumno);
+            const cambiar = () => onUpdateAlumno(alumno.id, { cuota: { ...(alumno.cuota || {}), ingresoPausado: !pausado } });
+            return (
+              <div style={{ background: pausado ? "rgba(232,93,93,0.08)" : "#1C1A24", border: `1px solid ${pausado ? "#E85D5D" : "#322E3D"}`, borderRadius: 12, padding: "12px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, fontWeight: 700 }}>Acceso a la app</div>
+                  <div className="font-body" style={{ color: pausado ? "#E85D5D" : "#8B8698", fontSize: 11, marginTop: 2 }}>
+                    {pausado ? `Pausado: ${alumno.nombre.split(" ")[0]} no puede entrar. Tocá para habilitarlo/a de nuevo.` : "Habilitado: puede entrar normalmente."}
+                  </div>
+                </div>
+                <button role="switch" aria-checked={!pausado} aria-label="Acceso a la app" onClick={cambiar} style={{ flexShrink: 0, width: 50, height: 28, borderRadius: 999, border: "none", padding: 3, cursor: "pointer", background: pausado ? "#3A3646" : "#33D6A6", display: "flex", justifyContent: pausado ? "flex-start" : "flex-end", transition: "background .15s" }}>
+                  <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#F4F1EA", boxShadow: "0 1px 3px rgba(0,0,0,.4)" }} />
+                </button>
+              </div>
+            );
+          })()}
 
           {(alumno.reacciones || []).length > 0 && (() => {
             const rs = alumno.reacciones.map((r) => r.ms);
@@ -9951,6 +9977,7 @@ async function ingresarSeguro(usuario, password, sinDatos) {
     // enseguida, y el resto se baja atrás
     const r = await apiDatos({ accion: "login", usuario, password, ...(sinDatos ? { sinDatos: true } : { liviano: true }) });
     if (r.status === 401) return { ok: false, error: "Usuario o contraseña incorrectos." };
+    if (r.status === 403 && r.json?.pausado) return { ok: false, error: MENSAJE_INGRESO_PAUSADO };
     if (!r.json || !r.json.token) return { ok: false, error: `No se pudo ingresar (${r.json?.error || "HTTP " + r.status}).` };
     PASE = r.json.token;
     PASE_QUIEN = `${r.json.rol}:${r.json.id}`;
@@ -10722,6 +10749,7 @@ export default function GymPlannerCoachApp() {
       const u = String(usuario || "").trim(), pw = String(password || "").trim();
       const cLocal = coaches.find((co) => co.usuario === u && co.password === pw);
       const aLocal = cLocal ? null : alumnos.find((al) => al.usuario === u && al.password === pw && al.activo !== false);
+      if (aLocal && ingresoPausado(aLocal)) return MENSAJE_INGRESO_PAUSADO;
       const quienLocal = cLocal ? `coach:${cLocal.id}` : aLocal ? `athlete:${aLocal.id}` : null;
       if (quienLocal && quienLocal === leerDueno()) {
         const sinc = leerSincronizado();
@@ -10784,6 +10812,7 @@ export default function GymPlannerCoachApp() {
     const c = coaches.find((co) => co.usuario === usuario && co.password === password);
     if (c) { setSession({ role: "coach", coachId: c.id }); setTab("dashboard"); return true; }
     const a = alumnos.find((al) => al.usuario === usuario && al.password === password);
+    if (a && ingresoPausado(a)) return MENSAJE_INGRESO_PAUSADO;
     if (a) { setSession({ role: "athlete", athleteId: a.id }); setTab("inicio"); return true; }
     return false;
   };
@@ -10794,6 +10823,15 @@ export default function GymPlannerCoachApp() {
     olvidarPase(); // la copia del celular y su versión quedan: si vuelve a entrar la misma persona, entra al toque
     if (MODO_SEGURO) { PASE = null; PASE_QUIEN = null; remotoSincronizadoRef.current = false; setRemotoSincronizado(false); baseRemotaRef.current = null; }
   };
+  // Si el coach le pausa el acceso (interruptor del perfil) mientras el/la alumno/a tiene la app abierta,
+  // apenas llega el cambio de la nube (se consulta cada 20 s y al volver a abrir) se le cierra la sesión.
+  const alumnoSesionPausado = session?.role === "athlete" && ingresoPausado(alumnos.find((a) => a.id === session.athleteId));
+  useEffect(() => {
+    if (!alumnoSesionPausado) return;
+    logout();
+    setTimeout(() => window.alert(MENSAJE_INGRESO_PAUSADO), 50);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alumnoSesionPausado]);
   // Deja registrado cuándo entra cada alumno/a a la app, para que el coach lo vea en su Dashboard.
   // Se anota al iniciar sesión y cuando vuelve a abrir la app, como máximo una vez cada 10 minutos
   // (así no se llena de guardados innecesarios).

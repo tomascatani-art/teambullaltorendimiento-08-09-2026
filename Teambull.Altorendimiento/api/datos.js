@@ -77,6 +77,11 @@ export default async function handler(req, res) {
       case "estado": return responder(req, res, 200, { seguro: true });
       case "login": {
         const r = await rpc("tb_login", { p_usuario: String(cuerpo.usuario || ""), p_password: String(cuerpo.password || "") });
+        // el coach le pausó el acceso desde el perfil (interruptor «Acceso a la app»): no entra
+        if (r && r.rol === "athlete" && r.data && Array.isArray(r.data.alumnos)) {
+          const yo = r.data.alumnos.find((a) => a && String(a.id) === String(r.id));
+          if (yo && yo.cuota && yo.cuota.ingresoPausado) return responder(req, res, 403, { pausado: true, error: "Tu acceso a la app está pausado. Hablá con tu coach." });
+        }
         // la app ya tiene los datos en el celular: solo necesita el pase y la versión (no bajar varios MB)
         if (cuerpo.sinDatos && r && typeof r === "object") delete r.data;
         // primer ingreso del coach en un aparato: primero lo liviano para entrar enseguida; la app baja
