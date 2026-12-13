@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { AccesoPretemporadaCoach, AccesoPretemporadaAlumno } from "./Pretemporada.jsx";
+import { Icono, IconoCaja, ConIcono } from "./Iconos.jsx";
 
 /* ---------- Tokens ----------
   bg #121017 · surface #1C1A24 · surface2 #26232F · hairline #322E3D
@@ -3878,7 +3879,7 @@ function Seccion({ id, titulo, resumen, color = "#8B8698", children, abiertaPorD
   return (
     <div style={{ background: "#15131A", border: "1px solid #26232F", borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
       <button onClick={alternar} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", padding: "11px 12px", cursor: "pointer", textAlign: "left" }}>
-        <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{titulo}</span>
+        <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><ConIcono texto={titulo} size={15} /></span>
         {resumen != null && resumen !== "" && <span style={{ color, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{resumen}</span>}
         <span style={{ color: "#6B6678", fontSize: 10, flexShrink: 0 }}>{abierta ? "▲" : "▼"}</span>
       </button>
@@ -4251,11 +4252,12 @@ function CopiasSeguridad() {
 // Buscador de alumnos/as por nombre (sin importar tildes ni mayúsculas).
 const normNombre = (t) => (t || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const coincideNombre = (a, q) => { const n = normNombre(q); if (!n) return true; const t = normNombre(`${a.nombre || ""} ${a.apellido || ""} ${a.usuario || ""}`); return n.split(/\s+/).every((p) => t.includes(p)); };
-function CampoBuscarAlumno({ valor, onChange, placeholder = "🔍 Buscar alumno/a por nombre…" }) {
+function CampoBuscarAlumno({ valor, onChange, placeholder = "Buscar alumno/a por nombre…" }) {
   return (
     <div style={{ position: "relative" }}>
+      <Icono n="buscar" size={16} color="#6B6678" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
       <input value={valor} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="font-body" autoComplete="off"
-        style={{ width: "100%", boxSizing: "border-box", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, color: "#F4F1EA", padding: "11px 36px 11px 12px", fontSize: 14, outline: "none" }} />
+        style={{ width: "100%", boxSizing: "border-box", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, color: "#F4F1EA", padding: "11px 36px 11px 38px", fontSize: 14, outline: "none" }} />
       {valor && <button onClick={() => onChange("")} aria-label="Borrar búsqueda" style={{ position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#8B8698", fontSize: 16, cursor: "pointer", padding: 6 }}>✕</button>}
     </div>
   );
@@ -4395,7 +4397,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
   return (
     <div>
       <TopBar title="Dashboard" subtitle={coachNombre ? `Entrenador: ${coachNombre}` : "Team Bull"}
-        right={<button onClick={() => { const abrir = !editando; setEditando(abrir); if (abrir) setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} aria-label="Configuración" style={{ background: editando ? "rgba(255,107,53,0.15)" : "none", border: "none", borderRadius: 12, color: "#8B8698", fontSize: 20, cursor: "pointer", marginTop: 18, padding: "8px 10px", lineHeight: 1 }}>⚙️</button>} />
+        right={<button onClick={() => { const abrir = !editando; setEditando(abrir); if (abrir) setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} aria-label="Configuración" style={{ background: editando ? "rgba(255,107,53,0.15)" : "none", border: "none", borderRadius: 12, color: "#8B8698", fontSize: 20, cursor: "pointer", marginTop: 18, padding: "8px 10px", lineHeight: 1 }}><Icono n="ajustes" size={22} color={editando ? "#FF6B35" : "#8B8698"} /></button>} />
       <div style={{ padding: "0 20px 12px" }}>
         <CampoBuscarAlumno valor={buscaAlumno} onChange={setBuscaAlumno} />
         {buscaAlumno.trim() && (() => {
@@ -6555,7 +6557,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
   return (
     <div>
       <TopBar
-        title={`Hola, ${alumno.nombre} 👋`}
+        title={`Hola, ${alumno.nombre}`}
         subtitle={`Mesociclo ${alumno.plan.meta.mesociclo || "—"} · ${alumno.plan.meta.fecha || ""}`}
         right={onUpdateFoto && (
           <label style={{ cursor: "pointer", display: "block", marginTop: 42, flexShrink: 0 }}>
@@ -6594,7 +6596,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
             <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 700 }}>{alumno.plan.dias.length} DÍA{alumno.plan.dias.length !== 1 ? "S" : ""} EN TU PLAN</div>
             <div className="font-display" style={{ fontSize: 20, color: "#F4F1EA", fontWeight: 600, marginTop: 4 }}>{primerDia.nombre}</div>
             <div className="font-body" style={{ fontSize: 12, color: "#8B8698", marginTop: 4 }}>{total} ejercicios · {alumno.plan.calentamiento.length} de entrada en calor</div>
-            <button onClick={() => { if (onMarcarAvisoVisto && alumno.avisoCoach && alumno.avisoCoach.trim() && alumno.avisoCoach !== alumno.avisoVistoTexto) onMarcarAvisoVisto(); goEntrenar(); }} className="font-body pulse" style={{ marginTop: 14, width: "100%", background: "#FF6B35", color: "#121017", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>▶ Empezar entrenamiento</button>
+            <button onClick={() => { if (onMarcarAvisoVisto && alumno.avisoCoach && alumno.avisoCoach.trim() && alumno.avisoCoach !== alumno.avisoVistoTexto) onMarcarAvisoVisto(); goEntrenar(); }} className="font-body pulse" style={{ marginTop: 14, width: "100%", background: "#FF6B35", color: "#121017", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Icono n="play" size={15} color="#121017" />Empezar entrenamiento</button>
           </div>
         ) : <div className="font-body" style={{ color: "#8B8698", fontSize: 13, textAlign: "center", padding: "30px 0" }}>Tu entrenador todavía no te asignó un plan.</div>}
         <div style={{ height: 14 }} />
@@ -6626,7 +6628,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
         <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
           {(onGuardarReaccion || onGuardarRelevo) && (
             <button onClick={() => setMenuJuegos(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
-              <span style={{ fontSize: 20 }}>🎮</span>
+              <IconoCaja n="juegos" color="#AA6EE6" />
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Juegos</span>
                 <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>Largada y relevo</span>
@@ -6634,7 +6636,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
             </button>
           )}
           <button onClick={() => setVivo(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
-            <span style={{ fontSize: 20 }}>📡</span>
+            <IconoCaja n="envivo" color="#7DD6C0" />
             <span style={{ minWidth: 0 }}>
               <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Biomecánica</span>
               <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>Serie en vivo</span>
@@ -7016,7 +7018,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
 
       {planActivo.calentamiento.length > 0 && (
         <div style={{ padding: "0 26px 12px" }}>
-          <div className="font-body" style={{ fontSize: 12.5, color: "#FF6B35", fontWeight: 800, letterSpacing: 0.8, marginBottom: 10 }}>🔥 ENTRADA EN CALOR</div>
+          <div className="font-body" style={{ fontSize: 12.5, color: "#FF6B35", fontWeight: 800, letterSpacing: 0.8, marginBottom: 10, display: "flex", alignItems: "center", gap: 7 }}><Icono n="fuego" size={15} color="#FF6B35" />ENTRADA EN CALOR</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {planActivo.calentamiento.map((w) => (
               <button key={w.id} onClick={() => linkCargado(w) && openVideo(linkCargado(w))} className="font-body" style={{ display: "flex", flexDirection: "column", width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: "9px 12px", cursor: w.video ? "pointer" : "default", textAlign: "left" }}>
@@ -7074,10 +7076,10 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                           );
                         })()}
                         {(notas[claveNota(pe.id, semana)] || (semana === 0 ? notas[pe.id] : null) || {}).respuesta?.texto && (
-                          <div className="font-body" style={{ color: "#7DD6C0", fontSize: 10.5, fontWeight: 700, marginTop: 4, textAlign: "center" }}>💬 Tu coach te respondió · tocá para ver</div>
+                          <div className="font-body" style={{ color: "#7DD6C0", fontSize: 10.5, fontWeight: 700, marginTop: 4, textAlign: "center" }}><ConIcono texto="💬 Tu coach te respondió · tocá para ver" size={12} color="#7DD6C0" gap={5} /></div>
                         )}
                         {pe.nota && pe.nota.trim() && (
-                          <div className="font-body" style={{ color: "#FFC94A", fontSize: 10.5, fontWeight: 600, marginTop: 3, lineHeight: 1.35 }}>📝 {pe.nota}</div>
+                          <div className="font-body" style={{ color: "#FFC94A", fontSize: 10.5, fontWeight: 600, marginTop: 3, lineHeight: 1.35, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><Icono n="nota" size={12} color="#FFC94A" />{pe.nota}</div>
                         )}
                       </div>
                     </div>
@@ -7094,7 +7096,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                 return agruparCircuitos(bloque.ejercicios).map((grupo) => grupo.length < 2 ? renderPE(grupo[0]) : (
                   <div key={"c" + grupo[0].id} style={{ border: "1px solid #AA6EE6", borderRadius: 14, background: "rgba(170,110,230,0.06)", padding: "10px 8px 8px", margin: "6px 0" }}>
                     <div className="font-body" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, padding: "0 4px 8px", textAlign: "center" }}>
-                      <span style={{ color: "#AA6EE6", fontSize: 11, fontWeight: 800, letterSpacing: 0.5, whiteSpace: "nowrap" }}>🔁 CIRCUITO · {grupo.length} EJERCICIOS</span>
+                      <span style={{ color: "#AA6EE6", fontSize: 11, fontWeight: 800, letterSpacing: 0.5, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6 }}><Icono n="circuito" size={13} color="#AA6EE6" />CIRCUITO · {grupo.length} EJERCICIOS</span>
                       <span style={{ color: "#8B8698", fontSize: 9.5 }}>Hacelos seguidos, uno tras otro</span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>{grupo.map((pe) => renderPE(pe))}</div>
@@ -9353,7 +9355,7 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
       <div style={{ padding: "0 20px 12px" }}>
         <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px" }}>
-            <span style={{ fontSize: 20 }}>🌊</span>
+            <IconoCaja n="agua" color="#4FC3F7" />
             <span className="font-body" style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
               <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{planes.length ? `${planes.length} sesión${planes.length === 1 ? "" : "es"} cargada${planes.length === 1 ? "" : "s"}` : "Armá las sesiones de pileta"}</span>
@@ -9423,7 +9425,7 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
   return (
     <>
       <button onClick={() => { setAbiertaId(actual.id); setAbierto(true); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: `1px solid ${actual.fecha === todayISO() ? "#4FC3F7" : "#322E3D"}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left", marginBottom: 10 }}>
-        <span style={{ fontSize: 20 }}>🌊</span>
+        <IconoCaja n="agua" color="#4FC3F7" />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
           <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{fechaAgua(actual.fecha)} · {actual.titulo || "Sesión"} · {fmtMetros(metrosPlanAgua(actual))}{aguaHechaEl(alumno, actual.id) ? <span style={{ color: "#33D6A6", fontWeight: 700 }}> · ✓ Hecha</span> : null}</span>
@@ -9468,19 +9470,19 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
    SHELL
    ========================================================= */
 const COACH_TABS = [
-  { id: "dashboard", label: "Dashboard", icon: "📊" },
-  { id: "alumnos", label: "Alumnos/as", icon: "👥" },
-  { id: "plantillas", label: "Plantillas", icon: "📋" },
-  { id: "ejercicios", label: "Ejercicios", icon: "🏋️" },
+  { id: "dashboard", label: "Dashboard", icon: "dashboard" },
+  { id: "alumnos", label: "Alumnos/as", icon: "alumnos" },
+  { id: "plantillas", label: "Plantillas", icon: "plantillas" },
+  { id: "ejercicios", label: "Ejercicios", icon: "pesa" },
   { id: "biomecanica", label: "Biomecánica", icon: <SentadillaIcon /> },
-  { id: "buscar", label: "Buscar", icon: "🔍" },
+  { id: "buscar", label: "Buscar", icon: "buscar" },
 ];
 const ATHLETE_TABS = [
-  { id: "inicio", label: "Inicio", icon: "🏠" },
-  { id: "entrenar", label: "Entrenar", icon: "▶️" },
-  { id: "progreso", label: "Progreso", icon: "📈" },
-  { id: "nutricion", label: "Calculadora", icon: "🧮" },
-  { id: "chat", label: "Chat", icon: "💬" },
+  { id: "inicio", label: "Inicio", icon: "inicio" },
+  { id: "entrenar", label: "Entrenar", icon: "play" },
+  { id: "progreso", label: "Progreso", icon: "progreso" },
+  { id: "nutricion", label: "Calculadora", icon: "calculadora" },
+  { id: "chat", label: "Chat", icon: "chat" },
   // Biomecánica es solo para entrenadores/as: los alumnos/as ven sus resultados en el informe.
 ];
 
@@ -11364,7 +11366,7 @@ export default function GymPlannerCoachApp() {
             return (
               <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, minWidth: 0, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: tabs.length > 5 ? "4px 6px" : "4px 14px", borderRadius: 12, background: activo ? `${colorActivo}1F` : "transparent", transition: "background 0.15s" }}>
-                  <span style={{ fontSize: 15, opacity: activo ? 1 : 0.45 }}>{t.icon}</span>
+                  <span style={{ height: 20, display: "flex", alignItems: "center", opacity: activo ? 1 : 0.6, color: activo ? colorActivo : "#8B8698" }}>{typeof t.icon === "string" ? <Icono n={t.icon} size={20} color={activo ? colorActivo : "#8B8698"} grosor={activo ? 2 : 1.7} /> : t.icon}</span>
                   <span className="font-body" style={{ fontSize: 8, fontWeight: 700, color: activo ? colorActivo : "#8B8698" }}>{t.label}</span>
                 </div>
               </button>

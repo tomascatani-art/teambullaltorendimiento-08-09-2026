@@ -1,3 +1,4 @@
+import { IconoCaja } from "./Iconos.jsx";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -433,7 +434,7 @@ export function AccesoPretemporadaCoach({ alumnos, plantelGrupos, onGuardar, onB
     <>
       <div style={{ padding: "0 20px 12px" }}>
         <button onClick={() => setAbierto(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: C.card, border: `1px solid ${C.borde}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
-          <span style={{ fontSize: 20 }}>🔥</span>
+          <IconoCaja n="fuego" color="#FF6B35" />
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", color: C.texto, fontSize: 12.5, fontWeight: 700 }}>Pretemporada</span>
             <span style={{ display: "block", color: C.gris, fontSize: 9.5 }}>{enCurso ? `${enCurso.plan.titulo} · ${resumenCorto(enCurso.plan)}` : "Armá la periodización por fases y semanas"}</span>
@@ -490,7 +491,7 @@ export function AccesoPretemporadaAlumno({ alumno }) {
   return (
     <>
       <button onClick={() => setAbierto(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: C.card, border: `1px solid ${col}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left", marginBottom: 10 }}>
-        <span style={{ fontSize: 20 }}>🔥</span>
+        <IconoCaja n="fuego" color="#FF6B35" />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: C.texto, fontSize: 12.5, fontWeight: 700 }}>{actual.titulo || "Pretemporada"}</span>
           <span style={{ display: "block", color: C.gris, fontSize: 9.5 }}>{resumenCorto(actual)}</span>
