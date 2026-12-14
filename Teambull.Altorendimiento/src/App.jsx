@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { AccesoPretemporadaCoach, AccesoPretemporadaAlumno } from "./Pretemporada.jsx";
-import { Icono, IconoCaja, ConIcono } from "./Iconos.jsx";
+import { Icono, IconoCaja, ConIcono, partirEmoji } from "./Iconos.jsx";
 
 /* ---------- Tokens ----------
   bg #121017 · surface #1C1A24 · surface2 #26232F · hairline #322E3D
@@ -2728,17 +2728,77 @@ const NUTRICION = [
 ];
 
 /* ---------- UI primitives ---------- */
-function TopBar({ title, subtitle, right }) {
+function fechaLarga() {
+  return new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(",", ",").toUpperCase();
+}
+function TopBar({ title, subtitle, right, eyebrow }) {
   return (
-    <div style={{ padding: "30px 20px 14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <img src={LOGO_APP_CHICO} alt="" style={{ width: 30, height: 30, objectFit: "contain", flexShrink: 0 }} />
-        <div>
-          <div className="font-display" style={{ fontSize: 22, fontWeight: 700, color: "#F4F1EA" }}>{title}</div>
-          {subtitle && <div className="font-body" style={{ fontSize: 12, color: "#8B8698", marginTop: 2 }}>{subtitle}</div>}
-        </div>
+    <div style={{ padding: "22px 20px 16px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
+      <div style={{ minWidth: 0 }}>
+        <div className="font-body" style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.16em", color: "#FF6B35", marginBottom: 6 }}>{eyebrow || fechaLarga()}</div>
+        <div className="font-body" style={{ fontSize: 25, fontWeight: 800, color: "#F4F1EA", letterSpacing: "-0.01em", lineHeight: 1.1 }}>{title}</div>
+        {subtitle && <div className="font-body" style={{ fontSize: 13, color: "#8B8698", marginTop: 6 }}>{subtitle}</div>}
       </div>
       {right}
+    </div>
+  );
+}
+// Encabezado fijo de la app (logo, buscar, avisos, menú) y menú lateral por secciones.
+function EncabezadoApp({ onBuscar, onAvisos, avisos, onMenu, estado, onEstado }) {
+  const btn = { background: "none", border: "none", cursor: "pointer", padding: 8, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", color: "#F4F1EA" };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 18px", borderBottom: "1px solid #26232F", background: "#121017", position: "relative", zIndex: 5 }}>
+      <span style={{ width: 34, height: 34, borderRadius: 10, background: "#1C1A24", border: "1px solid #322E3D", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <img src={LOGO_APP_CHICO} alt="" style={{ width: 24, height: 24, objectFit: "contain" }} />
+      </span>
+      <button onClick={onEstado} className="font-body" style={{ ...btn, padding: 0, flex: 1, minWidth: 0, justifyContent: "flex-start", gap: 7 }}>
+        <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.01em" }}>Team Bull</span>
+        {estado && <span title={estado.texto} style={{ width: 7, height: 7, borderRadius: 4, background: estado.color, flexShrink: 0 }} />}
+      </button>
+      {onBuscar && <button onClick={onBuscar} aria-label="Buscar" style={btn}><Icono n="buscar" size={21} /></button>}
+      {onAvisos && <button onClick={onAvisos} aria-label="Avisos" style={btn}><Icono n="campana" size={21} />{avisos > 0 && <span className="font-body" style={{ position: "absolute", top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, background: "#FF6B35", color: "#121017", fontSize: 9.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{avisos}</span>}</button>}
+      <button onClick={onMenu} aria-label="Menú" style={btn}><Icono n="menu" size={22} /></button>
+    </div>
+  );
+}
+function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, colorActivo = "#FF6B35" }) {
+  const [abiertas, setAbiertas] = useState(() => Object.fromEntries(secciones.map((s) => [s.titulo, true])));
+  return (
+    <div style={{ position: "absolute", inset: 0, zIndex: 80, display: "flex" }}>
+      <div onClick={onCerrar} style={{ flex: "0 0 18%", background: "rgba(0,0,0,0.55)" }} />
+      <div className="font-body" style={{ flex: 1, background: "#0E0D12", borderLeft: "1px solid #26232F", display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+        <div style={{ display: "flex", alignItems: "center", padding: "18px 14px 10px 20px" }}>
+          <span style={{ flex: 1, color: "#F4F1EA", fontSize: 17, fontWeight: 700 }}>{nombre}</span>
+          <button onClick={onCerrar} aria-label="Cerrar" style={{ background: "none", border: "none", padding: 6, cursor: "pointer" }}><Icono n="cerrar" size={22} color="#8B8698" /></button>
+        </div>
+        <div style={{ flex: 1, overflowY: "auto", padding: "4px 12px" }}>
+          {secciones.map((s) => {
+            const unico = !s.titulo;
+            const abierta = unico || abiertas[s.titulo];
+            const tieneActivo = s.items.some((it) => it.id === activo);
+            return (
+              <div key={s.titulo || "_"} style={{ marginBottom: 2 }}>
+                {!unico && <button onClick={() => setAbiertas({ ...abiertas, [s.titulo]: !abierta })} style={{ width: "100%", display: "flex", alignItems: "center", background: "none", border: "none", cursor: "pointer", padding: "14px 8px" }}>
+                  <span style={{ flex: 1, textAlign: "left", fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", color: tieneActivo ? colorActivo : "#B9B4C4" }}>{s.titulo}</span>
+                  <Icono n={abierta ? "arriba" : "abajo"} size={16} color={tieneActivo ? colorActivo : "#8B8698"} />
+                </button>}
+                {abierta && s.items.map((it) => {
+                  const on = it.id === activo;
+                  return (
+                    <button key={it.id} onClick={() => { onIr(it); onCerrar(); }} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: on ? colorActivo : "none", border: "none", borderRadius: 12, cursor: "pointer", padding: unico ? "12px 8px" : "11px 8px 11px 16px", marginBottom: 2 }}>
+                      <Icono n={it.icono} size={19} color={on ? "#121017" : "#B9B4C4"} />
+                      <span style={{ fontSize: 14.5, fontWeight: on ? 700 : 500, color: on ? "#121017" : "#E4E0EA" }}>{it.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ borderTop: "1px solid #26232F", padding: "14px 14px calc(14px + env(safe-area-inset-bottom, 0px))" }}>
+          <button onClick={onSalir} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#16141B", border: "1px solid #322E3D", borderRadius: 12, color: "#F4F1EA", fontSize: 14, fontWeight: 600, padding: 12, cursor: "pointer" }}><Icono n="salir" size={18} />Cerrar sesión</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -2759,7 +2819,7 @@ function Avatar({ text, size = 32, foto }) {
   if (foto) {
     return <img src={foto} alt="" style={{ width: size, height: size, borderRadius: size / 2, objectFit: "cover", flexShrink: 0 }} />;
   }
-  return <div className="font-display" style={{ width: size, height: size, borderRadius: size / 2, background: "linear-gradient(135deg,#FF6B35,#7DD6C0)", display: "flex", alignItems: "center", justifyContent: "center", color: "#121017", fontWeight: 700, fontSize: size * 0.4, flexShrink: 0 }}>{text}</div>;
+  return <div className="font-display" style={{ width: size, height: size, borderRadius: size / 2, background: "#FF6B35", display: "flex", alignItems: "center", justifyContent: "center", color: "#121017", fontWeight: 800, fontSize: size * 0.38, flexShrink: 0, fontFamily: "Inter, sans-serif" }}>{text}</div>;
 }
 // Lee un archivo de imagen elegido por el usuario y lo devuelve como data-URL (base64), redimensionado
 // para no guardar fotos enormes (que harían la app lenta y el guardado pesado). maxDim es el lado
@@ -3877,13 +3937,16 @@ function Seccion({ id, titulo, resumen, color = "#8B8698", children, abiertaPorD
     try { const m = leerSecciones(); m[id] = v; window.localStorage.setItem(SECCIONES_KEY, JSON.stringify(m)); } catch {}
   };
   return (
-    <div style={{ background: "#15131A", border: "1px solid #26232F", borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
-      <button onClick={alternar} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", padding: "11px 12px", cursor: "pointer", textAlign: "left" }}>
-        <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><ConIcono texto={titulo} size={15} /></span>
-        {resumen != null && resumen !== "" && <span style={{ color, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{resumen}</span>}
-        <span style={{ color: "#6B6678", fontSize: 10, flexShrink: 0 }}>{abierta ? "▲" : "▼"}</span>
+    <div style={{ background: "#16141B", border: "1px solid #26232F", borderRadius: 18, marginBottom: 10, overflow: "hidden" }}>
+      <button onClick={alternar} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", borderBottom: abierta ? "1px solid #22202A" : "none", padding: "12px 14px", cursor: "pointer", textAlign: "left" }}>
+        {(() => { const { emoji, resto } = partirEmoji(titulo); return <>
+          {emoji && <span style={{ width: 36, height: 36, borderRadius: 10, background: "#1F1C27", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icono n={emoji} size={18} color="#FF6B35" /></span>}
+          <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{emoji ? resto : titulo}</span>
+        </>; })()}
+        {resumen != null && resumen !== "" && <span style={{ color, fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>{resumen}</span>}
+        <Icono n={abierta ? "arriba" : "abajo"} size={17} color="#8B8698" />
       </button>
-      {abierta && <div style={{ padding: "0 12px 12px" }}>{children}</div>}
+      {abierta && <div style={{ padding: "12px 14px 14px" }}>{children}</div>}
     </div>
   );
 }
@@ -4348,6 +4411,10 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
 
 function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada }) {
   const [editando, setEditando] = useState(false);
+  useEffect(() => {
+    const abrir = () => { setEditando(true); setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
+    window.addEventListener("tb-ajustes", abrir); return () => window.removeEventListener("tb-ajustes", abrir);
+  }, []);
   const [tipoAlertaAbierto, setTipoAlertaAbierto] = useState(null);
   const accDash = React.useContext(AccionesCtx);
   const [verTodoRanking, setVerTodoRanking] = useState(false);
@@ -4396,8 +4463,8 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
   const ranking = [...alumnosActivos].sort((a, b) => calcularCumplimiento(b) - calcularCumplimiento(a));
   return (
     <div>
-      <TopBar title="Dashboard" subtitle={coachNombre ? `Entrenador: ${coachNombre}` : "Team Bull"}
-        right={<button onClick={() => { const abrir = !editando; setEditando(abrir); if (abrir) setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} aria-label="Configuración" style={{ background: editando ? "rgba(255,107,53,0.15)" : "none", border: "none", borderRadius: 12, color: "#8B8698", fontSize: 20, cursor: "pointer", marginTop: 18, padding: "8px 10px", lineHeight: 1 }}><Icono n="ajustes" size={22} color={editando ? "#FF6B35" : "#8B8698"} /></button>} />
+      <TopBar title={`Hola, ${(coachNombre || "coach").split(" ")[0]}`} subtitle={`${alumnos.filter((a) => a.activo !== false).length} alumnos/as · ${alumnos.filter((a) => a.activo !== false && a.ultimaConexion && new Date(a.ultimaConexion).toDateString() === new Date().toDateString()).length} entraron hoy`}
+        right={false && <button onClick={() => { const abrir = !editando; setEditando(abrir); if (abrir) setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} aria-label="Configuración" style={{ background: editando ? "rgba(255,107,53,0.15)" : "none", border: "none", borderRadius: 12, color: "#8B8698", fontSize: 20, cursor: "pointer", marginTop: 18, padding: "8px 10px", lineHeight: 1 }}><Icono n="ajustes" size={22} color={editando ? "#FF6B35" : "#8B8698"} /></button>} />
       <div style={{ padding: "0 20px 12px" }}>
         <CampoBuscarAlumno valor={buscaAlumno} onChange={setBuscaAlumno} />
         {buscaAlumno.trim() && (() => {
@@ -9470,12 +9537,11 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
    SHELL
    ========================================================= */
 const COACH_TABS = [
-  { id: "dashboard", label: "Dashboard", icon: "dashboard" },
-  { id: "alumnos", label: "Alumnos/as", icon: "alumnos" },
+  { id: "dashboard", label: "Inicio", icon: "dashboard" },
+  { id: "alumnos", label: "Alumnos", icon: "alumnos" },
   { id: "plantillas", label: "Plantillas", icon: "plantillas" },
   { id: "ejercicios", label: "Ejercicios", icon: "pesa" },
   { id: "biomecanica", label: "Biomecánica", icon: <SentadillaIcon /> },
-  { id: "buscar", label: "Buscar", icon: "buscar" },
 ];
 const ATHLETE_TABS = [
   { id: "inicio", label: "Inicio", icon: "inicio" },
@@ -11319,25 +11385,55 @@ export default function GymPlannerCoachApp() {
     else body = <ChatScreen alumno={athlete} onSendMsg={sendMsg} />;
   }
   const tabs = session?.role === "coach" ? COACH_TABS : ATHLETE_TABS;
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   // Detecta si estamos en una pantalla de celular real, para que ahí la app ocupe todo
   // (sin el marco decorativo de celular que solo tiene sentido viéndolo desde una compu)
   const appShell = (
     <div style={{ width: "100%", height: "100%", background: "#121017", borderRadius: 0, border: "none", boxShadow: "none", overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
       {/* Patrón sutil de siluetas de gimnasio detrás del contenido, dentro de la app */}
-      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${GYM_PATTERN_B64})`, backgroundRepeat: "repeat", backgroundSize: "150px 150px", opacity: 0.06, pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${GYM_PATTERN_B64})`, backgroundRepeat: "repeat", backgroundSize: "150px 150px", opacity: 0.025, pointerEvents: "none", zIndex: 0 }} />
       {!session && esTemporadaFiestas() && (
         <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(rgba(18,16,23,0.2) 0%, rgba(18,16,23,0.45) 35%, rgba(18,16,23,0.72) 60%, rgba(18,16,23,0.78) 100%), url(${FONDO_FIESTAS_B64})`, backgroundSize: "cover", backgroundPosition: "center bottom", pointerEvents: "none", zIndex: 0 }} />
       )}
-      {session && (
-        <button onClick={logout} className="font-body" style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top, 0px))", right: 14, zIndex: 5, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#8B8698", fontSize: 10, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>Cerrar sesión</button>
+      {session && !(bioCompleta && tab === "biomecanica") && (
+        <EncabezadoApp
+          onBuscar={session.role === "coach" ? () => setTab("buscar") : null}
+          onAvisos={() => setTab(session.role === "coach" ? "dashboard" : "chat")}
+          avisos={session.role === "coach" ? alumnos.filter((a) => a.coachIds === null || a.coachIds.includes(session.coachId)).filter((a) => a.activo !== false && Object.values(a.notasEjercicios || {}).some((n) => n && /dolor|molest/i.test(n.texto || "") && !n.respuesta)).length : 0}
+          onMenu={() => setMenuAbierto(true)}
+          estado={session.role === "coach" ? ((!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? { color: "#FF6B35", texto: "Sin conexión con la nube" } : { color: "#33D6A6", texto: "Guardado en la nube" }) : null}
+          onEstado={session.role === "coach" ? verificarGuardado : undefined}
+        />
       )}
-      {session && session.role === "coach" && (
+      {session && menuAbierto && (
+        <MenuLateral
+          nombre={session.role === "coach" ? coachNombre : athlete?.nombre}
+          activo={tab}
+          colorActivo={session.role === "coach" ? "#FF6B35" : "#7DD6C0"}
+          onCerrar={() => setMenuAbierto(false)}
+          onSalir={() => { setMenuAbierto(false); logout(); }}
+          onIr={(it) => { setTab(it.tab || it.id); if (it.id === "ajustes") setTimeout(() => window.dispatchEvent(new Event("tb-ajustes")), 80); }}
+          secciones={session.role === "coach" ? [
+            { titulo: "", items: [{ id: "dashboard", label: "Inicio", icono: "dashboard" }] },
+            { titulo: "ALUMNOS", items: [{ id: "alumnos", label: "Alumnos/as", icono: "alumnos" }, { id: "buscar", label: "Buscar", icono: "buscar" }] },
+            { titulo: "ENTRENAMIENTO", items: [{ id: "plantillas", label: "Plantillas", icono: "plantillas" }, { id: "ejercicios", label: "Ejercicios", icono: "pesa" }] },
+            { titulo: "RENDIMIENTO", items: [{ id: "biomecanica", label: "Biomecánica", icono: "bio" }] },
+            { titulo: "MI CUENTA", items: [{ id: "ajustes", tab: "dashboard", label: "Ajustes", icono: "ajustes" }] },
+          ] : [
+            { titulo: "", items: [{ id: "inicio", label: "Inicio", icono: "inicio" }] },
+            { titulo: "ENTRENAMIENTO", items: [{ id: "entrenar", label: "Entrenar", icono: "play" }, { id: "progreso", label: "Progreso", icono: "progreso" }] },
+            { titulo: "HERRAMIENTAS", items: [{ id: "nutricion", label: "Calculadora", icono: "calculadora" }] },
+            { titulo: "COMUNICACIÓN", items: [{ id: "chat", label: "Chat", icono: "chat" }] },
+          ]}
+        />
+      )}
+      {false && session && session.role === "coach" && (
         <button onClick={verificarGuardado} className="font-body" style={{ position: "absolute", top: "calc(16px + env(safe-area-inset-top, 0px))", left: 14, right: 90, zIndex: 4, fontSize: 9, color: (!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? "#FF6B35" : guardadoOk ? "#33D6A6" : "#4A4658", transition: "color 0.3s", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
           {verificando ? "Comprobando..." : !remotoSincronizado ? (detalleErrorSync ? `⚠ Sin conexión con la nube · ${detalleErrorSync}` : "☁ Actualizando tus datos...") : errorGuardadoRemoto ? `⚠ No se guardó en la nube · ${errorGuardadoRemoto}` : guardadoOk ? "✓ Guardado" : "☁ Se guarda solo · tocá para comprobar"}
         </button>
       )}
-      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : 1 }}>
+      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: session ? 0 : "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : 1 }}>
         <AccionesCtx.Provider value={accionesCtx}><SwimRecordsCtx.Provider value={swimRecordsCtx}>{body}</SwimRecordsCtx.Provider></AccionesCtx.Provider>
         {session?.role === "coach" && bioMontada && (
           <div style={{ display: tab === "biomecanica" && body === null ? "block" : "none", height: "100%" }}>
@@ -11359,15 +11455,16 @@ export default function GymPlannerCoachApp() {
         </div>
       )}
       {session && (
-        <div style={{ display: bioCompleta && tab === "biomecanica" ? "none" : "flex", borderTop: "1px solid #26232F", background: "#151319", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
+        <div style={{ display: bioCompleta && tab === "biomecanica" ? "none" : "flex", borderTop: "1px solid #26232F", background: "#121017", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
           {tabs.map((t) => {
             const activo = tab === t.id;
             const colorActivo = session.role === "coach" ? "#FF6B35" : "#7DD6C0";
             return (
               <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, minWidth: 0, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: tabs.length > 5 ? "4px 6px" : "4px 14px", borderRadius: 12, background: activo ? `${colorActivo}1F` : "transparent", transition: "background 0.15s" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "8px 6px 2px", position: "relative" }}>
+                  {activo && <span style={{ position: "absolute", top: -9, left: "50%", transform: "translateX(-50%)", width: 30, height: 2.5, borderRadius: 2, background: colorActivo }} />}
                   <span style={{ height: 20, display: "flex", alignItems: "center", opacity: activo ? 1 : 0.6, color: activo ? colorActivo : "#8B8698" }}>{typeof t.icon === "string" ? <Icono n={t.icon} size={20} color={activo ? colorActivo : "#8B8698"} grosor={activo ? 2 : 1.7} /> : t.icon}</span>
-                  <span className="font-body" style={{ fontSize: 8, fontWeight: 700, color: activo ? colorActivo : "#8B8698" }}>{t.label}</span>
+                  <span className="font-body" style={{ fontSize: 10, fontWeight: activo ? 700 : 500, color: activo ? colorActivo : "#8B8698" }}>{t.label}</span>
                 </div>
               </button>
             );

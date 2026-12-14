@@ -25,6 +25,15 @@ const P = {
   envivo: <><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></>,
   nota: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" /></>,
   check: <><path d="M20 6 9 17l-5-5" /></>,
+  campana: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>,
+  menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+  cerrar: <><path d="M18 6 6 18M6 6l12 12" /></>,
+  abajo: <><path d="m6 9 6 6 6-6" /></>,
+  arriba: <><path d="m18 15-6-6-6 6" /></>,
+  salir: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" /></>,
+  reloj: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  bio: <><circle cx="13.5" cy="3.6" r="1.8" /><path d="M6.5 7.2h13M5.2 5.8v2.8M20.8 5.8v2.8M13 6.4 9.6 13.2l6.8 1-1.8 6.8h2.6" /></>,
+  billetera: <><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></>,
   circuito: <><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></>,
 };
 
@@ -32,7 +41,7 @@ const P = {
 const DE_EMOJI = {
   "📊": "dashboard", "👥": "alumnos", "📋": "plantillas", "🏋️": "pesa", "🏋": "pesa", "🔍": "buscar", "🔎": "buscar",
   "🏠": "inicio", "▶️": "play", "▶": "play", "📈": "progreso", "🧮": "calculadora", "💬": "chat",
-  "🌊": "agua", "🔥": "fuego", "📲": "celular", "📱": "celular", "🏆": "trofeo", "📅": "calendario", "🗓️": "calendario",
+  "🌊": "agua", "🔥": "fuego", "📲": "reloj", "📱": "celular", "💳": "billetera", "💲": "billetera", "🏆": "trofeo", "📅": "calendario", "🗓️": "calendario",
   "⚠️": "alerta", "⚠": "alerta", "⚙️": "ajustes", "🎮": "juegos", "📡": "envivo", "📝": "nota", "✓": "check", "✅": "check", "🔁": "circuito", "🔄": "circuito",
 };
 
