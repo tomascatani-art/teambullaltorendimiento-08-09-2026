@@ -4,7 +4,7 @@ import { AccesoPretemporadaCoach, AccesoPretemporadaAlumno } from "./Pretemporad
 import { Icono, IconoCaja, ConIcono, partirEmoji } from "./Iconos.jsx";
 
 /* ---------- Tokens ----------
-  bg #121017 · surface #1C1A24 · surface2 #26232F · hairline #322E3D
+  bg #000000 · surface #111114 · surface2 #1D1D22 · hairline #26262C
   iron #FF6B35 (acento coach/acción) · volt #7DD6C0 (acento datos/alumno) · mint #33D6A6 (éxito)
   chalk #F4F1EA · muted #8B8698 · display: Oswald · body: Inter
 ------------------------------- */
@@ -12,13 +12,13 @@ import { Icono, IconoCaja, ConIcono, partirEmoji } from "./Iconos.jsx";
 const FONTS = (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-    .font-display { font-family: 'Oswald', sans-serif; letter-spacing: 0.02em; }
+    .font-display { font-family: 'Inter', sans-serif; letter-spacing: -0.01em; font-weight: 800 !important; }
     .font-body { font-family: 'Inter', sans-serif; }
     @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(255,107,53,0.45);} 70% { box-shadow: 0 0 0 10px rgba(255,107,53,0);} 100% { box-shadow: 0 0 0 0 rgba(255,107,53,0);} }
     .pulse { animation: pulseRing 1.8s ease-out infinite; }
     input::placeholder, textarea::placeholder { color: #6B6678; }
     ::-webkit-scrollbar { height: 4px; width: 0px; }
-    ::-webkit-scrollbar-thumb { background: #322E3D; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #26262C; border-radius: 4px; }
   `}</style>
 );
 
@@ -694,7 +694,7 @@ function VideoModal() {
   const esBusqueda = !videoId && url.includes("youtube.com/results");
   return (
     <div onClick={() => setUrl(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "#121017", borderRadius: 16, overflow: "hidden", position: "relative" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "#000000", borderRadius: 16, overflow: "hidden", position: "relative" }}>
         <button onClick={() => setUrl(null)} className="font-body" style={{ position: "absolute", top: 8, right: 8, zIndex: 2, background: "rgba(0,0,0,0.65)", border: "none", borderRadius: 999, color: "#fff", width: 30, height: 30, fontSize: 15, cursor: "pointer" }}>✕</button>
         {videoId ? (
           <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, background: "#000" }}>
@@ -721,7 +721,7 @@ function VideoModal() {
           </div>
         ) : null}
         {videoId ? (
-          <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-body" style={{ display: "block", textAlign: "center", padding: "12px 10px", color: "#7DD6C0", fontSize: 12.5, fontWeight: 700, textDecoration: "none", borderTop: "1px solid #26232F" }}>
+          <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-body" style={{ display: "block", textAlign: "center", padding: "12px 10px", color: "#7DD6C0", fontSize: 12.5, fontWeight: 700, textDecoration: "none", borderTop: "1px solid #1D1D22" }}>
             ¿No se ve? Abrir en YouTube ↗
           </a>
         ) : esBusqueda ? (
@@ -1161,24 +1161,24 @@ function generarTextoPlan(alumno) {
 // Tomás ("que sea idéntico a la app"). Los nombres de ejercicio con video real cargado son un link
 // clickeable directo a YouTube (los que no tienen video real quedan como texto simple, sin link).
 const ESTILO_PDF = `
-  body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#121017;color:#F4F1EA;padding:24px;margin:0}
+  body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#000000;color:#F4F1EA;padding:24px;margin:0}
   h1{margin:0 0 2px;font-size:22px;color:#F4F1EA}
   h2{color:#FF6B35;margin:22px 0 2px;font-size:18px}
-  h3{margin:16px 0 6px;font-size:14px;color:#F4F1EA;border-bottom:1px solid #322E3D;padding-bottom:4px}
+  h3{margin:16px 0 6px;font-size:14px;color:#F4F1EA;border-bottom:1px solid #26262C;padding-bottom:4px}
   h4{color:#FF6B35;margin:10px 0 6px;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
-  table{border-collapse:collapse;width:100%;margin-bottom:14px;font-size:11.5px;background:#1C1A24;border-radius:8px;overflow:hidden}
-  td,th{border:1px solid #322E3D;padding:6px 8px;text-align:left;color:#F4F1EA}
-  th{background:#26232F;color:#8B8698;font-weight:600;font-size:10px;text-transform:uppercase}
+  table{border-collapse:collapse;width:100%;margin-bottom:14px;font-size:11.5px;background:#111114;border-radius:8px;overflow:hidden}
+  td,th{border:1px solid #26262C;padding:6px 8px;text-align:left;color:#F4F1EA}
+  th{background:#1D1D22;color:#8B8698;font-weight:600;font-size:10px;text-transform:uppercase}
   td small{color:#7DD6C0;display:block;margin-top:2px}
   td small.kg{color:#FF6B35;font-weight:700}
   .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-  .meta span{background:#1C1A24;border:1px solid #322E3D;border-radius:999px;padding:5px 12px;font-size:11px;color:#8B8698}
+  .meta span{background:#111114;border:1px solid #26262C;border-radius:999px;padding:5px 12px;font-size:11px;color:#8B8698}
   .meta b{color:#F4F1EA}
   a.video{color:#7DD6C0;text-decoration:none;font-weight:600}
   a.video:hover{text-decoration:underline}
   .nota{color:#8B8698;font-size:10.5px;font-style:italic}
-  .btn-imprimir{display:inline-block;background:#FF6B35;color:#121017;border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:18px}
-  @media print{.btn-imprimir{display:none} body{background:#121017}}
+  .btn-imprimir{display:inline-block;background:#FF6B35;color:#000000;border:none;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:18px}
+  @media print{.btn-imprimir{display:none} body{background:#000000}}
 `;
 // Envuelve el nombre del ejercicio en un link a YouTube SOLO si hay un video real cargado
 // (no el de fábrica ni el de búsqueda) — así en el PDF nunca aparece un link que no exista de verdad.
@@ -1221,7 +1221,7 @@ function pdfCortar(texto, fuente, tam, ancho) {
 const pdfEsc = (s) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 const pdfColor = (hex) => { const h = hex.replace("#", ""); return [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(" "); };
 
-function crearDocumentoPDF(fondoPagina = "#121017") {
+function crearDocumentoPDF(fondoPagina = "#000000") {
   const W = 595, H = 842;
   const paginas = [];
   let pag = null;
@@ -1276,7 +1276,7 @@ function generarPDFPlan(alumno) {
   const meta = p.meta || {};
   const doc = crearDocumentoPDF();
   const M = 28, ANCHO = doc.W - 2 * M, ABAJO = doc.H - 34;
-  const C = { blanco: "#F4F1EA", gris: "#8B8698", gris2: "#6B6678", naranja: "#FF6B35", agua: "#7DD6C0", tarjeta: "#1C1A24", cabeza: "#26232F", borde: "#322E3D" };
+  const C = { blanco: "#F4F1EA", gris: "#8B8698", gris2: "#6B6678", naranja: "#FF6B35", agua: "#7DD6C0", tarjeta: "#111114", cabeza: "#1D1D22", borde: "#26262C" };
   let y = M;
   const lugar = (alto) => { if (y + alto > ABAJO) { doc.nueva(); y = M; return true; } return false; };
 
@@ -1522,7 +1522,7 @@ function svgDonutChart(valorActual, valorMax, color, textoCentro, label, tamano 
   return `
     <div style="display:flex;flex-direction:column;align-items:center;background:#F8F6F1;border-radius:12px;padding:${tamano < 90 ? "10px 8px" : "14px 18px"};">
       <div style="font-size:${tamano < 90 ? 8.5 : 10}px;color:#8B8698;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;text-align:center;">${label}</div>
-      <div style="font-size:${tamano < 90 ? 15 : 24}px;font-weight:800;color:#121017;margin-bottom:6px;">${textoCentro}</div>
+      <div style="font-size:${tamano < 90 ? 15 : 24}px;font-weight:800;color:#000000;margin-bottom:6px;">${textoCentro}</div>
       <svg width="${tamano}" height="${tamano}" viewBox="0 0 ${vb} ${vb}">
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E8E3D8" stroke-width="${grosor}"/>
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-linecap="round" stroke-dasharray="${lleno} ${circun}" transform="rotate(-90 ${cx} ${cy})"/>
@@ -1541,7 +1541,7 @@ function svgBarChart(labels, valores, color, unidad = "") {
     const y = h - pad - alto;
     const anchoReal = anchoBarra * 0.64;
     return `<rect x="${x}" y="${y}" width="${anchoReal}" height="${alto}" rx="4" fill="${color}"/>
-      <text x="${x + anchoReal / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#121017" font-family="-apple-system,sans-serif">${v}${unidad}</text>
+      <text x="${x + anchoReal / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" font-family="-apple-system,sans-serif">${v}${unidad}</text>
       <text x="${x + anchoReal / 2}" y="${h - 6}" text-anchor="middle" font-size="9" fill="#8B8698" font-family="-apple-system,sans-serif">${labels[i]}</text>`;
   }).join("");
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;"><line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#E8E3D8" stroke-width="1"/>${barras}</svg>`;
@@ -1642,7 +1642,7 @@ function svgBioChart(serie) {
       <path d="${area}" fill="url(#${gid})"/>
       <path d="${linea}" fill="none" stroke="${serie.color}" stroke-width="2.5" stroke-linejoin="round"/>
       ${pts.map((q, i) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="#fff" stroke="${serie.color}" stroke-width="2"/>
-      <text x="${q[0].toFixed(1)}" y="${(q[1] - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#121017" font-family="-apple-system,sans-serif">${fmtBio(p[i].v, serie.dec)}</text>
+      <text x="${q[0].toFixed(1)}" y="${(q[1] - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000" font-family="-apple-system,sans-serif">${fmtBio(p[i].v, serie.dec)}</text>
       <text x="${q[0].toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" fill="#8B8698" font-family="-apple-system,sans-serif">${mostrarFecha(p[i].fecha)}</text>`).join("")}
     </svg>`;
 }
@@ -1695,7 +1695,7 @@ function svgBarrasBio(items, unidad, dec, colorDe) {
     ${items.map((x, i) => {
       const alto = ((h - padTop - padBot) * x.v) / max, cx = padX + ancho * i + ancho / 2, y = h - padBot - alto;
       return `<rect x="${(cx - barra / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barra.toFixed(1)}" height="${alto.toFixed(1)}" rx="4" fill="${colorDe(x, i)}"/>
-      <text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#121017" font-family="-apple-system,sans-serif">${fmtBio(x.v, dec)}</text>
+      <text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000" font-family="-apple-system,sans-serif">${fmtBio(x.v, dec)}</text>
       <text x="${cx.toFixed(1)}" y="${h - 11}" text-anchor="middle" font-size="9.5" fill="#8B8698" font-family="-apple-system,sans-serif">${x.etiqueta}</text>`;
     }).join("")}
   </svg><div style="font-size:9.5px;color:#8B8698;text-align:right;margin-top:2px;">${unidad}</div>`;
@@ -1771,7 +1771,7 @@ function generarHTMLInformeBiomecanica(alumno) {
           <div class="stat"><div class="num">${calcularCumplimiento(alumno)}%</div><div class="label">Cumplimiento</div></div>
           <div class="stat"><div class="num">${alumno.sesionesCompletadas || 0}</div><div class="label">Sesiones completadas</div></div>
         </div>
-        ${rmRelacionados.slice(0, 4).map((k) => `<div class="chart-box"><div class="titulo">RM · ${k}</div>${svgLineChart(rm[k], "#121017", "kg")}</div>`).join("")}` : ""}
+        ${rmRelacionados.slice(0, 4).map((k) => `<div class="chart-box"><div class="titulo">RM · ${k}</div>${svgLineChart(rm[k], "#000000", "kg")}</div>`).join("")}` : ""}
         <div class="analisis">
           <h3>🔎 Análisis</h3>
           ${analisis.map((p) => `<p>${p}</p>`).join("")}
@@ -1795,9 +1795,9 @@ function descargarInformeBiomecanicaPDF(alumno) {
 
 const ESTILO_INFORME = `
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; color: #1C1A24; background: #F4F1EA; }
+    body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; color: #111114; background: #F4F1EA; }
     .hoja { max-width: 760px; margin: 0 auto; background: #fff; }
-    .header { background: #121017; color: #fff; padding: 32px 36px; }
+    .header { background: #000000; color: #fff; padding: 32px 36px; }
     .header .marca { color: #FF6B35; font-weight: 800; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
     .header h1 { margin: 0; font-size: 28px; }
     .header .sub { color: #8B8698; font-size: 13px; margin-top: 4px; }
@@ -1805,12 +1805,12 @@ const ESTILO_INFORME = `
     .stats { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
     .donuts { display: flex; gap: 24px; margin-bottom: 16px; justify-content: flex-start; }
     .stat { flex: 1; min-width: 130px; background: #F8F6F1; border: 1px solid #E8E3D8; border-radius: 12px; padding: 14px 16px; }
-    .stat .num { font-size: 24px; font-weight: 800; color: #121017; }
+    .stat .num { font-size: 24px; font-weight: 800; color: #000000; }
     .stat .label { font-size: 11px; color: #8B8698; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-    h2.seccion { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #fff; background: #121017; padding: 9px 14px; border-radius: 8px; margin: 26px 0 14px; }
+    h2.seccion { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #fff; background: #000000; padding: 9px 14px; border-radius: 8px; margin: 26px 0 14px; }
     .perfil-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
     .destacado { background: #FFF3E0; border: 1px solid #FF6B35; border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 20px; }
-    .analisis { background: #121017; color: #fff; border-radius: 12px; padding: 18px 20px; margin-top: 20px; }
+    .analisis { background: #000000; color: #fff; border-radius: 12px; padding: 18px 20px; margin-top: 20px; }
     .analisis h3 { color: #FF6B35; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 10px; }
     .analisis p { font-size: 13px; line-height: 1.6; margin: 0 0 6px; color: #E8E3D8; }
     .dias-plan { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
@@ -1837,18 +1837,18 @@ const ESTILO_INFORME = `
     /* Diseño sobrio: encabezado blanco, títulos con línea y tarjetas con borde fino. */
     body { background: #EEECE7; }
     .hoja { border-top: 6px solid #FF6B35; }
-    .header { background: #fff; color: #121017; padding: 30px 36px 18px; border-bottom: 1px solid #E8E3D8; display: grid; grid-template-columns: 1fr auto; align-items: end; }
+    .header { background: #fff; color: #000000; padding: 30px 36px 18px; border-bottom: 1px solid #E8E3D8; display: grid; grid-template-columns: 1fr auto; align-items: end; }
     .header .marca { color: #FF6B35; font-size: 11px; letter-spacing: 3px; grid-column: 1 / -1; }
     .header h1 { font-size: 30px; letter-spacing: -0.5px; }
     .header .sub { color: #6E6A78; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; text-align: right; }
-    h2.seccion { background: none; color: #121017; padding: 0 0 7px; border-radius: 0; border-bottom: 2px solid #121017; font-size: 12.5px; letter-spacing: 1.5px; margin: 30px 0 14px; }
+    h2.seccion { background: none; color: #000000; padding: 0 0 7px; border-radius: 0; border-bottom: 2px solid #000000; font-size: 12.5px; letter-spacing: 1.5px; margin: 30px 0 14px; }
     h2.seccion span { color: #8B8698; }
-    .stat { background: #fff; border: 1px solid #E8E3D8; border-top: 3px solid #121017; border-radius: 4px; }
+    .stat { background: #fff; border: 1px solid #E8E3D8; border-top: 3px solid #000000; border-radius: 4px; }
     .chart-box, .card { background: #FAF9F6; border: 1px solid #EEEAE1; border-radius: 6px; }
     .perfil-item { border-bottom: 1px solid #F0EDE6; }
     .destacado { background: #fff; border: 1px solid #E8E3D8; border-left: 4px solid #FF6B35; border-radius: 4px; }
-    .analisis { background: #fff; color: #1C1A24; border: 1px solid #E8E3D8; border-left: 4px solid #FF6B35; border-radius: 4px; }
-    .analisis h3 { color: #121017; }
+    .analisis { background: #fff; color: #111114; border: 1px solid #E8E3D8; border-left: 4px solid #FF6B35; border-radius: 4px; }
+    .analisis h3 { color: #000000; }
     .analisis p { color: #333; }
     .dia-chip { background: #fff; border-radius: 4px; }
     .resumen-notas { background: #fff; border: 1px solid #E8E3D8; border-left: 3px solid #FF6B35; border-radius: 4px; }
@@ -1979,7 +1979,7 @@ function seccionNotasHTML(diasConNotas) {
           <div class="stat"><div class="num">${total}</div><div class="label">Notas</div></div>
           <div class="stat"><div class="num" style="color:#1a9c6e;">${pct(cuenta.bien)}%</div><div class="label">Se sintió bien</div></div>
           <div class="stat"><div class="num" style="color:#B9761A;">${pct(cuenta.esfuerzo)}%</div><div class="label">Le costó</div></div>
-          <div class="stat"><div class="num" style="color:${cuenta.molestia ? "#c94a3a" : "#121017"};">${cuenta.molestia}</div><div class="label">Molestias</div></div>
+          <div class="stat"><div class="num" style="color:${cuenta.molestia ? "#c94a3a" : "#000000"};">${cuenta.molestia}</div><div class="label">Molestias</div></div>
         </div>
         <div style="${etiqueta}">Cómo se sintió</div>
         <div class="chart-box">${grafico}</div>
@@ -2747,8 +2747,8 @@ function TopBar({ title, subtitle, right, eyebrow }) {
 function EncabezadoApp({ onBuscar, onAvisos, avisos, onMenu, estado, onEstado }) {
   const btn = { background: "none", border: "none", cursor: "pointer", padding: 8, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", color: "#F4F1EA" };
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 18px", borderBottom: "1px solid #26232F", background: "#121017", position: "relative", zIndex: 5 }}>
-      <span style={{ width: 34, height: 34, borderRadius: 10, background: "#1C1A24", border: "1px solid #322E3D", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 18px", borderBottom: "1px solid #1D1D22", background: "#000000", position: "relative", zIndex: 5 }}>
+      <span style={{ width: 34, height: 34, borderRadius: 10, background: "#111114", border: "1px solid #26262C", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <img src={LOGO_APP_CHICO} alt="" style={{ width: 24, height: 24, objectFit: "contain" }} />
       </span>
       <button onClick={onEstado} className="font-body" style={{ ...btn, padding: 0, flex: 1, minWidth: 0, justifyContent: "flex-start", gap: 7 }}>
@@ -2756,7 +2756,7 @@ function EncabezadoApp({ onBuscar, onAvisos, avisos, onMenu, estado, onEstado })
         {estado && <span title={estado.texto} style={{ width: 7, height: 7, borderRadius: 4, background: estado.color, flexShrink: 0 }} />}
       </button>
       {onBuscar && <button onClick={onBuscar} aria-label="Buscar" style={btn}><Icono n="buscar" size={21} /></button>}
-      {onAvisos && <button onClick={onAvisos} aria-label="Avisos" style={btn}><Icono n="campana" size={21} />{avisos > 0 && <span className="font-body" style={{ position: "absolute", top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, background: "#FF6B35", color: "#121017", fontSize: 9.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{avisos}</span>}</button>}
+      {onAvisos && <button onClick={onAvisos} aria-label="Avisos" style={btn}><Icono n="campana" size={21} />{avisos > 0 && <span className="font-body" style={{ position: "absolute", top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, background: "#FF6B35", color: "#000000", fontSize: 9.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{avisos}</span>}</button>}
       <button onClick={onMenu} aria-label="Menú" style={btn}><Icono n="menu" size={22} /></button>
     </div>
   );
@@ -2766,7 +2766,7 @@ function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, color
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 80, display: "flex" }}>
       <div onClick={onCerrar} style={{ flex: "0 0 18%", background: "rgba(0,0,0,0.55)" }} />
-      <div className="font-body" style={{ flex: 1, background: "#0E0D12", borderLeft: "1px solid #26232F", display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <div className="font-body" style={{ flex: 1, background: "#060607", borderLeft: "1px solid #1D1D22", display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top, 0px)" }}>
         <div style={{ display: "flex", alignItems: "center", padding: "18px 14px 10px 20px" }}>
           <span style={{ flex: 1, color: "#F4F1EA", fontSize: 17, fontWeight: 700 }}>{nombre}</span>
           <button onClick={onCerrar} aria-label="Cerrar" style={{ background: "none", border: "none", padding: 6, cursor: "pointer" }}><Icono n="cerrar" size={22} color="#8B8698" /></button>
@@ -2786,8 +2786,8 @@ function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, color
                   const on = it.id === activo;
                   return (
                     <button key={it.id} onClick={() => { onIr(it); onCerrar(); }} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: on ? colorActivo : "none", border: "none", borderRadius: 12, cursor: "pointer", padding: unico ? "12px 8px" : "11px 8px 11px 16px", marginBottom: 2 }}>
-                      <Icono n={it.icono} size={19} color={on ? "#121017" : "#B9B4C4"} />
-                      <span style={{ fontSize: 14.5, fontWeight: on ? 700 : 500, color: on ? "#121017" : "#E4E0EA" }}>{it.label}</span>
+                      <Icono n={it.icono} size={19} color={on ? "#000000" : "#B9B4C4"} />
+                      <span style={{ fontSize: 14.5, fontWeight: on ? 700 : 500, color: on ? "#000000" : "#E4E0EA" }}>{it.label}</span>
                     </button>
                   );
                 })}
@@ -2795,8 +2795,8 @@ function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, color
             );
           })}
         </div>
-        <div style={{ borderTop: "1px solid #26232F", padding: "14px 14px calc(14px + env(safe-area-inset-bottom, 0px))" }}>
-          <button onClick={onSalir} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#16141B", border: "1px solid #322E3D", borderRadius: 12, color: "#F4F1EA", fontSize: 14, fontWeight: 600, padding: 12, cursor: "pointer" }}><Icono n="salir" size={18} />Cerrar sesión</button>
+        <div style={{ borderTop: "1px solid #1D1D22", padding: "14px 14px calc(14px + env(safe-area-inset-bottom, 0px))" }}>
+          <button onClick={onSalir} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#0C0C0E", border: "1px solid #26262C", borderRadius: 12, color: "#F4F1EA", fontSize: 14, fontWeight: 600, padding: 12, cursor: "pointer" }}><Icono n="salir" size={18} />Cerrar sesión</button>
         </div>
       </div>
     </div>
@@ -2804,7 +2804,7 @@ function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, color
 }
 function StatMini({ label, value, color = "#F4F1EA" }) {
   return (
-    <div style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 8px", textAlign: "center" }}>
+    <div style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "10px 8px", textAlign: "center" }}>
       <div className="font-display" style={{ color, fontSize: 17, fontWeight: 600 }}>{value}</div>
       <div className="font-body" style={{ color: "#8B8698", fontSize: 9, marginTop: 2 }}>{label}</div>
     </div>
@@ -2812,14 +2812,14 @@ function StatMini({ label, value, color = "#F4F1EA" }) {
 }
 function Pill({ active, onClick, children, activeColor = "#FF6B35" }) {
   return (
-    <button onClick={onClick} className="font-body" style={{ whiteSpace: "nowrap", padding: "6px 11px", borderRadius: 999, fontSize: 10, fontWeight: 600, cursor: "pointer", border: active ? `1px solid ${activeColor}` : "1px solid #322E3D", background: active ? activeColor : "transparent", color: active ? "#121017" : "#8B8698" }}>{children}</button>
+    <button onClick={onClick} className="font-body" style={{ whiteSpace: "nowrap", padding: "6px 11px", borderRadius: 999, fontSize: 10, fontWeight: 600, cursor: "pointer", border: active ? `1px solid ${activeColor}` : "1px solid #26262C", background: active ? activeColor : "transparent", color: active ? "#000000" : "#8B8698" }}>{children}</button>
   );
 }
 function Avatar({ text, size = 32, foto }) {
   if (foto) {
     return <img src={foto} alt="" style={{ width: size, height: size, borderRadius: size / 2, objectFit: "cover", flexShrink: 0 }} />;
   }
-  return <div className="font-display" style={{ width: size, height: size, borderRadius: size / 2, background: "#FF6B35", display: "flex", alignItems: "center", justifyContent: "center", color: "#121017", fontWeight: 800, fontSize: size * 0.38, flexShrink: 0, fontFamily: "Inter, sans-serif" }}>{text}</div>;
+  return <div className="font-display" style={{ width: size, height: size, borderRadius: size / 2, background: "#FF6B35", display: "flex", alignItems: "center", justifyContent: "center", color: "#000000", fontWeight: 800, fontSize: size * 0.38, flexShrink: 0, fontFamily: "Inter, sans-serif" }}>{text}</div>;
 }
 // Lee un archivo de imagen elegido por el usuario y lo devuelve como data-URL (base64), redimensionado
 // para no guardar fotos enormes (que harían la app lenta y el guardado pesado). maxDim es el lado
@@ -2906,7 +2906,7 @@ function MiniChart({ data, color = "#FF6B35", unidad = "" }) {
         </defs>
         {/* Líneas de referencia horizontales */}
         {[0.25, 0.5, 0.75].map((f) => (
-          <line key={f} x1={pad} x2={w - pad} y1={pad + f * (h - pad * 2)} y2={pad + f * (h - pad * 2)} stroke="#26232F" strokeWidth="1" strokeDasharray="3,4" />
+          <line key={f} x1={pad} x2={w - pad} y1={pad + f * (h - pad * 2)} y2={pad + f * (h - pad * 2)} stroke="#1D1D22" strokeWidth="1" strokeDasharray="3,4" />
         ))}
         <path d={areaPath} fill={`url(#${gradId})`} stroke="none" />
         <path d={linePath} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -2915,10 +2915,10 @@ function MiniChart({ data, color = "#FF6B35", unidad = "" }) {
           return isLast ? (
             <g key={i}>
               <circle cx={x} cy={y} r="8" fill={color} opacity="0.22" />
-              <circle cx={x} cy={y} r="5" fill={color} stroke="#121017" strokeWidth="2" />
+              <circle cx={x} cy={y} r="5" fill={color} stroke="#000000" strokeWidth="2" />
             </g>
           ) : (
-            <circle key={i} cx={x} cy={y} r="3" fill="#121017" stroke={color} strokeWidth="2" />
+            <circle key={i} cx={x} cy={y} r="3" fill="#000000" stroke={color} strokeWidth="2" />
           );
         })}
       </svg>
@@ -2934,15 +2934,15 @@ function MiniInput({ label, value, onChange, wide, placeholder }) {
   return (
     <div style={{ width: wide ? 78 : 40, flexShrink: 0 }}>
       <div className="font-body" style={{ fontSize: 8, color: "#8B8698", marginBottom: 2 }}>{label}</div>
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="font-body" style={{ width: "100%", background: "#26232F", border: "none", borderRadius: 6, color: "#F4F1EA", padding: "4px 5px", fontSize: 10, boxSizing: "border-box" }} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="font-body" style={{ width: "100%", background: "#1D1D22", border: "none", borderRadius: 6, color: "#F4F1EA", padding: "4px 5px", fontSize: 10, boxSizing: "border-box" }} />
     </div>
   );
 }
 function Stepper({ value, onChange, step = 1, min = 0, suffix = "" }) {
   const num = parseFloat(value) || 0;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, background: "#26232F", borderRadius: 8, padding: "4px 6px" }}>
-      <button onClick={() => onChange(String(Math.max(min, +(num - step).toFixed(2))))} style={{ background: "#1C1A24", border: "none", color: "#F4F1EA", width: 26, height: 26, borderRadius: 6, cursor: "pointer", fontSize: 15, flexShrink: 0 }}>−</button>
+    <div style={{ display: "flex", alignItems: "center", gap: 4, background: "#1D1D22", borderRadius: 8, padding: "4px 6px" }}>
+      <button onClick={() => onChange(String(Math.max(min, +(num - step).toFixed(2))))} style={{ background: "#111114", border: "none", color: "#F4F1EA", width: 26, height: 26, borderRadius: 6, cursor: "pointer", fontSize: 15, flexShrink: 0 }}>−</button>
       <input
         type="text" inputMode="decimal" value={value}
         onChange={(e) => { const v = e.target.value.replace(",", "."); if (/^\d*\.?\d*$/.test(v)) onChange(v); }}
@@ -2951,7 +2951,7 @@ function Stepper({ value, onChange, step = 1, min = 0, suffix = "" }) {
         style={{ width: 44, textAlign: "center", color: "#F4F1EA", fontSize: 14, fontWeight: 600, background: "transparent", border: "none", outline: "none" }}
       />
       {suffix && <span className="font-body" style={{ color: "#8B8698", fontSize: 10, marginRight: 2 }}>{suffix}</span>}
-      <button onClick={() => onChange(String(+(num + step).toFixed(2)))} style={{ background: "#1C1A24", border: "none", color: "#F4F1EA", width: 26, height: 26, borderRadius: 6, cursor: "pointer", fontSize: 15, flexShrink: 0 }}>+</button>
+      <button onClick={() => onChange(String(+(num + step).toFixed(2)))} style={{ background: "#111114", border: "none", color: "#F4F1EA", width: 26, height: 26, borderRadius: 6, cursor: "pointer", fontSize: 15, flexShrink: 0 }}>+</button>
     </div>
   );
 }
@@ -2972,20 +2972,20 @@ function ExercisePicker({ onPick, onClose, version, onAddNew }) {
   }, [busqueda, filtro, version]);
   const lista = listaCompleta.slice(0, limite);
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #FF6B35", borderRadius: 12, padding: 10, marginBottom: 8 }}>
+    <div style={{ background: "#111114", border: "1px solid #FF6B35", borderRadius: 12, padding: 10, marginBottom: 8 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
         <span className="font-body" style={{ color: "#FF6B35", fontSize: 11, fontWeight: 700 }}>Elegir de la biblioteca</span>
         <button onClick={onClose} style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer", fontSize: 13 }}>✕</button>
       </div>
       <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-        <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar o escribir ejercicio nuevo..." className="font-body" style={{ flex: 1, minWidth: 0, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "7px 10px", fontSize: 12, boxSizing: "border-box" }} />
+        <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar o escribir ejercicio nuevo..." className="font-body" style={{ flex: 1, minWidth: 0, background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "7px 10px", fontSize: 12, boxSizing: "border-box" }} />
         {onAddNew && (
           <button
             onClick={() => { if (busqueda.trim()) { onAddNew(busqueda.trim()); setBusqueda(""); onClose(); } }}
             disabled={!busqueda.trim()}
             title={busqueda.trim() ? `Agregar "${busqueda.trim()}" como ejercicio nuevo` : "Escribí un nombre para agregarlo"}
             className="font-body"
-            style={{ flexShrink: 0, background: busqueda.trim() ? "#7DD6C0" : "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: busqueda.trim() ? "#0B2A2E" : "#4A4658", fontWeight: 700, fontSize: 15, padding: "0 14px", cursor: busqueda.trim() ? "pointer" : "default" }}
+            style={{ flexShrink: 0, background: busqueda.trim() ? "#7DD6C0" : "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: busqueda.trim() ? "#0B2A2E" : "#4A4658", fontWeight: 700, fontSize: 15, padding: "0 14px", cursor: busqueda.trim() ? "pointer" : "default" }}
           >+</button>
         )}
       </div>
@@ -2997,7 +2997,7 @@ function ExercisePicker({ onPick, onClose, version, onAddNew }) {
         {lista.map((e) => {
           const sinVideo = !videoEfectivo(e);
           return (
-            <button key={e.id} onClick={() => { onPick(e); setBusqueda(""); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "#26232F", border: "none", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "7px 9px", cursor: "pointer" }}>
+            <button key={e.id} onClick={() => { onPick(e); setBusqueda(""); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "#1D1D22", border: "none", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "7px 9px", cursor: "pointer" }}>
               <span style={{ fontSize: 14 }}>{e.emoji}</span>
               <span style={{ flex: 1 }}>{e.nombre}</span>
               {sinVideo && <span title="Sin video puntual cargado" style={{ color: "#FF6B35", fontSize: 10 }}>⚠</span>}
@@ -3006,7 +3006,7 @@ function ExercisePicker({ onPick, onClose, version, onAddNew }) {
           );
         })}
         {listaCompleta.length > limite && (
-          <button onClick={() => setLimite((l) => l + 60)} className="font-body" style={{ background: "#26232F", border: "1px dashed #322E3D", borderRadius: 6, color: "#7DD6C0", fontSize: 10, fontWeight: 700, padding: "8px 9px", cursor: "pointer" }}>
+          <button onClick={() => setLimite((l) => l + 60)} className="font-body" style={{ background: "#1D1D22", border: "1px dashed #26262C", borderRadius: 6, color: "#7DD6C0", fontSize: 10, fontWeight: 700, padding: "8px 9px", cursor: "pointer" }}>
             Mostrar {Math.min(60, listaCompleta.length - limite)} más ({listaCompleta.length - limite} restantes)
           </button>
         )}
@@ -3052,8 +3052,8 @@ function NotasDelAlumno({ fila }) {
           )}
           {respondiendo === n.clave && (
             <div style={{ marginTop: 4, marginLeft: 12, display: "flex", gap: 5 }}>
-              <input autoFocus value={borrador} onChange={(e) => setBorrador(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") guardar(n.clave); }} placeholder={`Respuesta para ${primerNombre || "el alumno"}…`} className="font-body" style={{ flex: 1, minWidth: 0, background: "#151319", border: "1px solid #7DD6C0", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "5px 7px" }} />
-              <button onClick={() => guardar(n.clave)} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#121017", fontSize: 10.5, fontWeight: 800, cursor: "pointer", padding: "0 9px" }}>Enviar</button>
+              <input autoFocus value={borrador} onChange={(e) => setBorrador(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") guardar(n.clave); }} placeholder={`Respuesta para ${primerNombre || "el alumno"}…`} className="font-body" style={{ flex: 1, minWidth: 0, background: "#000000", border: "1px solid #7DD6C0", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "5px 7px" }} />
+              <button onClick={() => guardar(n.clave)} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#000000", fontSize: 10.5, fontWeight: 800, cursor: "pointer", padding: "0 9px" }}>Enviar</button>
               <button onClick={() => setRespondiendo(null)} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 12, cursor: "pointer", padding: "0 2px" }}>✕</button>
             </div>
           )}
@@ -3081,7 +3081,7 @@ function RmDelEjercicio({ fila }) {
         placeholder={enUso ? String(enUso).replace(".", ",") : "—"}
         inputMode="decimal"
         className="font-body"
-        style={{ width: 62, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", fontSize: 12, fontWeight: 700, padding: "4px 6px", textAlign: "center", flexShrink: 0 }}
+        style={{ width: 62, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", fontSize: 12, fontWeight: 700, padding: "4px 6px", textAlign: "center", flexShrink: 0 }}
       />
       <span className="font-body" style={{ color: "#8B8698", fontSize: 10, flexShrink: 0 }}>kg</span>
     </div>
@@ -3126,13 +3126,13 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
   };
 
   return (
-    <div style={{ background: rol ? `${rol.color}38` : "#1C1A24", border: `1px solid ${rol ? rol.color : "#322E3D"}`, borderRadius: 8, padding: 8, marginBottom: 6 }}>
+    <div style={{ background: rol ? `${rol.color}38` : "#111114", border: `1px solid ${rol ? rol.color : "#26262C"}`, borderRadius: 8, padding: 8, marginBottom: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2, gap: 6 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}>
           {fila.emoji && <span style={{ fontSize: 15, flexShrink: 0 }}>{fila.emoji}</span>}
-          <input value={fila.nombre} onChange={(e) => onChange({ ...fila, nombre: e.target.value, video: null })} placeholder="Nombre del ejercicio" className="font-body" style={{ background: "transparent", border: "none", borderBottom: "1px dashed #322E3D", color: "#F4F1EA", fontSize: 12, fontWeight: 600, padding: "2px 0", flex: 1, minWidth: 0 }} />
+          <input value={fila.nombre} onChange={(e) => onChange({ ...fila, nombre: e.target.value, video: null })} placeholder="Nombre del ejercicio" className="font-body" style={{ background: "transparent", border: "none", borderBottom: "1px dashed #26262C", color: "#F4F1EA", fontSize: 12, fontWeight: 600, padding: "2px 0", flex: 1, minWidth: 0 }} />
         </div>
-        <button onClick={() => setCambiando(!cambiando)} title="Buscar otro ejercicio en la biblioteca" className="font-body" style={{ background: cambiando ? "rgba(125,214,192,0.15)" : "none", border: "1px solid #322E3D", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "3px 7px", flexShrink: 0 }}>🔍 Cambiar</button>
+        <button onClick={() => setCambiando(!cambiando)} title="Buscar otro ejercicio en la biblioteca" className="font-body" style={{ background: cambiando ? "rgba(125,214,192,0.15)" : "none", border: "1px solid #26262C", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "3px 7px", flexShrink: 0 }}>🔍 Cambiar</button>
         <button onClick={onRemove} style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer", fontSize: 13, flexShrink: 0 }}>✕</button>
       </div>
       {cambiando && (
@@ -3150,15 +3150,15 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
       <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Rol en la sesión</div>
       <div style={{ display: "flex", gap: 4, overflowX: "auto", flexWrap: "nowrap", paddingBottom: 2, marginBottom: 4 }}>
         {todosLosRoles.map((r) => (
-          <button key={r.id} onClick={() => set("rol")(fila.rol === r.id ? null : r.id)} className="font-body" style={{ flexShrink: 0, background: fila.rol === r.id ? r.color : "#26232F", border: `1px solid ${r.color}`, borderRadius: 999, color: fila.rol === r.id ? "#121017" : r.color, fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>{r.label}</button>
+          <button key={r.id} onClick={() => set("rol")(fila.rol === r.id ? null : r.id)} className="font-body" style={{ flexShrink: 0, background: fila.rol === r.id ? r.color : "#1D1D22", border: `1px solid ${r.color}`, borderRadius: 999, color: fila.rol === r.id ? "#000000" : r.color, fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>{r.label}</button>
         ))}
         {onAgregarRolPersonalizado && (
-          <button onClick={() => setCreandoRol(!creandoRol)} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px dashed #8B8698", borderRadius: 999, color: "#8B8698", fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>+ Nuevo</button>
+          <button onClick={() => setCreandoRol(!creandoRol)} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px dashed #8B8698", borderRadius: 999, color: "#8B8698", fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>+ Nuevo</button>
         )}
       </div>
       {creandoRol && (
         <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-          <input value={nombreRolNuevo} onChange={(e) => setNombreRolNuevo(e.target.value)} placeholder="Ej: Contraste francés" className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
+          <input value={nombreRolNuevo} onChange={(e) => setNombreRolNuevo(e.target.value)} placeholder="Ej: Contraste francés" className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
           <button onClick={crearRolNuevo} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 12px", cursor: "pointer", fontSize: 11 }}>Crear</button>
         </div>
       )}
@@ -3166,14 +3166,14 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
       <button
         onClick={() => set("sinDescansoSiguiente")(!fila.sinDescansoSiguiente)}
         className="font-body"
-        style={{ width: "100%", marginBottom: 6, background: fila.sinDescansoSiguiente ? "rgba(255,201,74,0.15)" : "#26232F", border: fila.sinDescansoSiguiente ? "1px solid #FFC94A" : "1px solid #322E3D", borderRadius: 6, color: fila.sinDescansoSiguiente ? "#FFC94A" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 0", cursor: "pointer" }}
+        style={{ width: "100%", marginBottom: 6, background: fila.sinDescansoSiguiente ? "rgba(255,201,74,0.15)" : "#1D1D22", border: fila.sinDescansoSiguiente ? "1px solid #FFC94A" : "1px solid #26262C", borderRadius: 6, color: fila.sinDescansoSiguiente ? "#FFC94A" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 0", cursor: "pointer" }}
       >
         🔗 {fila.sinDescansoSiguiente ? "Sin descanso con el siguiente (activado)" : "Unir con el siguiente, sin descanso"}
       </button>
       <button
         onClick={() => set("circuito")(!fila.circuito)}
         className="font-body"
-        style={{ width: "100%", marginBottom: 8, background: fila.circuito ? "rgba(170,110,230,0.15)" : "#26232F", border: fila.circuito ? "1px solid #AA6EE6" : "1px solid #322E3D", borderRadius: 6, color: fila.circuito ? "#AA6EE6" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 0", cursor: "pointer" }}
+        style={{ width: "100%", marginBottom: 8, background: fila.circuito ? "rgba(170,110,230,0.15)" : "#1D1D22", border: fila.circuito ? "1px solid #AA6EE6" : "1px solid #26262C", borderRadius: 6, color: fila.circuito ? "#AA6EE6" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 0", cursor: "pointer" }}
       >
         🔁 {fila.circuito ? "Circuito con el siguiente (activado)" : "Marcar circuito con el siguiente"}
       </button>
@@ -3189,9 +3189,9 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
             onChange={(e) => { const v = e.target.value.trim(); set("video")(v || null); recordarVideo(fila.nombre, v); }}
             placeholder="https://youtube.com/watch?v=..."
             className="font-body"
-            style={{ flex: 1, minWidth: 0, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }}
+            style={{ flex: 1, minWidth: 0, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }}
           />
-          {fila.video && <button onClick={() => set("video")(null)} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
+          {fila.video && <button onClick={() => set("video")(null)} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
         </div>
       </div>
 
@@ -3209,8 +3209,8 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
       ) : (
         <>
           <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
-            <button onClick={copiarSemanas} className="font-body" title="Copiar las semanas de este ejercicio" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#7DD6C0", fontSize: 9, fontWeight: 700, padding: "4px 8px", cursor: "pointer" }}>📋 Copiar semanas</button>
-            <button onClick={pegarSemanas} disabled={!semanasCopiadas} className="font-body" title="Pegar las semanas copiadas de otro ejercicio" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: semanasCopiadas ? "#FF6B35" : "#3A3646", fontSize: 9, fontWeight: 700, padding: "4px 8px", cursor: semanasCopiadas ? "pointer" : "default" }}>📥 Pegar</button>
+            <button onClick={copiarSemanas} className="font-body" title="Copiar las semanas de este ejercicio" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#7DD6C0", fontSize: 9, fontWeight: 700, padding: "4px 8px", cursor: "pointer" }}>📋 Copiar semanas</button>
+            <button onClick={pegarSemanas} disabled={!semanasCopiadas} className="font-body" title="Pegar las semanas copiadas de otro ejercicio" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: semanasCopiadas ? "#FF6B35" : "#2E2E35", fontSize: 9, fontWeight: 700, padding: "4px 8px", cursor: semanasCopiadas ? "pointer" : "default" }}>📥 Pegar</button>
           </div>
           <div className="font-body" style={{ fontSize: 8, color: "#6B6678", marginTop: 6, marginBottom: 2 }}>Series/reps y RM/RIR de cada semana (el % puede ser distinto en cada una):</div>
           <div style={{ display: "flex", gap: 4, flexWrap: "wrap", paddingTop: 4, paddingBottom: 2, marginBottom: 4 }}>
@@ -3219,10 +3219,10 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
               <div key={i} style={{ position: "relative", display: "flex", flexDirection: "column", gap: 2 }}>
                 <MiniInput label={`Sem.${i + 1}`} value={s} onChange={(v) => setSemana(i, v)} />
                 <MiniInput label={`RM Sem.${i + 1}`} value={(fila.rmSemanas && fila.rmSemanas[i]) || ""} onChange={(v) => setRmSemana(i, v)} />
-                {fila.semanas.length > 1 && <button onClick={() => removeSemana(i)} style={{ position: "absolute", top: -8, right: -6, background: "#E85D5D", border: "2px solid #1C1A24", borderRadius: "50%", width: 16, height: 16, color: "#fff", fontSize: 9, cursor: "pointer", lineHeight: "12px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>}
+                {fila.semanas.length > 1 && <button onClick={() => removeSemana(i)} style={{ position: "absolute", top: -8, right: -6, background: "#E85D5D", border: "2px solid #111114", borderRadius: "50%", width: 16, height: 16, color: "#fff", fontSize: 9, cursor: "pointer", lineHeight: "12px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>}
               </div>
             ))}
-            <button onClick={addSemana} className="font-body" style={{ width: 26, height: 26, alignSelf: "flex-end", background: "#26232F", border: "1px dashed #322E3D", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 13, flexShrink: 0 }}>+</button>
+            <button onClick={addSemana} className="font-body" style={{ width: 26, height: 26, alignSelf: "flex-end", background: "#1D1D22", border: "1px dashed #26262C", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 13, flexShrink: 0 }}>+</button>
           </div>
           <NotasDelAlumno fila={fila} />
           <RmDelEjercicio fila={fila} />
@@ -3255,7 +3255,7 @@ function BloqueEditor({ bloque, onChange, onRemove, version, onAddToLibrary, rol
   return (
     <div style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <input value={bloque.nombre} onChange={(e) => onChange({ ...bloque, nombre: e.target.value })} className="font-body" style={{ background: "transparent", border: "none", borderBottom: "1px solid #322E3D", color: "#FF6B35", fontSize: 11, fontWeight: 700, padding: "2px 0", flex: 1 }} />
+        <input value={bloque.nombre} onChange={(e) => onChange({ ...bloque, nombre: e.target.value })} className="font-body" style={{ background: "transparent", border: "none", borderBottom: "1px solid #26262C", color: "#FF6B35", fontSize: 11, fontWeight: 700, padding: "2px 0", flex: 1 }} />
         <button onClick={onRemove} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 10, cursor: "pointer", marginLeft: 8, whiteSpace: "nowrap" }}>Eliminar bloque ✕</button>
       </div>
       {bloque.ejercicios.map((f, i) => {
@@ -3266,8 +3266,8 @@ function BloqueEditor({ bloque, onChange, onRemove, version, onAddToLibrary, rol
         return (
         <div key={f.id} style={{ display: "flex", gap: 4, alignItems: "stretch", ...(enCircuito ? { background: "rgba(170,110,230,0.07)", borderLeft: "3px solid #AA6EE6", paddingLeft: 5, paddingTop: inicioCircuito ? 6 : 0, borderRadius: `${inicioCircuito ? 10 : 0}px 0 0 ${finCircuito ? 10 : 0}px`, marginBottom: finCircuito ? 8 : 0 } : {}) }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingTop: 4 }}>
-            <button onClick={() => moverFila(i, -1)} disabled={i === 0} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: i === 0 ? "#3A3646" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: i === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
-            <button onClick={() => moverFila(i, 1)} disabled={i === bloque.ejercicios.length - 1} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: i === bloque.ejercicios.length - 1 ? "#3A3646" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: i === bloque.ejercicios.length - 1 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
+            <button onClick={() => moverFila(i, -1)} disabled={i === 0} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: i === 0 ? "#2E2E35" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: i === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
+            <button onClick={() => moverFila(i, 1)} disabled={i === bloque.ejercicios.length - 1} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: i === bloque.ejercicios.length - 1 ? "#2E2E35" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: i === bloque.ejercicios.length - 1 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <FilaEjercicio fila={f} onChange={setFila} onRemove={() => removeFila(f.id)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} version={version} />
@@ -3298,7 +3298,7 @@ function BloqueEditor({ bloque, onChange, onRemove, version, onAddToLibrary, rol
 
 function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, onCopiarDia }) {
   const hayEjercicios = dia.bloques.some((b) => b.ejercicios.length);
-  const btnRapido = { background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "6px 9px", cursor: "pointer" };
+  const btnRapido = { background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "6px 9px", cursor: "pointer" };
   const updateBloque = (id, u) => onChange({ ...dia, bloques: dia.bloques.map((b) => (b.id === id ? u : b)) });
   const removeBloque = (id) => onChange({ ...dia, bloques: dia.bloques.filter((b) => b.id !== id) });
   const addBloque = () => onChange({ ...dia, bloques: [...dia.bloques, mkBloque("Nuevo bloque")] });
@@ -3311,7 +3311,7 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
     onChange({ ...dia, bloques: lista });
   };
   return (
-    <div style={{ marginBottom: 18, paddingBottom: 14, borderBottom: "1px solid #26232F" }}>
+    <div style={{ marginBottom: 18, paddingBottom: 14, borderBottom: "1px solid #1D1D22" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <input value={dia.nombre} onChange={(e) => onChange({ ...dia, nombre: e.target.value })} className="font-display" style={{ background: "transparent", border: "none", color: "#F4F1EA", fontSize: 15, fontWeight: 700, flex: 1 }} />
         <button onClick={onRemove} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 10, cursor: "pointer", whiteSpace: "nowrap" }}>Eliminar día ✕</button>
@@ -3325,8 +3325,8 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
         <div key={b.id} style={{ display: "flex", gap: 4, alignItems: "flex-start" }}>
           {dia.bloques.length > 1 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingTop: 2, flexShrink: 0 }}>
-              <button onClick={() => moverBloque(i, -1)} disabled={i === 0} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: i === 0 ? "#3A3646" : "#FF6B35", fontSize: 10, width: 20, height: 20, cursor: i === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
-              <button onClick={() => moverBloque(i, 1)} disabled={i === dia.bloques.length - 1} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: i === dia.bloques.length - 1 ? "#3A3646" : "#FF6B35", fontSize: 10, width: 20, height: 20, cursor: i === dia.bloques.length - 1 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
+              <button onClick={() => moverBloque(i, -1)} disabled={i === 0} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: i === 0 ? "#2E2E35" : "#FF6B35", fontSize: 10, width: 20, height: 20, cursor: i === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
+              <button onClick={() => moverBloque(i, 1)} disabled={i === dia.bloques.length - 1} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: i === dia.bloques.length - 1 ? "#2E2E35" : "#FF6B35", fontSize: 10, width: 20, height: 20, cursor: i === dia.bloques.length - 1 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
             </div>
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -3334,7 +3334,7 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
           </div>
         </div>
       ))}
-      <button onClick={addBloque} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 8, cursor: "pointer" }}>+ Agregar bloque (ej: CIRCUITO, ESTRUCTURA)</button>
+      <button onClick={addBloque} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 8, cursor: "pointer" }}>+ Agregar bloque (ej: CIRCUITO, ESTRUCTURA)</button>
     </div>
   );
 }
@@ -3432,7 +3432,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
       <div style={{ marginBottom: 18, background: "rgba(125,214,192,0.08)", border: "1px solid #7DD6C0", borderRadius: 8, padding: 8 }}>
         <div className="font-body" style={{ fontSize: 9, color: "#7DD6C0", fontWeight: 700, marginBottom: 4 }}>📅 FECHA REAL DE INICIO — esta es la que importa</div>
         <div className="font-body" style={{ fontSize: 8, color: "#8B8698", marginBottom: 4 }}>Es la que usa la app para calcular en qué semana está el/la alumno/a: marca el punto amarillo en "Entrenar" y te avisa cuando le queda 1 semana. Si la cambiás, el punto se recalcula solo.</div>
-        <input type="date" value={plan.meta.fechaInicio || ""} onChange={(e) => setMeta("fechaInicio")(e.target.value)} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11 }} />
+        <input type="date" value={plan.meta.fechaInicio || ""} onChange={(e) => setMeta("fechaInicio")(e.target.value)} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11 }} />
       </div>
 
       <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 700, marginBottom: 8 }}>ENTRADA EN CALOR</div>
@@ -3443,17 +3443,17 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
         return (
         <div key={w.id} style={{ display: "flex", gap: 4, alignItems: "stretch", marginBottom: 6 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingTop: 4 }}>
-          <button onClick={() => moverWarm(wi, -1)} disabled={wi === 0} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: wi === 0 ? "#3A3646" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: wi === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
-          <button onClick={() => moverWarm(wi, 1)} disabled={ultimoW} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 5, color: ultimoW ? "#3A3646" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: ultimoW ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
+          <button onClick={() => moverWarm(wi, -1)} disabled={wi === 0} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: wi === 0 ? "#2E2E35" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: wi === 0 ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▲</button>
+          <button onClick={() => moverWarm(wi, 1)} disabled={ultimoW} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 5, color: ultimoW ? "#2E2E35" : "#7DD6C0", fontSize: 10, width: 20, height: 20, cursor: ultimoW ? "default" : "pointer", padding: 0, lineHeight: "18px" }}>▼</button>
         </div>
-        <div style={{ flex: 1, minWidth: 0, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8 }}>
+        <div style={{ flex: 1, minWidth: 0, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <input value={w.nombre} onChange={(e) => updateWarm(w.id, { nombre: e.target.value })} className="font-body" style={{ width: "100%", background: "transparent", border: "none", color: "#F4F1EA", fontSize: 11 }} />
             </div>
             <MiniInput label="Series" value={w.series} onChange={(v) => updateWarm(w.id, { series: v })} />
             <MiniInput label="Reps" value={w.reps} onChange={(v) => updateWarm(w.id, { reps: v })} />
-            <button onClick={() => setCambiandoWarmId(cambiandoWarmId === w.id ? null : w.id)} title="Buscar otro ejercicio en la biblioteca" className="font-body" style={{ background: cambiandoWarmId === w.id ? "rgba(125,214,192,0.15)" : "none", border: "1px solid #322E3D", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 10, fontWeight: 700, padding: "3px 6px", flexShrink: 0 }}>🔍</button>
+            <button onClick={() => setCambiandoWarmId(cambiandoWarmId === w.id ? null : w.id)} title="Buscar otro ejercicio en la biblioteca" className="font-body" style={{ background: cambiandoWarmId === w.id ? "rgba(125,214,192,0.15)" : "none", border: "1px solid #26262C", borderRadius: 6, color: "#7DD6C0", cursor: "pointer", fontSize: 10, fontWeight: 700, padding: "3px 6px", flexShrink: 0 }}>🔍</button>
             <button onClick={() => { removeWarm(w.id); setWarmPicking(true); }} style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer", flexShrink: 0 }}>✕</button>
           </div>
           {cambiandoWarmId === w.id && (
@@ -3479,7 +3479,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
               onChange={(e) => { const v = e.target.value.trim(); updateWarm(w.id, { video: v || null }); recordarVideo(w.nombre, v); }}
               placeholder="Pegar link de YouTube (opcional)"
               className="font-body"
-              style={{ flex: 1, minWidth: 0, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 10, boxSizing: "border-box" }}
+              style={{ flex: 1, minWidth: 0, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 10, boxSizing: "border-box" }}
             />
             {w.video ? (
               <>
@@ -3497,7 +3497,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
             onChange={(e) => updateWarm(w.id, { nota: e.target.value })}
             placeholder="Nota (ej: sin peso, 2 series x lado)"
             className="font-body"
-            style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 10, boxSizing: "border-box", marginTop: 6 }}
+            style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 10, boxSizing: "border-box", marginTop: 6 }}
           />
         </div>
         </div>
@@ -3507,7 +3507,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
       ) : (
         <div style={{ display: "flex", gap: 6, marginBottom: 20 }}>
           <button onClick={() => setWarmPicking(true)} className="font-body" style={{ flex: 1, background: "rgba(125,214,192,0.1)", border: "1px dashed #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: 8, cursor: "pointer" }}>+ Buscar en la biblioteca (con video)</button>
-          <button onClick={() => addWarm()} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: "8px 12px", cursor: "pointer" }}>+ En blanco</button>
+          <button onClick={() => addWarm()} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: "8px 12px", cursor: "pointer" }}>+ En blanco</button>
         </div>
       )}
 
@@ -3519,17 +3519,17 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
             <span style={{ cursor: "grab", color: "#8B8698", fontSize: 15 }}>⠿</span>
             <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-              <button onClick={() => moverDia(idx, idx - 1)} disabled={idx === 0} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 4, color: idx === 0 ? "#3A3745" : "#F4F1EA", fontSize: 9, padding: "1px 6px", cursor: idx === 0 ? "default" : "pointer", lineHeight: 1.4 }} title="Subir este día">▲</button>
-              <button onClick={() => moverDia(idx, idx + 1)} disabled={idx === plan.dias.length - 1} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 4, color: idx === plan.dias.length - 1 ? "#3A3745" : "#F4F1EA", fontSize: 9, padding: "1px 6px", cursor: idx === plan.dias.length - 1 ? "default" : "pointer", lineHeight: 1.4 }} title="Bajar este día">▼</button>
+              <button onClick={() => moverDia(idx, idx - 1)} disabled={idx === 0} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 4, color: idx === 0 ? "#3A3745" : "#F4F1EA", fontSize: 9, padding: "1px 6px", cursor: idx === 0 ? "default" : "pointer", lineHeight: 1.4 }} title="Subir este día">▲</button>
+              <button onClick={() => moverDia(idx, idx + 1)} disabled={idx === plan.dias.length - 1} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 4, color: idx === plan.dias.length - 1 ? "#3A3745" : "#F4F1EA", fontSize: 9, padding: "1px 6px", cursor: idx === plan.dias.length - 1 ? "default" : "pointer", lineHeight: 1.4 }} title="Bajar este día">▼</button>
             </div>
-            <select value={d.diaSemana || ""} onChange={(e) => { const nuevoDia = e.target.value; updateDia(d.id, { ...d, diaSemana: nuevoDia, nombre: nuevoDia || d.nombre }); }} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 6, color: "#7DD6C0", fontSize: 10, padding: "4px 6px" }}>
+            <select value={d.diaSemana || ""} onChange={(e) => { const nuevoDia = e.target.value; updateDia(d.id, { ...d, diaSemana: nuevoDia, nombre: nuevoDia || d.nombre }); }} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 6, color: "#7DD6C0", fontSize: 10, padding: "4px 6px" }}>
               <option value="">Sin día fijo</option>
               {DIAS_SEMANA.map((ds) => <option key={ds} value={ds}>{ds}</option>)}
             </select>
-            <button onClick={() => setDiasCerrados((x) => ({ ...x, [d.id]: !x[d.id] }))} className="font-body" style={{ marginLeft: "auto", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: diasCerrados[d.id] ? "#7DD6C0" : "#8B8698", fontWeight: 800, fontSize: 10.5, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}>{diasCerrados[d.id] ? "Abrir ▼" : "Minimizar ▲"}</button>
+            <button onClick={() => setDiasCerrados((x) => ({ ...x, [d.id]: !x[d.id] }))} className="font-body" style={{ marginLeft: "auto", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: diasCerrados[d.id] ? "#7DD6C0" : "#8B8698", fontWeight: 800, fontSize: 10.5, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}>{diasCerrados[d.id] ? "Abrir ▼" : "Minimizar ▲"}</button>
           </div>
           {diasCerrados[d.id] ? (
-            <button onClick={() => setDiasCerrados((x) => ({ ...x, [d.id]: false }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: "12px 14px", marginBottom: 10, cursor: "pointer", textAlign: "left" }}>
+            <button onClick={() => setDiasCerrados((x) => ({ ...x, [d.id]: false }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: "12px 14px", marginBottom: 10, cursor: "pointer", textAlign: "left" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 800 }}>{d.nombre || `Día ${idx + 1}`}</span>
                 <span style={{ display: "block", color: "#8B8698", fontSize: 10.5, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(() => { const ej = d.bloques.flatMap((b) => b.ejercicios); return `${ej.length} ejercicio${ej.length === 1 ? "" : "s"}${ej.length ? " · " + ej.map((e) => e.nombre).filter(Boolean).slice(0, 4).join(", ") + (ej.length > 4 ? "…" : "") : ""}`; })()}</span>
@@ -3542,7 +3542,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
       ))}
       <div style={{ display: "flex", gap: 6, marginBottom: 22 }}>
         <button onClick={addDia} className="font-body" style={{ flex: 1, background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 10, color: "#FF6B35", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer" }}>+ Agregar día</button>
-        {plan.dias.length > 0 && <button onClick={duplicarSemana} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer" }}>📋 Duplicar semana</button>}
+        {plan.dias.length > 0 && <button onClick={duplicarSemana} className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer" }}>📋 Duplicar semana</button>}
       </div>
 
       <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 700, marginBottom: 8 }}>VALORES DE RM {plan.rm.length > 0 ? `(${plan.rm.length})` : ""}</div>
@@ -3553,7 +3553,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
           onChange={(e) => setBusquedaRM(e.target.value)}
           placeholder="🔍 Buscar en los RM cargados..."
           className="font-body"
-          style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 11, boxSizing: "border-box", marginBottom: 8 }}
+          style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 11, boxSizing: "border-box", marginBottom: 8 }}
         />
       )}
       {rmConfirmado && (
@@ -3614,7 +3614,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
           const repetido = r.ejercicio && plan.rm.find((o) => o.id !== r.id && o.ejercicio && mismoEjercicio(o.ejercicio, r.ejercicio));
           const parecidos = r.ejercicio ? nombresDelPlan.filter((n) => n !== r.ejercicio && (coincideBusqueda(n, r.ejercicio) || mismoEjercicio(n, r.ejercicio))) : nombresDelPlan;
           return (
-          <div key={r.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+          <div key={r.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <button
                 onClick={() => { setSeleccionandoRM(seleccionandoRM === r.id ? null : r.id); setFiltroEjRM(""); }}
@@ -3627,13 +3627,13 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
                 onBlur={volcarRMsEditados}
                 placeholder="Valor"
                 className="font-body"
-                style={{ width: 70, background: "#26232F", border: "none", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "5px 6px", flexShrink: 0 }}
+                style={{ width: 70, background: "#1D1D22", border: "none", borderRadius: 6, color: "#F4F1EA", fontSize: 11, padding: "5px 6px", flexShrink: 0 }}
               />
               <button onClick={() => removeRm(r.id)} style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer", flexShrink: 0 }}>✕</button>
             </div>
             {repetido && <div className="font-body" style={{ color: "#FFC94A", fontSize: 9, marginTop: 4 }}>⚠ Parece el mismo ejercicio que "{repetido.ejercicio}" ({repetido.valor || "—"} kg). Dejá uno solo.</div>}
             {seleccionandoRM === r.id && (
-              <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #322E3D" }}>
+              <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #26262C" }}>
                 {nombresDelPlan.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 10 }}>Todavía no cargaste ejercicios en ningún día de este plan.</div>}
                 {/* Los ejercicios del plan, en orden alfabético y por grupo, con buscador arriba; los que ya
                     tienen RM muestran su valor. */}
@@ -3643,7 +3643,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
                     onChange={(e) => setFiltroEjRM(e.target.value)}
                     placeholder="🔍 Buscar en los ejercicios del plan"
                     className="font-body"
-                    style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", fontSize: 10.5, padding: "6px 8px", boxSizing: "border-box", marginBottom: 8 }}
+                    style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", fontSize: 10.5, padding: "6px 8px", boxSizing: "border-box", marginBottom: 8 }}
                   />
                 )}
                 {(() => {
@@ -3656,7 +3656,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
                         {g.items.map((n) => {
                           const conRM = plan.rm.find((o) => o.id !== r.id && o.ejercicio === n && o.valor);
                           return (
-                            <button key={n} onClick={() => { updateRm(r.id, { ejercicio: n }); setSeleccionandoRM(null); }} className="font-body" style={{ background: r.ejercicio === n ? "#7DD6C0" : "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: r.ejercicio === n ? "#0B2A2E" : "#F4F1EA", fontWeight: 600, fontSize: 10.5, padding: "6px 11px", cursor: "pointer", textAlign: "left" }}>{n}{conRM && <span style={{ color: r.ejercicio === n ? "#0B2A2E" : "#6B6678", fontWeight: 400 }}> · {conRM.valor} kg</span>}</button>
+                            <button key={n} onClick={() => { updateRm(r.id, { ejercicio: n }); setSeleccionandoRM(null); }} className="font-body" style={{ background: r.ejercicio === n ? "#7DD6C0" : "#1D1D22", border: "1px solid #26262C", borderRadius: 999, color: r.ejercicio === n ? "#0B2A2E" : "#F4F1EA", fontWeight: 600, fontSize: 10.5, padding: "6px 11px", cursor: "pointer", textAlign: "left" }}>{n}{conRM && <span style={{ color: r.ejercicio === n ? "#0B2A2E" : "#6B6678", fontWeight: 400 }}> · {conRM.valor} kg</span>}</button>
                           );
                         })}
                       </div>
@@ -3668,7 +3668,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
                   onChange={(e) => updateRm(r.id, { ejercicio: e.target.value })}
                   placeholder="...o escribí otro nombre a mano"
                   className="font-body"
-                  style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", fontSize: 10.5, padding: "6px 8px", boxSizing: "border-box" }}
+                  style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", fontSize: 10.5, padding: "6px 8px", boxSizing: "border-box" }}
                 />
               </div>
             )}
@@ -3685,8 +3685,8 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
             {grupos.map((g) => {
               const abierto = busquedaRM.trim() ? true : (gruposRMAbiertos[g.id] ?? false);
               return (
-                <div key={g.id} style={{ border: "1px solid #322E3D", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
-                  <button onClick={() => setGruposRMAbiertos((x) => ({ ...x, [g.id]: !abierto }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#26232F", border: "none", padding: "9px 10px", cursor: "pointer", textAlign: "left" }}>
+                <div key={g.id} style={{ border: "1px solid #26262C", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
+                  <button onClick={() => setGruposRMAbiertos((x) => ({ ...x, [g.id]: !abierto }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#1D1D22", border: "none", padding: "9px 10px", cursor: "pointer", textAlign: "left" }}>
                     <span style={{ fontSize: 13 }}>{g.emoji}</span>
                     <span style={{ flex: 1, color: "#F4F1EA", fontSize: 11, fontWeight: 700 }}>{g.label}</span>
                     {!abierto && <span style={{ color: "#6B6678", fontSize: 9, maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.items.map((r) => r.valor ? `${r.valor}` : "—").join(" · ")} kg</span>}
@@ -3699,7 +3699,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
           </>
         );
       })()}
-      <button onClick={addRm} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 7, cursor: "pointer" }}>+ Agregar valor de RM</button>
+      <button onClick={addRm} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 7, cursor: "pointer" }}>+ Agregar valor de RM</button>
     </div>
     </RmEditorCtx.Provider>
   );
@@ -3855,7 +3855,7 @@ function CuentaPausada({ alumno }) {
       <div className="font-body" style={{ fontSize: 13, color: "#8B8698", marginTop: 6, lineHeight: 1.45, maxWidth: 300 }}>Tenés la cuota{est ? ` de ${est.nombreMes}` : ""} pendiente. Apenas tu coach registre el pago, se vuelve a habilitar sola.</div>
       {c.monto && <div className="font-display" style={{ fontSize: 30, color: "#F4F1EA", fontWeight: 700, marginTop: 16 }}>${montoLindo(c.monto)}</div>}
       {c.alias && c.alias.trim() && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, width: "100%", maxWidth: 320, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", boxSizing: "border-box", textAlign: "left" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, width: "100%", maxWidth: 320, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "10px 12px", boxSizing: "border-box", textAlign: "left" }}>
           <div className="font-body" style={{ flex: 1, minWidth: 0, fontSize: 12, color: "#8B8698", overflowWrap: "anywhere" }}>Transferí a<br /><b style={{ color: "#F4F1EA", fontSize: 14 }}>{c.alias}</b></div>
           <button onClick={copiar} className="font-body" style={{ background: copiado ? "#33D6A6" : "transparent", border: "1px solid #33D6A6", borderRadius: 999, color: copiado ? "#0B2A1A" : "#33D6A6", fontWeight: 700, fontSize: 11, padding: "5px 12px", cursor: "pointer", flexShrink: 0 }}>{copiado ? "✓ Copiado" : "Copiar"}</button>
         </div>
@@ -3871,20 +3871,20 @@ function CuotaAlumno({ alumno, onUpdate, coachNombre }) {
   const c = alumno.cuota || { activa: false, monto: "", diaVencimiento: 10, telefono: "", pagos: [] };
   const est = estadoCuota(alumno);
   const set = (patch) => onUpdate({ cuota: { ...c, ...patch } });
-  const inp = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box", width: "100%" };
+  const inp = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box", width: "100%" };
   const ultimos = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i)); return d.toISOString().slice(0, 7); });
   return (
     <div style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
         <div className="font-body" style={{ flex: 1, fontSize: 11, color: "#FF6B35", fontWeight: 600 }}>💳 CUOTA</div>
-        <button onClick={() => set({ activa: !c.activa })} style={{ width: 40, height: 22, borderRadius: 999, border: "none", background: c.activa ? "#33D6A6" : "#3A3646", position: "relative", cursor: "pointer" }}>
+        <button onClick={() => set({ activa: !c.activa })} style={{ width: 40, height: 22, borderRadius: 999, border: "none", background: c.activa ? "#33D6A6" : "#2E2E35", position: "relative", cursor: "pointer" }}>
           <div style={{ width: 16, height: 16, borderRadius: "50%", background: "#fff", position: "absolute", top: 3, left: c.activa ? 21 : 3, transition: "left 0.15s" }} />
         </button>
       </div>
       {!c.activa ? (
         <div className="font-body" style={{ color: "#6B6678", fontSize: 10 }}>Activalo para llevar el control de la cuota de este alumno/a.</div>
       ) : (
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10 }}>
           <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
             <label className="font-body" style={{ flex: 1, color: "#8B8698", fontSize: 8.5 }}>Monto ($)<input value={c.monto || ""} onChange={(e) => set({ monto: e.target.value.replace(/[^\d.,]/g, "") })} inputMode="decimal" placeholder="Ej: 25000" style={inp} /></label>
             <label className="font-body" style={{ width: 70, color: "#8B8698", fontSize: 8.5 }}>Vence el día<input value={c.diaVencimiento ?? 10} onChange={(e) => set({ diaVencimiento: e.target.value.replace(/\D/g, "").slice(0, 2) })} inputMode="numeric" style={inp} /></label>
@@ -3892,7 +3892,7 @@ function CuotaAlumno({ alumno, onUpdate, coachNombre }) {
           </div>
           <label className="font-body" style={{ display: "block", color: "#8B8698", fontSize: 8.5, marginBottom: 8 }}>Alias o CBU para que te transfiera<input value={c.alias || ""} onChange={(e) => set({ alias: e.target.value })} placeholder="Ej: teambull.diego.mp" style={inp} /></label>
           <button onClick={() => set({ avisarAlumno: !c.avisarAlumno })} className="font-body" style={{ display: "flex", alignItems: "center", gap: 7, background: "none", border: "none", padding: 0, marginBottom: 8, cursor: "pointer", color: "#F4F1EA", fontSize: 10.5, textAlign: "left" }}>
-            <span style={{ width: 15, height: 15, borderRadius: 4, border: "1.5px solid #7DD6C0", background: c.avisarAlumno ? "#7DD6C0" : "transparent", color: "#121017", fontSize: 10, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{c.avisarAlumno ? "✓" : ""}</span>
+            <span style={{ width: 15, height: 15, borderRadius: 4, border: "1.5px solid #7DD6C0", background: c.avisarAlumno ? "#7DD6C0" : "transparent", color: "#000000", fontSize: 10, fontWeight: 900, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{c.avisarAlumno ? "✓" : ""}</span>
             Mostrarle el aviso de pago en su app (3 días antes del vencimiento, hasta que marques que pagó)
           </button>
           {est && (
@@ -3914,7 +3914,7 @@ function CuotaAlumno({ alumno, onUpdate, coachNombre }) {
             {ultimos.map((m) => {
               const p = (c.pagos || []).find((x) => x.mes === m);
               return (
-                <div key={m} className="font-body" style={{ flex: 1, textAlign: "center", background: p ? "rgba(51,214,166,0.12)" : "#26232F", borderRadius: 6, padding: "4px 0", fontSize: 8.5, color: p ? "#33D6A6" : "#6B6678", fontWeight: 700 }}>
+                <div key={m} className="font-body" style={{ flex: 1, textAlign: "center", background: p ? "rgba(51,214,166,0.12)" : "#1D1D22", borderRadius: 6, padding: "4px 0", fontSize: 8.5, color: p ? "#33D6A6" : "#6B6678", fontWeight: 700 }}>
                   {MESES_NOMBRE[parseInt(m.slice(5), 10) - 1].slice(0, 3)}<br />{p ? "✓" : "—"}
                 </div>
               );
@@ -3937,10 +3937,10 @@ function Seccion({ id, titulo, resumen, color = "#8B8698", children, abiertaPorD
     try { const m = leerSecciones(); m[id] = v; window.localStorage.setItem(SECCIONES_KEY, JSON.stringify(m)); } catch {}
   };
   return (
-    <div style={{ background: "#16141B", border: "1px solid #26232F", borderRadius: 18, marginBottom: 10, overflow: "hidden" }}>
-      <button onClick={alternar} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", borderBottom: abierta ? "1px solid #22202A" : "none", padding: "12px 14px", cursor: "pointer", textAlign: "left" }}>
+    <div style={{ background: "#0C0C0E", border: "1px solid #1D1D22", borderRadius: 18, marginBottom: 10, overflow: "hidden" }}>
+      <button onClick={alternar} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", borderBottom: abierta ? "1px solid #1A1A1E" : "none", padding: "12px 14px", cursor: "pointer", textAlign: "left" }}>
         {(() => { const { emoji, resto } = partirEmoji(titulo); return <>
-          {emoji && <span style={{ width: 36, height: 36, borderRadius: 10, background: "#1F1C27", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icono n={emoji} size={18} color="#FF6B35" /></span>}
+          {emoji && <span style={{ width: 36, height: 36, borderRadius: 10, background: "#18181C", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icono n={emoji} size={18} color="#FF6B35" /></span>}
           <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{emoji ? resto : titulo}</span>
         </>; })()}
         {resumen != null && resumen !== "" && <span style={{ color, fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>{resumen}</span>}
@@ -3960,12 +3960,12 @@ function CuotasDashboard({ alumnos, coachNombre }) {
   const total = deben.reduce((t, x) => t + (parseFloat(String(x.est.monto || "0").replace(/\./g, "").replace(",", ".")) || 0), 0);
   return (
     <Seccion id="cuotas" titulo={`💳 Cuotas de ${mes}`} resumen={deben.length ? `${deben.length} sin pagar` : "al día"} color={deben.length ? "#E85D5D" : "#33D6A6"}>
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10 }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10 }}>
         <div className="font-body" style={{ fontSize: 11, color: "#F4F1EA", marginBottom: deben.length ? 6 : 0 }}>
           <b style={{ color: "#33D6A6" }}>{pagaron} pagaron</b> · <b style={{ color: deben.length ? "#E85D5D" : "#8B8698" }}>{deben.length} deben</b>{total ? ` · faltan $${total.toLocaleString("es-AR")}` : ""}
         </div>
         {deben.map(({ a, est }) => (
-          <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", borderTop: "1px solid #26232F" }}>
+          <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", borderTop: "1px solid #1D1D22" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, fontWeight: 600 }}>{a.nombre}</div>
               <div className="font-body" style={{ color: est.vencida ? "#E85D5D" : "#FFC94A", fontSize: 9.5 }}>{est.vencida ? `Vencida hace ${est.diasAtraso} ${est.diasAtraso === 1 ? "día" : "días"}` : `Vence el ${mostrarFecha(est.vence)}`}{est.monto ? ` · $${montoLindo(est.monto)}` : ""}{a.cuota.suspendida ? " · 🔒 app pausada" : ""}</div>
@@ -3975,22 +3975,22 @@ function CuotasDashboard({ alumnos, coachNombre }) {
             <button onClick={() => acc.updateAlumno(a.id, marcarCuotaPagada(a, est))} className="font-body" style={{ background: "#33D6A6", border: "none", borderRadius: 6, color: "#0B2A1A", fontWeight: 700, fontSize: 9.5, padding: "5px 8px", cursor: "pointer" }}>✓ Pagó</button>
           </div>
         ))}
-        <div className="font-body" style={{ fontSize: 10, color: "#FFC94A", fontWeight: 800, letterSpacing: ".04em", marginTop: 10, paddingTop: 8, borderTop: "1px solid #322E3D" }}>💲 CUÁNTO LE COBRÁS A CADA UNO</div>
+        <div className="font-body" style={{ fontSize: 10, color: "#FFC94A", fontWeight: 800, letterSpacing: ".04em", marginTop: 10, paddingTop: 8, borderTop: "1px solid #26262C" }}>💲 CUÁNTO LE COBRÁS A CADA UNO</div>
         <div className="font-body" style={{ fontSize: 9.5, color: "#6B6678", margin: "2px 0 6px" }}>Cambialo acá o en el Perfil de cada alumno: es el mismo dato.</div>
         {conCuota.slice().sort((x, y) => x.a.nombre.localeCompare(y.a.nombre)).map(({ a }) => (
           <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
             <span className="font-body" style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nombre}</span>
             <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>$</span>
-            <input value={a.cuota.monto || ""} onChange={(e) => acc.updateAlumno(a.id, { cuota: { ...a.cuota, monto: e.target.value.replace(/[^\d.,]/g, "") } })} inputMode="decimal" placeholder="Monto" className="font-body" style={{ width: 90, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 11.5, textAlign: "right", boxSizing: "border-box" }} />
+            <input value={a.cuota.monto || ""} onChange={(e) => acc.updateAlumno(a.id, { cuota: { ...a.cuota, monto: e.target.value.replace(/[^\d.,]/g, "") } })} inputMode="decimal" placeholder="Monto" className="font-body" style={{ width: 90, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 11.5, textAlign: "right", boxSizing: "border-box" }} />
           </div>
         ))}
-        <div className="font-body" style={{ fontSize: 10, color: "#7DD6C0", fontWeight: 800, letterSpacing: ".04em", marginTop: 10, paddingTop: 8, borderTop: "1px solid #322E3D" }}>📱 A QUIÉN LE APARECE EL AVISO EN LA APP</div>
+        <div className="font-body" style={{ fontSize: 10, color: "#7DD6C0", fontWeight: 800, letterSpacing: ".04em", marginTop: 10, paddingTop: 8, borderTop: "1px solid #26262C" }}>📱 A QUIÉN LE APARECE EL AVISO EN LA APP</div>
         <div className="font-body" style={{ fontSize: 9.5, color: "#6B6678", margin: "2px 0 6px" }}>Les aparece en el Inicio 3 días antes del vencimiento, hasta que marcás que pagó.</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
           {conCuota.slice().sort((x, y) => x.a.nombre.localeCompare(y.a.nombre)).map(({ a }) => {
             const on = !!a.cuota.avisarAlumno;
             return (
-              <button key={a.id} onClick={() => acc.updateAlumno(a.id, { cuota: { ...a.cuota, avisarAlumno: !on } })} className="font-body" style={{ background: on ? "rgba(125,214,192,0.14)" : "transparent", border: `1px solid ${on ? "#7DD6C0" : "#3A3646"}`, borderRadius: 999, color: on ? "#7DD6C0" : "#8B8698", fontSize: 10.5, fontWeight: 700, padding: "4px 10px", cursor: "pointer" }}>{on ? "✓ " : ""}{a.nombre.split(" ")[0]}</button>
+              <button key={a.id} onClick={() => acc.updateAlumno(a.id, { cuota: { ...a.cuota, avisarAlumno: !on } })} className="font-body" style={{ background: on ? "rgba(125,214,192,0.14)" : "transparent", border: `1px solid ${on ? "#7DD6C0" : "#2E2E35"}`, borderRadius: 999, color: on ? "#7DD6C0" : "#8B8698", fontSize: 10.5, fontWeight: 700, padding: "4px 10px", cursor: "pointer" }}>{on ? "✓ " : ""}{a.nombre.split(" ")[0]}</button>
             );
           })}
         </div>
@@ -4025,21 +4025,21 @@ function ProximosTorneos({ alumnos }) {
   const semanas = (f) => { const d = Math.ceil((new Date(f + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 864e5); return d <= 0 ? "hoy" : d < 14 ? `en ${d} días` : `en ${Math.round(d / 7)} semanas`; };
   return (
     <Seccion id="torneos" titulo="🏊 Próximos torneos" resumen={torneos === null && !error ? "buscando..." : lista.length ? `${lista.length}` : ""} color="#7DD6C0">
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10 }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10 }}>
         {torneos === null && !error && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>Buscando torneos…</div>}
         {error && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>No se pudo conectar con SwimRecords ahora.</div>}
         {torneos && torneos.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>SwimRecords todavía no publicó torneos próximos. Mientras tanto podés cargarlos a mano en el perfil de cada alumno/a (Competencias).</div>}
-        {torneos && torneos.length > 4 && <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="🔍 Filtrar (ej: Buenos Aires, FeNaBA, Metro)" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 10.5, boxSizing: "border-box", marginBottom: 6 }} />}
+        {torneos && torneos.length > 4 && <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="🔍 Filtrar (ej: Buenos Aires, FeNaBA, Metro)" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 10.5, boxSizing: "border-box", marginBottom: 6 }} />}
         {visibles.map((t) => {
           const yaCargado = nadadores.length > 0 && nadadores.every((a) => (a.competencias || []).some((c) => c.id === `sr-${t.id}` || (normalizarTexto(c.nombre) === normalizarTexto(t.name) && c.fecha === t.start_date)));
           return (
-            <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderTop: "1px solid #26232F" }}>
+            <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderTop: "1px solid #1D1D22" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, fontWeight: 700 }}>{t.name}</div>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 9.5 }}>{mostrarFecha(t.start_date)} · <b style={{ color: "#FFC94A" }}>{semanas(t.start_date)}</b>{t.location ? ` · ${t.location}` : ""}{t.federation ? ` · ${t.federation}` : ""}</div>
               </div>
               {false && ( /* Diego 2026-11-16: no se suma a todo el equipo, se carga por alumno en su perfil */
-                <button disabled={yaCargado} onClick={() => sr.agregarCompetencia(t)} className="font-body" style={{ background: yaCargado ? "#26232F" : "rgba(255,107,53,0.12)", border: `1px solid ${yaCargado ? "#322E3D" : "#FF6B35"}`, borderRadius: 6, color: yaCargado ? "#6B6678" : "#FF6B35", fontWeight: 700, fontSize: 9.5, padding: "5px 8px", cursor: yaCargado ? "default" : "pointer", whiteSpace: "nowrap" }}>{yaCargado ? "✓ Cargado" : "+ Al equipo"}</button>
+                <button disabled={yaCargado} onClick={() => sr.agregarCompetencia(t)} className="font-body" style={{ background: yaCargado ? "#1D1D22" : "rgba(255,107,53,0.12)", border: `1px solid ${yaCargado ? "#26262C" : "#FF6B35"}`, borderRadius: 6, color: yaCargado ? "#6B6678" : "#FF6B35", fontWeight: 700, fontSize: 9.5, padding: "5px 8px", cursor: yaCargado ? "default" : "pointer", whiteSpace: "nowrap" }}>{yaCargado ? "✓ Cargado" : "+ Al equipo"}</button>
               )}
             </div>
           );
@@ -4127,21 +4127,21 @@ function CompetenciasAlumno({ alumno, onUpdate }) {
     onUpdate({ competencias: [...comps, { id: uid(), nombre: nombre.trim(), fecha }] });
     setNombre(""); setFecha(""); setAgregando(false);
   };
-  const inp = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" };
+  const inp = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" };
   return (
     <div style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 8 }}>
         <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 600 }}>COMPETENCIAS</div>
         <div className="font-body" style={{ fontSize: 9, color: "#6B6678" }}>tildá los torneos de CADDA a los que va</div>
       </div>
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: "4px 10px" }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: "4px 10px" }}>
         {eventos === null && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, padding: "6px 0" }}>Buscando el calendario de CADDA…</div>}
         {eventos && proximos.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, padding: "6px 0" }}>No quedan torneos de CADDA este año.</div>}
         {visibles.map((e, i) => {
           const si = va(e);
           return (
-            <button key={e.id} onClick={() => alternar(e)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 9, background: "none", border: "none", borderTop: i ? "1px solid #26232F" : "none", padding: "8px 0", cursor: "pointer", textAlign: "left" }}>
-              <span style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `1.5px solid ${si ? "#FF6B35" : "#4A4558"}`, background: si ? "#FF6B35" : "transparent", color: "#121017", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{si ? "✓" : ""}</span>
+            <button key={e.id} onClick={() => alternar(e)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 9, background: "none", border: "none", borderTop: i ? "1px solid #1D1D22" : "none", padding: "8px 0", cursor: "pointer", textAlign: "left" }}>
+              <span style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, border: `1.5px solid ${si ? "#FF6B35" : "#4A4558"}`, background: si ? "#FF6B35" : "transparent", color: "#000000", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{si ? "✓" : ""}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", color: si ? "#F4F1EA" : "#C9C4D3", fontSize: 11.5, fontWeight: si ? 700 : 600 }}>{e.name} <span style={{ fontSize: 8, fontWeight: 700, color: e.internacional ? "#7DD6C0" : "#FFC94A" }}>{e.internacional ? "INT" : "NAC"}</span></span>
                 <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{mostrarFecha(e.start_date)}{e.location ? ` · ${e.location}` : ""}{e.categoria ? ` · ${e.categoria}` : ""}</span>
@@ -4150,11 +4150,11 @@ function CompetenciasAlumno({ alumno, onUpdate }) {
           );
         })}
         {proximos.length > visibles.length || verTodos ? (
-          <button onClick={() => setVerTodos(!verTodos)} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", color: "#8B8698", fontSize: 10, padding: 6, cursor: "pointer" }}>{verTodos ? "▲ Ver menos" : `▼ Ver todo el calendario (${proximos.length})`}</button>
+          <button onClick={() => setVerTodos(!verTodos)} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #1D1D22", color: "#8B8698", fontSize: 10, padding: 6, cursor: "pointer" }}>{verTodos ? "▲ Ver menos" : `▼ Ver todo el calendario (${proximos.length})`}</button>
         ) : null}
       </div>
       {otras.map((c) => (
-        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: "6px 9px", marginTop: 6 }}>
+        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: "6px 9px", marginTop: 6 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, fontWeight: 600 }}>{c.nombre || "Sin nombre"}</div>
             <div className="font-body" style={{ color: "#8B8698", fontSize: 9.5 }}>{c.fecha ? mostrarFecha(c.fecha) : "Sin fecha"}</div>
@@ -4166,7 +4166,7 @@ function CompetenciasAlumno({ alumno, onUpdate }) {
         <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") agregar(); }} placeholder="Nombre del torneo" className="font-body" style={{ ...inp, flex: 1, minWidth: 0 }} />
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} className="font-body" style={{ ...inp, width: 118, flexShrink: 0 }} />
-          <button onClick={agregar} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#121017", fontWeight: 700, fontSize: 10.5, padding: "0 10px", cursor: "pointer" }}>Sumar</button>
+          <button onClick={agregar} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#000000", fontWeight: 700, fontSize: 10.5, padding: "0 10px", cursor: "pointer" }}>Sumar</button>
         </div>
       ) : (
         <button onClick={() => setAgregando(true)} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 10, padding: "6px 0 0", cursor: "pointer", textDecoration: "underline" }}>+ Sumar otro torneo a mano</button>
@@ -4186,13 +4186,13 @@ function CalendarioCaddaAlumno({ competencias }) {
   const cuantos = proximos.filter(va).length;
   return (
     <Seccion id="cadda-alumno" titulo="📅 Calendario CADDA" resumen={cuantos ? `vas a ${cuantos}` : ""} color="#FF6B35">
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "4px 10px" }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "4px 10px" }}>
         {eventos === null && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, padding: "6px 0" }}>Buscando el calendario…</div>}
         {eventos && proximos.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, padding: "6px 0" }}>No quedan torneos de CADDA este año.</div>}
         {visibles.map((e, i) => {
           const si = va(e);
           return (
-            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: i ? "1px solid #26232F" : "none", padding: "8px 0" }}>
+            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: i ? "1px solid #1D1D22" : "none", padding: "8px 0" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="font-body" style={{ color: si ? "#F4F1EA" : "#C9C4D3", fontSize: 11.5, fontWeight: si ? 700 : 600 }}>{e.name} <span style={{ fontSize: 8, fontWeight: 700, color: e.internacional ? "#7DD6C0" : "#FFC94A" }}>{e.internacional ? "INT" : "NAC"}</span></div>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 9.5 }}>{mostrarFecha(e.start_date)}{e.location ? ` · ${e.location}` : ""}{e.categoria ? ` · ${e.categoria}` : ""}</div>
@@ -4202,7 +4202,7 @@ function CalendarioCaddaAlumno({ competencias }) {
           );
         })}
         {proximos.length > visibles.length || verTodos ? (
-          <button onClick={() => setVerTodos(!verTodos)} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", color: "#8B8698", fontSize: 10, padding: 6, cursor: "pointer" }}>{verTodos ? "▲ Ver menos" : `▼ Ver todo el calendario (${proximos.length})`}</button>
+          <button onClick={() => setVerTodos(!verTodos)} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #1D1D22", color: "#8B8698", fontSize: 10, padding: 6, cursor: "pointer" }}>{verTodos ? "▲ Ver menos" : `▼ Ver todo el calendario (${proximos.length})`}</button>
         ) : null}
       </div>
     </Seccion>
@@ -4221,12 +4221,12 @@ function CalendarioCadda({ alumnos }) {
   const rango = (e) => (e.end_date && e.end_date !== e.start_date ? `${mostrarFecha(e.start_date)} al ${mostrarFecha(e.end_date)}` : mostrarFecha(e.start_date));
   return (
     <Seccion id="cadda" titulo="📅 Calendario CADDA" resumen={eventos === null ? "" : lista.length ? `${lista.length}` : ""} color="#8B8698">
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10 }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10 }}>
         {eventos === null && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>Buscando el calendario…</div>}
         {eventos && (
           <div style={{ display: "flex", gap: 6, marginBottom: 4 }}>
             {[[false, "Todos"], [true, "Solo nacionales"]].map(([v, txt]) => (
-              <button key={txt} onClick={() => setSoloNac(v)} className="font-body" style={{ background: soloNac === v ? "rgba(255,107,53,0.12)" : "#26232F", border: `1px solid ${soloNac === v ? "#FF6B35" : "#322E3D"}`, borderRadius: 999, color: soloNac === v ? "#FF6B35" : "#8B8698", fontWeight: 700, fontSize: 9.5, padding: "4px 10px", cursor: "pointer" }}>{txt}</button>
+              <button key={txt} onClick={() => setSoloNac(v)} className="font-body" style={{ background: soloNac === v ? "rgba(255,107,53,0.12)" : "#1D1D22", border: `1px solid ${soloNac === v ? "#FF6B35" : "#26262C"}`, borderRadius: 999, color: soloNac === v ? "#FF6B35" : "#8B8698", fontWeight: 700, fontSize: 9.5, padding: "4px 10px", cursor: "pointer" }}>{txt}</button>
             ))}
           </div>
         )}
@@ -4234,7 +4234,7 @@ function CalendarioCadda({ alumnos }) {
         {visibles.map((e) => {
           const yaCargado = nadadores.length > 0 && nadadores.every((a) => (a.competencias || []).some((c) => competenciaDeEvento(c, e)));
           return (
-            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderTop: "1px solid #26232F" }}>
+            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderTop: "1px solid #1D1D22" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, fontWeight: 700 }}>
                   {e.name} <span style={{ fontSize: 8.5, fontWeight: 700, color: e.internacional ? "#7DD6C0" : "#FFC94A", border: `1px solid ${e.internacional ? "#7DD6C0" : "#FFC94A"}`, borderRadius: 4, padding: "0 4px", marginLeft: 2 }}>{e.internacional ? "INTERNACIONAL" : "NACIONAL"}</span>
@@ -4242,7 +4242,7 @@ function CalendarioCadda({ alumnos }) {
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 9.5 }}>{rango(e)}{e.location ? ` · ${e.location}` : ""}{e.categoria ? ` · ${e.categoria}` : ""}</div>
               </div>
               {false && sr && ( /* Diego 2026-11-16: no se suma a todo el equipo, se carga por alumno en su perfil */
-                <button disabled={yaCargado} onClick={() => sr.agregarCompetencia(e)} className="font-body" style={{ background: yaCargado ? "#26232F" : "rgba(255,107,53,0.12)", border: `1px solid ${yaCargado ? "#322E3D" : "#FF6B35"}`, borderRadius: 6, color: yaCargado ? "#6B6678" : "#FF6B35", fontWeight: 700, fontSize: 9.5, padding: "5px 8px", cursor: yaCargado ? "default" : "pointer", whiteSpace: "nowrap" }}>{yaCargado ? "✓ Cargado" : "+ Al equipo"}</button>
+                <button disabled={yaCargado} onClick={() => sr.agregarCompetencia(e)} className="font-body" style={{ background: yaCargado ? "#1D1D22" : "rgba(255,107,53,0.12)", border: `1px solid ${yaCargado ? "#26262C" : "#FF6B35"}`, borderRadius: 6, color: yaCargado ? "#6B6678" : "#FF6B35", fontWeight: 700, fontSize: 9.5, padding: "5px 8px", cursor: yaCargado ? "default" : "pointer", whiteSpace: "nowrap" }}>{yaCargado ? "✓ Cargado" : "+ Al equipo"}</button>
               )}
             </div>
           );
@@ -4288,7 +4288,7 @@ function CopiasSeguridad() {
   };
   const btn = { width: "100%", border: "none", borderRadius: 8, fontWeight: 700, padding: 9, cursor: "pointer", fontSize: 12 };
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
       <button onClick={() => setAbierto(!abierto)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>🛟 Copias de seguridad {abierto ? "▲" : "▼"}</button>
       {abierto && (
         <div style={{ marginTop: 10 }}>
@@ -4301,7 +4301,7 @@ function CopiasSeguridad() {
             : copias === "error" ? <div className="font-body" style={{ color: "#E85D5D", fontSize: 11 }}>No se pudieron traer las copias.</div>
             : copias.length === 0 ? <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>Todavía no hay copias: la primera se guarda con el próximo cambio.</div>
             : <div style={{ maxHeight: 220, overflowY: "auto" }}>{copias.map((c) => (
-                <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderTop: "1px solid #26232F" }}>
+                <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderTop: "1px solid #1D1D22" }}>
                   <span className="font-body" style={{ flex: 1, color: "#F4F1EA", fontSize: 12 }}>{new Date(c.created_at).toLocaleString("es-AR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                   <button onClick={() => restaurar(c)} className="font-body" style={{ background: "transparent", border: "1px solid #FF6B35", borderRadius: 6, color: "#FF6B35", fontSize: 10, fontWeight: 700, padding: "5px 8px", cursor: "pointer" }}>Volver a esta</button>
                 </div>))}</div>)}
@@ -4320,7 +4320,7 @@ function CampoBuscarAlumno({ valor, onChange, placeholder = "Buscar alumno/a por
     <div style={{ position: "relative" }}>
       <Icono n="buscar" size={16} color="#6B6678" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
       <input value={valor} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="font-body" autoComplete="off"
-        style={{ width: "100%", boxSizing: "border-box", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, color: "#F4F1EA", padding: "11px 36px 11px 38px", fontSize: 14, outline: "none" }} />
+        style={{ width: "100%", boxSizing: "border-box", background: "#111114", border: "1px solid #26262C", borderRadius: 12, color: "#F4F1EA", padding: "11px 36px 11px 38px", fontSize: 14, outline: "none" }} />
       {valor && <button onClick={() => onChange("")} aria-label="Borrar búsqueda" style={{ position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#8B8698", fontSize: 16, cursor: "pointer", padding: 6 }}>✕</button>}
     </div>
   );
@@ -4351,18 +4351,18 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
     .map(([clave, n]) => ({ a, clave, ej: String(n.exNombre).split(/\s[—–-]\s/)[0].trim(), valor: parseFloat(String(n.kg || "").replace(",", ".")) || pesoDeNota(n.texto), texto: n.texto || "", actual: buscarRMBase(rmConHistorial(a.plan?.rm || [], a), n.exNombre) }))
     .filter((x) => x.valor && x.valor !== x.actual))
     .slice(0, 12);
-  const fila = { display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", padding: "8px 0", cursor: "pointer", textAlign: "left" };
+  const fila = { display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", borderTop: "1px solid #1D1D22", padding: "8px 0", cursor: "pointer", textAlign: "left" };
   const titulo = (t, n, color) => <div className="font-body" style={{ display: "flex", justifyContent: "space-between", color: color || "#8B8698", fontSize: 10, fontWeight: 800, letterSpacing: ".06em", marginTop: 12, marginBottom: 2 }}><span>{t}</span><span>{n}</span></div>;
   const nombre = { color: "#F4F1EA", fontSize: 13, fontWeight: 700 };
   const [plegado, plegar] = usePlegadoAgua("dash_hoy");
   return (
     <div style={{ padding: "0 20px 14px" }}>
-      <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: "12px 14px" }}>
+      <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: "12px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <span className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 600, letterSpacing: ".04em" }}>HOY</span>
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{hoyNombreDia} · {entrenaron.length} entrenaron</span>
-            <button onClick={plegar} title={plegado ? "Mostrar" : "Achicar"} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>
+            <button onClick={plegar} title={plegado ? "Mostrar" : "Achicar"} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>
           </span>
         </div>
         {plegado && (dolores.length + rmNuevos.length + pesosNotas.length > 0) && (
@@ -4394,7 +4394,7 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
               </button>
               <span style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                 <button onClick={() => onUsarPeso && onUsarPeso(x.a.id, x.clave, x.ej, x.valor)} style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 800, fontSize: 11, padding: "7px 10px", cursor: "pointer" }}>✓ Usar como RM</button>
-                <button onClick={() => onDescartarPeso && onDescartarPeso(x.a.id, x.clave)} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 800, fontSize: 11, padding: "7px 9px", cursor: "pointer" }}>✕</button>
+                <button onClick={() => onDescartarPeso && onDescartarPeso(x.a.id, x.clave)} style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 800, fontSize: 11, padding: "7px 9px", cursor: "pointer" }}>✕</button>
               </span>
             </div>
           ))}</>}
@@ -4402,7 +4402,7 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
         {entrenaron.length ? <div className="font-body" style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 4 }}>{entrenaron.map((a) => <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ background: "rgba(51,214,166,0.12)", border: "1px solid rgba(51,214,166,0.4)", borderRadius: 999, color: "#F4F1EA", fontSize: 12, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{a.nombre}</button>)}</div>
           : <div className="font-body" style={{ color: "#6B6678", fontSize: 11, paddingTop: 4 }}>Todavía nadie finalizó un entrenamiento hoy.</div>}
         {lesTocaba.length > 0 && <>{titulo(`LES TOCA ${hoyNombreDia.toUpperCase()} Y TODAVÍA NO`, lesTocaba.length)}
-          <div className="font-body" style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 4 }}>{lesTocaba.map((a) => <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 12, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{a.nombre}</button>)}</div></>}
+          <div className="font-body" style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 4 }}>{lesTocaba.map((a) => <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 999, color: "#C9C4D2", fontSize: 12, fontWeight: 700, padding: "5px 10px", cursor: "pointer" }}>{a.nombre}</button>)}</div></>}
         </>}
       </div>
     </div>
@@ -4470,10 +4470,10 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
         {buscaAlumno.trim() && (() => {
           const hallados = alumnos.filter((a) => coincideNombre(a, buscaAlumno)).slice(0, 12);
           return (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, marginTop: 6, overflow: "hidden" }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, marginTop: 6, overflow: "hidden" }}>
               {hallados.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, padding: 12 }}>No hay nadie con "{buscaAlumno.trim()}".</div>}
               {hallados.map((a) => (
-                <button key={a.id} onClick={() => { setBuscaAlumno(""); goAlumnos(a.id); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
+                <button key={a.id} onClick={() => { setBuscaAlumno(""); goAlumnos(a.id); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", borderTop: "1px solid #1D1D22", padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
                   <span style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 700, flex: 1 }}>{a.nombre}{a.activo === false ? " (baja)" : ""}</span>
                   {a.activo !== false && ingresoPausado(a) && <span className="font-body" title="Acceso a la app pausado" style={{ color: "#E85D5D", border: "1px solid #E85D5D", borderRadius: 999, fontSize: 9, fontWeight: 700, padding: "2px 7px", whiteSpace: "nowrap" }}>Pausado</span>}
                   <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>Abrir ›</span>
@@ -4490,45 +4490,45 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
         <div id="ajustes-coach" style={{ padding: "0 20px 14px", scrollMarginTop: "calc(56px + env(safe-area-inset-top, 0px))" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <div className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 700 }}>⚙️ Configuración</div>
-            <button onClick={() => { setEditando(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#8B8698", fontSize: 11, fontWeight: 700, padding: "6px 12px", cursor: "pointer" }}>Cerrar ✕</button>
+            <button onClick={() => { setEditando(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 999, color: "#8B8698", fontSize: 11, fontWeight: 700, padding: "6px 12px", cursor: "pointer" }}>Cerrar ✕</button>
           </div>
           <MiniInput label="Nombre del entrenador (aparece en la ficha)" value={coachNombre} onChange={onUpdateCoach} wide />
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 16 }}>
             <div>
               <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>🔔 Recibir notificaciones</div>
               <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginTop: 2 }}>Alertas de tus alumnos/as, en este dispositivo</div>
             </div>
-            <button onClick={() => onToggleNotificaciones(!notificacionesActivas)} style={{ width: 46, height: 26, borderRadius: 999, border: "none", background: notificacionesActivas ? "#33D6A6" : "#3A3646", position: "relative", cursor: "pointer", flexShrink: 0 }}>
+            <button onClick={() => onToggleNotificaciones(!notificacionesActivas)} style={{ width: 46, height: 26, borderRadius: 999, border: "none", background: notificacionesActivas ? "#33D6A6" : "#2E2E35", position: "relative", cursor: "pointer", flexShrink: 0 }}>
               <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#fff", position: "absolute", top: 3, left: notificacionesActivas ? 23 : 3, transition: "left 0.15s" }} />
             </button>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
             <div>
               <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>🏖️ Modo pausa / vacaciones</div>
               <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginTop: 2 }}>Frena el recordatorio diario y el aviso de "le queda 1 semana"</div>
             </div>
-            <button onClick={() => onToggleModoPausa(!modoPausa)} style={{ width: 46, height: 26, borderRadius: 999, border: "none", background: modoPausa ? "#FFC94A" : "#3A3646", position: "relative", cursor: "pointer", flexShrink: 0 }}>
+            <button onClick={() => onToggleModoPausa(!modoPausa)} style={{ width: 46, height: 26, borderRadius: 999, border: "none", background: modoPausa ? "#FFC94A" : "#2E2E35", position: "relative", cursor: "pointer", flexShrink: 0 }}>
               <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#fff", position: "absolute", top: 3, left: modoPausa ? 23 : 3, transition: "left 0.15s" }} />
             </button>
           </div>
 
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
             <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700, marginBottom: 8 }}>📅 Avisarme cuando falten...</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[3, 5, 7, 10, 14].map((d) => (
-                <button key={d} onClick={() => onSetDiasAvisoPlan(d)} className="font-body" style={{ background: diasAvisoPlan === d ? "#7DD6C0" : "#26232F", border: "none", borderRadius: 999, color: diasAvisoPlan === d ? "#0B2A2E" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 12px", cursor: "pointer" }}>{d} días</button>
+                <button key={d} onClick={() => onSetDiasAvisoPlan(d)} className="font-body" style={{ background: diasAvisoPlan === d ? "#7DD6C0" : "#1D1D22", border: "none", borderRadius: 999, color: diasAvisoPlan === d ? "#0B2A2E" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "6px 12px", cursor: "pointer" }}>{d} días</button>
               ))}
             </div>
           </div>
 
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
             <button onClick={() => { setCambiandoPassword(!cambiandoPassword); setPassMensaje(null); }} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>🔑 Cambiar mi contraseña {cambiandoPassword ? "▲" : "▼"}</button>
             {cambiandoPassword && (
               <div style={{ marginTop: 10 }}>
-                <input type="password" value={passActual} onChange={(e) => setPassActual(e.target.value)} placeholder="Contraseña actual" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
-                <input type="password" value={passNueva} onChange={(e) => setPassNueva(e.target.value)} placeholder="Contraseña nueva" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
+                <input type="password" value={passActual} onChange={(e) => setPassActual(e.target.value)} placeholder="Contraseña actual" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
+                <input type="password" value={passNueva} onChange={(e) => setPassNueva(e.target.value)} placeholder="Contraseña nueva" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
                 {passMensaje && <div className="font-body" style={{ color: passMensaje.ok ? "#33D6A6" : "#E85D5D", fontSize: 11, marginBottom: 8 }}>{passMensaje.texto}</div>}
                 <button onClick={guardarNuevaPassword} className="font-body" style={{ width: "100%", background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: 9, cursor: "pointer" }}>Guardar contraseña nueva</button>
               </div>
@@ -4537,17 +4537,17 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
 
           <CopiasSeguridad />
 
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
             <button onClick={() => { setConfigurandoPin(!configurandoPin); setPinMensaje(null); }} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>🆘 PIN de recuperación {configurandoPin ? "▲" : "▼"}</button>
             {configurandoPin && (
               <div style={{ marginTop: 10 }}>
                 <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginBottom: 8 }}>Si algún día te olvidás la contraseña, en la pantalla de login vas a poder verla de nuevo usando este PIN. Elegí algo que vayas a recordar, distinto de tu contraseña.</div>
-                <input value={pinNuevo} onChange={(e) => setPinNuevo(e.target.value)} placeholder="Tu PIN de recuperación" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
+                <input value={pinNuevo} onChange={(e) => setPinNuevo(e.target.value)} placeholder="Tu PIN de recuperación" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
                 {pinMensaje && <div className="font-body" style={{ color: pinMensaje.ok ? "#33D6A6" : "#E85D5D", fontSize: 11, marginBottom: 8 }}>{pinMensaje.texto}</div>}
                 <button onClick={guardarPinNuevo} className="font-body" style={{ width: "100%", background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: 9, cursor: "pointer" }}>Guardar PIN</button>
-                <div style={{ height: 1, background: "#322E3D", margin: "14px 0" }} />
+                <div style={{ height: 1, background: "#26262C", margin: "14px 0" }} />
                 <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginBottom: 8 }}>Tu número de WhatsApp — si alguien intenta recuperar su contraseña y nunca configuró un PIN, le vamos a mostrar un botón para escribirte directo a vos, en vez de dejarlo sin salida.</div>
-                <input value={telefonoNuevo} onChange={(e) => setTelefonoNuevo(e.target.value)} placeholder="Ej: 3489123456 (sin espacios ni guiones)" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
+                <input value={telefonoNuevo} onChange={(e) => setTelefonoNuevo(e.target.value)} placeholder="Ej: 3489123456 (sin espacios ni guiones)" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
                 {telefonoMensaje && <div className="font-body" style={{ color: "#33D6A6", fontSize: 11, marginBottom: 8 }}>{telefonoMensaje.texto}</div>}
                 <button onClick={guardarTelefonoNuevo} className="font-body" style={{ width: "100%", background: "#25D366", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: 9, cursor: "pointer" }}>Guardar WhatsApp</button>
               </div>
@@ -4563,13 +4563,13 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
           )}
 
           {coaches.length > 1 && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginTop: 8 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
               <button onClick={() => setGestionandoGrupos(!gestionandoGrupos)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>👥 Grupos de entrenadores {gestionandoGrupos ? "▲" : "▼"}</button>
               {gestionandoGrupos && (
                 <div style={{ marginTop: 10 }}>
                   <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginBottom: 8 }}>Armá equipos (ej: "Mis ayudantes") para compartirles varios alumnos de una sola vez, en vez de uno por uno. Un entrenador que no esté en ningún grupo tuyo (ej: le vendiste la app a otra persona) sigue sin ver nada tuyo.</div>
                   {grupos.map((g) => (
-                    <div key={g.id} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 10, marginBottom: 6 }}>
+                    <div key={g.id} style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 10, marginBottom: 6 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                         <span className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>{g.nombre}</span>
                         <button onClick={() => onEliminarGrupo(g.id)} className="font-body" style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 10, cursor: "pointer" }}>Eliminar</button>
@@ -4578,14 +4578,14 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
                     </div>
                   ))}
                   {creandoGrupo ? (
-                    <div style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 10 }}>
-                      <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Nombre del grupo (ej: Mis ayudantes)" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
+                    <div style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 10 }}>
+                      <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Nombre del grupo (ej: Mis ayudantes)" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
                       <div className="font-body" style={{ color: "#8B8698", fontSize: 9, marginBottom: 4 }}>¿Quiénes integran el grupo?</div>
                       {coaches.filter((c) => c.id !== coachId).map((c) => (
-                        <button key={c.id} onClick={() => setIntegrantesGrupoNuevo((prev) => prev.includes(c.id) ? prev.filter((id) => id !== c.id) : [...prev, c.id])} className="font-body" style={{ display: "block", width: "100%", textAlign: "left", background: integrantesGrupoNuevo.includes(c.id) ? "rgba(125,214,192,0.15)" : "#1C1A24", border: `1px solid ${integrantesGrupoNuevo.includes(c.id) ? "#7DD6C0" : "#322E3D"}`, borderRadius: 6, color: integrantesGrupoNuevo.includes(c.id) ? "#7DD6C0" : "#8B8698", fontSize: 11, padding: "6px 10px", cursor: "pointer", marginBottom: 4 }}>{integrantesGrupoNuevo.includes(c.id) ? "✓ " : ""}{c.nombre}</button>
+                        <button key={c.id} onClick={() => setIntegrantesGrupoNuevo((prev) => prev.includes(c.id) ? prev.filter((id) => id !== c.id) : [...prev, c.id])} className="font-body" style={{ display: "block", width: "100%", textAlign: "left", background: integrantesGrupoNuevo.includes(c.id) ? "rgba(125,214,192,0.15)" : "#111114", border: `1px solid ${integrantesGrupoNuevo.includes(c.id) ? "#7DD6C0" : "#26262C"}`, borderRadius: 6, color: integrantesGrupoNuevo.includes(c.id) ? "#7DD6C0" : "#8B8698", fontSize: 11, padding: "6px 10px", cursor: "pointer", marginBottom: 4 }}>{integrantesGrupoNuevo.includes(c.id) ? "✓ " : ""}{c.nombre}</button>
                       ))}
                       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                        <button onClick={() => { setCreandoGrupo(false); setNombreGrupoNuevo(""); setIntegrantesGrupoNuevo([]); }} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 6, color: "#8B8698", fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
+                        <button onClick={() => { setCreandoGrupo(false); setNombreGrupoNuevo(""); setIntegrantesGrupoNuevo([]); }} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 6, color: "#8B8698", fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
                         <button onClick={() => { if (!nombreGrupoNuevo.trim() || integrantesGrupoNuevo.length === 0) return; onCrearGrupo(nombreGrupoNuevo.trim(), [coachId, ...integrantesGrupoNuevo]); setCreandoGrupo(false); setNombreGrupoNuevo(""); setIntegrantesGrupoNuevo([]); }} className="font-body" style={{ flex: 1, background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>Crear grupo</button>
                       </div>
                     </div>
@@ -4604,7 +4604,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
             onChange={(e) => onUpdateMensajeRecordatorio(e.target.value)}
             placeholder="Ej: {nombre}, hoy tenés entrenamiento — no te olvides de avisarme cómo venís."
             className="font-body"
-            style={{ width: "100%", minHeight: 60, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: 10, fontSize: 12, boxSizing: "border-box", resize: "vertical", marginBottom: 10 }}
+            style={{ width: "100%", minHeight: 60, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: 10, fontSize: 12, boxSizing: "border-box", resize: "vertical", marginBottom: 10 }}
           />
           <label className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, cursor: "pointer", userSelect: "none", fontSize: 11, color: "#8B8698" }}>
             <input type="checkbox" checked={soloHoyEntrenan} onChange={(e) => setSoloHoyEntrenan(e.target.checked)} style={{ width: 15, height: 15, accentColor: "#7DD6C0", cursor: "pointer" }} />
@@ -4613,7 +4613,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
           <div style={{ maxHeight: 240, overflowY: "auto", marginBottom: 16 }}>
             {alumnosParaRecordatorio.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 11, padding: "8px 0" }}>Nadie tiene entrenamiento programado para hoy.</div>}
             {alumnosParaRecordatorio.map((a) => (
-              <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+              <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
                 <Avatar text={a.foto} foto={a.fotoPerfil} size={26} />
                 <span className="font-body" style={{ flex: 1, color: "#F4F1EA", fontSize: 12 }}>{a.nombre}</span>
                 <button onClick={() => {
@@ -4621,13 +4621,13 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
                   enviarNotificacion(a.id, "💪 Team Bull", mensaje);
                   setEnviados((prev) => ({ ...prev, [a.id]: true }));
                   setTimeout(() => setEnviados((prev) => ({ ...prev, [a.id]: false })), 2000);
-                }} className="font-body" style={{ background: enviados[a.id] ? "#33D6A6" : "#FF6B35", border: "none", borderRadius: 6, color: "#121017", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer", minWidth: 88, textAlign: "center" }}>{enviados[a.id] ? "✓ Enviado" : "🔔 Notificar"}</button>
+                }} className="font-body" style={{ background: enviados[a.id] ? "#33D6A6" : "#FF6B35", border: "none", borderRadius: 6, color: "#000000", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer", minWidth: 88, textAlign: "center" }}>{enviados[a.id] ? "✓ Enviado" : "🔔 Notificar"}</button>
               </div>
             ))}
           </div>
           <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 700, marginBottom: 8 }}>ENTRENADORES CON ACCESO</div>
           {coaches.map((c) => (
-            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
               <div style={{ flex: 1 }}>
                 <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{c.nombre}</div>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Usuario: {c.usuario}</div>
@@ -4646,7 +4646,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
           )}
           {agregandoCoach ? (
             <div style={{ display: "flex", gap: 6 }}>
-              <input value={nombreNuevoCoach} onChange={(e) => setNombreNuevoCoach(e.target.value)} placeholder="Nombre del nuevo entrenador" className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+              <input value={nombreNuevoCoach} onChange={(e) => setNombreNuevoCoach(e.target.value)} placeholder="Nombre del nuevo entrenador" className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
               <button onClick={() => { if (!nombreNuevoCoach.trim()) return; const cred = onAddCoach({ nombre: nombreNuevoCoach }); setCredencialesNuevoCoach(cred); setNombreNuevoCoach(""); setAgregandoCoach(false); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Crear</button>
             </div>
           ) : (
@@ -4666,7 +4666,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
               setTimeout(() => URL.revokeObjectURL(url), 2000);
             }}
             className="font-body"
-            style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer", marginTop: 8 }}
+            style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer", marginTop: 8 }}
           >
             ⬇️ Descargar copia de mis datos
           </button>
@@ -4685,13 +4685,13 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
           const visibles = verTodasConexiones ? conConexion : conConexion.slice(0, 5);
           return (
             <Seccion id="conexiones" abiertaPorDefecto titulo="📲 Últimas conexiones" resumen={conConexion.length ? `${conConexion.filter((a) => Date.now() - new Date(a.ultimaConexion).getTime() < 24 * 60 * 60 * 1000).length} hoy` : "nadie todavía"} color="#33D6A6">
-              {conConexion.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 11, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12 }}>Todavía no se registró ninguna conexión. Aparecen acá apenas tus alumnos/as abran la app.</div>}
+              {conConexion.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 11, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12 }}>Todavía no se registró ninguna conexión. Aparecen acá apenas tus alumnos/as abran la app.</div>}
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {visibles.map((a) => {
                   const minutos = Math.floor((Date.now() - new Date(a.ultimaConexion).getTime()) / 60000);
                   const reciente = minutos < 30;
                   return (
-                    <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: reciente ? "rgba(51,214,166,0.08)" : "#1C1A24", border: reciente ? "1px solid #33D6A6" : "1px solid #322E3D", borderRadius: 12, padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
+                    <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: reciente ? "rgba(51,214,166,0.08)" : "#111114", border: reciente ? "1px solid #33D6A6" : "1px solid #26262C", borderRadius: 12, padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
                       <Avatar text={a.foto} foto={a.fotoPerfil} size={28} />
                       <span className="font-body" style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nombre}</span>
                       <span className="font-body" style={{ textAlign: "right", flexShrink: 0 }}>
@@ -4709,7 +4709,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
                 })}
               </div>
               {conConexion.length > 5 && (
-                <button onClick={() => setVerTodasConexiones(!verTodasConexiones)} className="font-body" style={{ marginTop: 6, width: "100%", background: "none", border: "1px dashed #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>{verTodasConexiones ? "▲ Ver menos" : `▼ Ver todos (${conConexion.length})`}</button>
+                <button onClick={() => setVerTodasConexiones(!verTodasConexiones)} className="font-body" style={{ marginTop: 6, width: "100%", background: "none", border: "1px dashed #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>{verTodasConexiones ? "▲ Ver menos" : `▼ Ver todos (${conConexion.length})`}</button>
               )}
               {sinConexion.length > 0 && conConexion.length > 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 10, marginTop: 6 }}>Todavía no entraron: {sinConexion.map((a) => a.nombre).join(", ")}</div>}
             </Seccion>
@@ -4719,12 +4719,12 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
         {false && (<Seccion id="informes" titulo="📤 Informes del plantel" resumen="WhatsApp · PDF">
         <button onClick={() => compartirTextoPorWhatsApp(generarInformeSemanal(alumnosActivos))} className="font-body" style={{ width: "100%", background: "#25D366", border: "none", borderRadius: 10, color: "#0B2A2E", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer", marginBottom: 6 }}>💬 Informe semanal por WhatsApp</button>
         <button onClick={() => compartirTexto("Informe semanal Team Bull", generarInformeSemanal(alumnosActivos))} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#FF6B35", fontWeight: 700, fontSize: 10, padding: "4px 0", cursor: "pointer", marginBottom: 8 }}>Más opciones para compartir</button>
-        <button onClick={() => descargarPlantelPDF(alumnosActivos)} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer", marginBottom: 16 }}>📄 Descargar planes de todo el plantel (uno solo)</button>
+        <button onClick={() => descargarPlantelPDF(alumnosActivos)} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 10, cursor: "pointer", marginBottom: 16 }}>📄 Descargar planes de todo el plantel (uno solo)</button>
         </Seccion>)}
         <Seccion id="ranking" titulo="🏆 Ranking de cumplimiento" resumen={`${promedio}% prom.`} color={promedio >= 80 ? "#33D6A6" : promedio >= 60 ? "#FF6B35" : "#E85D5D"}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {(verTodoRanking ? ranking : ranking.slice(0, 5)).map((a, i) => (
-            <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10, cursor: "pointer", width: "100%", textAlign: "left" }}>
+            <button key={a.id} onClick={() => goAlumnos(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10, cursor: "pointer", width: "100%", textAlign: "left" }}>
               <span className="font-display" style={{ color: "#8B8698", fontSize: 13, width: 16 }}>{i + 1}</span>
               <Avatar text={a.foto} foto={a.fotoPerfil} />
               <div style={{ flex: 1 }}>
@@ -4735,7 +4735,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
             </button>
           ))}
           {ranking.length > 5 && (
-            <button onClick={() => setVerTodoRanking(!verTodoRanking)} className="font-body" style={{ background: "none", border: "1px dashed #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>{verTodoRanking ? "▲ Ver menos" : `▼ Ver todos (${ranking.length})`}</button>
+            <button onClick={() => setVerTodoRanking(!verTodoRanking)} className="font-body" style={{ background: "none", border: "1px dashed #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>{verTodoRanking ? "▲ Ver menos" : `▼ Ver todos (${ranking.length})`}</button>
           )}
         </div>
         </Seccion>
@@ -4779,7 +4779,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
               {tipoAlertaAbierto === tipo && (
                 <div style={{ padding: "0 12px 12px" }}>
                   {items.map((al, i) => (
-                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", borderRadius: 8, padding: 9, marginBottom: 6 }}>
+                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "#111114", borderRadius: 8, padding: 9, marginBottom: 6 }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{al.nombre}</div>
                         <div className="font-body" style={{ color: "#8B8698", fontSize: 11, marginTop: 2 }}>{al.detalle}</div>
@@ -4803,7 +4803,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
             <Seccion id="actividad" titulo="🕘 Actividad reciente (tu grupo)" resumen={`${logFiltrado.length}`}>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {logFiltrado.slice(0, 8).map((l) => (
-                  <div key={l.id} className="font-body" style={{ color: "#8B8698", fontSize: 11, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: "8px 10px" }}>
+                  <div key={l.id} className="font-body" style={{ color: "#8B8698", fontSize: 11, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: "8px 10px" }}>
                     <span style={{ color: "#7DD6C0", fontWeight: 700 }}>{l.coach}</span> {l.texto} <span style={{ color: "#6B6678" }}>— {tiempoRelativo(l.fecha)}</span>
                   </div>
                 ))}
@@ -4826,7 +4826,7 @@ function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
     onCrear({ ...d, planBase: origen ? origen.plan : null });
   };
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #FF6B35", borderRadius: 14, padding: 14, marginBottom: 4 }}>
+    <div style={{ background: "#111114", border: "1px solid #FF6B35", borderRadius: 14, padding: 14, marginBottom: 4 }}>
       <div className="font-body" style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700, marginBottom: 10 }}>Nuevo/a alumno/a</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
         <MiniInput label="Nombre" value={d.nombre} onChange={set("nombre")} wide />
@@ -4841,15 +4841,15 @@ function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
       {alumnos && alumnos.length > 0 && (
         <div style={{ marginBottom: 10 }}>
           <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Arranca con plan vacío, salvo que elijas usar el de otro/a como base:</div>
-          <select value={planBaseId} onChange={(e) => setPlanBaseId(e.target.value)} className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }}>
+          <select value={planBaseId} onChange={(e) => setPlanBaseId(e.target.value)} className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }}>
             <option value="">Plan vacío (por defecto)</option>
             {alumnos.map((a) => <option key={a.id} value={a.id}>Usar el plan de {a.nombre}</option>)}
           </select>
         </div>
       )}
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
-        <button onClick={crear} disabled={!d.nombre.trim()} className="font-body" style={{ flex: 1, background: d.nombre.trim() ? "#FF6B35" : "#3A3646", border: "none", borderRadius: 8, color: d.nombre.trim() ? "#121017" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Crear</button>
+        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
+        <button onClick={crear} disabled={!d.nombre.trim()} className="font-body" style={{ flex: 1, background: d.nombre.trim() ? "#FF6B35" : "#2E2E35", border: "none", borderRadius: 8, color: d.nombre.trim() ? "#000000" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Crear</button>
       </div>
     </div>
   );
@@ -4901,7 +4901,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             <button onClick={() => setEditandoGrupos(!editandoGrupos)} className="font-body" style={{ background: "rgba(125,214,192,0.08)", border: "1px dashed #7DD6C0", borderRadius: 10, color: "#7DD6C0", fontWeight: 700, fontSize: 13, padding: 11, cursor: "pointer" }}>👥 Subgrupos: armar grupos (ej: Plantel A, Sub-18)</button>
           )}
           {editandoGrupos && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                 <span className="font-body" style={{ color: "#8B8698", fontWeight: 700, fontSize: 11 }}>EDITANDO GRUPOS</span>
                 <button onClick={() => { setEditandoGrupos(false); setGestionandoMiembrosDe(null); setRenombrandoId(null); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, fontSize: 11, padding: "6px 14px", cursor: "pointer" }}>Listo</button>
@@ -4911,7 +4911,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     {renombrandoId === g.id ? (
                       <>
-                        <input value={nombreRenombrar} onChange={(e) => setNombreRenombrar(e.target.value)} className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
+                        <input value={nombreRenombrar} onChange={(e) => setNombreRenombrar(e.target.value)} className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
                         <button onClick={() => { if (nombreRenombrar.trim()) onRenombrarPlantelGrupo(g.id, nombreRenombrar.trim()); setRenombrandoId(null); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer" }}>OK</button>
                       </>
                     ) : (
@@ -4924,12 +4924,12 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
                     )}
                   </div>
                   {gestionandoMiembrosDe === g.id && (
-                    <div style={{ background: "#0F0E13", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginTop: 6 }}>
+                    <div style={{ background: "#0F0E13", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginTop: 6 }}>
                       <div className="font-body" style={{ color: "#8B8698", fontSize: 9, marginBottom: 6 }}>Tocá un nombre para sumarlo o sacarlo de "{g.nombre}":</div>
                       {alumnos.filter((a) => a.activo !== false).map((a) => {
                         const yaEsta = a.plantelGrupoId === g.id;
                         return (
-                          <button key={a.id} onClick={() => onAsignarPlantelGrupo(a.id, yaEsta ? null : g.id)} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: yaEsta ? "rgba(125,214,192,0.12)" : "#1C1A24", border: yaEsta ? "1px solid #7DD6C0" : "1px solid #322E3D", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                          <button key={a.id} onClick={() => onAsignarPlantelGrupo(a.id, yaEsta ? null : g.id)} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: yaEsta ? "rgba(125,214,192,0.12)" : "#111114", border: yaEsta ? "1px solid #7DD6C0" : "1px solid #26262C", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
                             <span style={{ color: yaEsta ? "#7DD6C0" : "#8B8698", fontSize: 13, width: 16 }}>{yaEsta ? "✓" : ""}</span>
                             <span style={{ color: "#F4F1EA", fontSize: 12, flex: 1 }}>{a.nombre}</span>
                             {a.plantelGrupoId && a.plantelGrupoId !== g.id && <span style={{ color: "#8B8698", fontSize: 9 }}>en {plantelGrupos.find((x) => x.id === a.plantelGrupoId)?.nombre}</span>}
@@ -4941,8 +4941,8 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
                 </div>
               ))}
               <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Ej: Plantel A, Sub-18..." className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }} />
-                <button onClick={() => { if (!nombreGrupoNuevo.trim()) return; onCrearPlantelGrupo(nombreGrupoNuevo.trim()); setNombreGrupoNuevo(""); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#121017", fontWeight: 700, fontSize: 10, padding: "0 12px", cursor: "pointer" }}>+ Crear</button>
+                <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Ej: Plantel A, Sub-18..." className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }} />
+                <button onClick={() => { if (!nombreGrupoNuevo.trim()) return; onCrearPlantelGrupo(nombreGrupoNuevo.trim()); setNombreGrupoNuevo(""); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#000000", fontWeight: 700, fontSize: 10, padding: "0 12px", cursor: "pointer" }}>+ Crear</button>
               </div>
             </div>
           )}
@@ -4963,13 +4963,13 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             return (
             <div key={sec.id}>
               {sec.nombre && (
-                <button onClick={() => setSeccionesExpandidas((prev) => { const next = new Set(prev); if (next.has(sec.id)) next.delete(sec.id); else next.add(sec.id); return next; })} className="font-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, cursor: "pointer", padding: 12, marginBottom: 8, textAlign: "left" }}>
+                <button onClick={() => setSeccionesExpandidas((prev) => { const next = new Set(prev); if (next.has(sec.id)) next.delete(sec.id); else next.add(sec.id); return next; })} className="font-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 12, cursor: "pointer", padding: 12, marginBottom: 8, textAlign: "left" }}>
                   <span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 700 }}>{sec.nombre} <span style={{ color: "#8B8698", fontWeight: 400 }}>({sec.items.length})</span></span>
                   <span style={{ color: "#8B8698", fontSize: 10 }}>{expandida ? "▲" : "▼"}</span>
                 </button>
               )}
               {(!sec.nombre || expandida) && sec.items.map((a) => (
-                <button key={a.id} onClick={() => setSelectedId(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 12, cursor: "pointer", width: "100%", textAlign: "left", marginBottom: 8, marginLeft: sec.nombre ? 12 : 0, maxWidth: sec.nombre ? "calc(100% - 12px)" : "100%" }}>
+                <button key={a.id} onClick={() => setSelectedId(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 12, cursor: "pointer", width: "100%", textAlign: "left", marginBottom: 8, marginLeft: sec.nombre ? 12 : 0, maxWidth: sec.nombre ? "calc(100% - 12px)" : "100%" }}>
                   <Avatar text={a.foto} foto={a.fotoPerfil} size={38} />
                   <div style={{ flex: 1 }}>
                     <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600 }}>{a.nombre}</div>
@@ -4986,7 +4986,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             <>
               <button onClick={() => setVerBajas(!verBajas)} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 11, cursor: "pointer", padding: "6px 0", textAlign: "left" }}>{verBajas ? "▲" : "▼"} {bajas.length} de baja</button>
               {verBajas && bajas.map((a) => (
-                <button key={a.id} onClick={() => setSelectedId(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 12, cursor: "pointer", width: "100%", textAlign: "left", opacity: 0.55 }}>
+                <button key={a.id} onClick={() => setSelectedId(a.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 12, cursor: "pointer", width: "100%", textAlign: "left", opacity: 0.55 }}>
                   <Avatar text={a.foto} foto={a.fotoPerfil} size={38} />
                   <div style={{ flex: 1 }}>
                     <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600 }}>{a.nombre}</div>
@@ -5010,7 +5010,7 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
   const fotos = alumno.fotosMediciones || [];
   const [fotoAmpliada, setFotoAmpliada] = useState(null);
   return (
-    <div style={{ position: "fixed", inset: 0, background: "#121017", zIndex: 500, display: "flex", flexDirection: "column" }}>
+    <div style={{ position: "fixed", inset: 0, background: "#000000", zIndex: 500, display: "flex", flexDirection: "column" }}>
       {fotoAmpliada && (
         <div onClick={() => setFotoAmpliada(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 600, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <button onClick={() => setFotoAmpliada(null)} className="font-body" style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 999, color: "#fff", width: 34, height: 34, fontSize: 16, cursor: "pointer" }}>✕</button>
@@ -5018,12 +5018,12 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
           <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, marginTop: 14, textAlign: "center" }}>{mostrarFecha(fotoAmpliada.fecha)}{fotoAmpliada.nota ? ` — ${fotoAmpliada.nota}` : ""}</div>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid #26232F", flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid #1D1D22", flexShrink: 0 }}>
         <div>
           <div className="font-display" style={{ color: "#F4F1EA", fontSize: 16, fontWeight: 700 }}>📁 Carpeta de mediciones</div>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{alumno.nombre} · {fotos.length} foto{fotos.length === 1 ? "" : "s"}</div>
         </div>
-        <button onClick={onClose} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 15, cursor: "pointer" }}>✕</button>
+        <button onClick={onClose} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 15, cursor: "pointer" }}>✕</button>
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
         <label className="font-body" style={{ display: "block", width: "100%", background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 10, color: "#FF6B35", fontWeight: 700, fontSize: 12, padding: 12, cursor: "pointer", textAlign: "center", marginBottom: 14, boxSizing: "border-box" }}>
@@ -5041,7 +5041,7 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
         )}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {fotos.map((f) => (
-            <div key={f.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, overflow: "hidden" }}>
+            <div key={f.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, overflow: "hidden" }}>
               <div style={{ position: "relative" }}>
                 <img src={f.dataUrl} alt="" onClick={() => setFotoAmpliada(f)} style={{ width: "100%", height: 140, objectFit: "cover", display: "block", cursor: "pointer" }} />
                 <button onClick={() => { if (window.confirm("¿Eliminar esta foto?")) onUpdateAlumno(alumno.id, { fotosMediciones: fotos.filter((x) => x.id !== f.id) }); }} style={{ position: "absolute", top: 6, right: 6, background: "rgba(18,16,23,0.75)", border: "none", borderRadius: 999, color: "#F4F1EA", width: 22, height: 22, fontSize: 12, cursor: "pointer" }}>✕</button>
@@ -5053,7 +5053,7 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
                   onChange={(e) => onUpdateAlumno(alumno.id, { fotosMediciones: fotos.map((x) => (x.id === f.id ? { ...x, nota: e.target.value } : x)) })}
                   placeholder="Nota (ej: -2kg, mejoró postura...)"
                   className="font-body"
-                  style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 7px", fontSize: 10.5, boxSizing: "border-box" }}
+                  style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 7px", fontSize: 10.5, boxSizing: "border-box" }}
                 />
               </div>
             </div>
@@ -5180,7 +5180,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <div className="font-body" style={{ color: "#8B8698", fontSize: 10, fontWeight: 600, marginBottom: 4 }}>NOMBRE DE LA RUTINA (lo ve {alumno.nombre})</div>
           <input value={p.nombre} onChange={(e) => onUpdateAlumno(alumno.id, { planesSecundarios: alumno.planesSecundarios.map((x) => (x.id === p.id ? { ...x, nombre: e.target.value } : x)) })}
             onBlur={(e) => { if (!e.target.value.trim()) onUpdateAlumno(alumno.id, { planesSecundarios: alumno.planesSecundarios.map((x) => (x.id === p.id ? { ...x, nombre: "Rutina extra" } : x)) }); }}
-            placeholder="Ej: Flexibilidad en casa" className="font-body" style={{ width: "100%", boxSizing: "border-box", background: "#1C1A24", border: "1px solid #FF6B35", borderRadius: 10, color: "#F4F1EA", fontSize: 16, fontWeight: 700, padding: "10px 12px" }} />
+            placeholder="Ej: Flexibilidad en casa" className="font-body" style={{ width: "100%", boxSizing: "border-box", background: "#111114", border: "1px solid #FF6B35", borderRadius: 10, color: "#F4F1EA", fontSize: 16, fontWeight: 700, padding: "10px 12px" }} />
         </div>
         <div style={{ padding: "0 20px 20px" }}>
           <PlanEditor
@@ -5188,7 +5188,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             onChange={(pl) => onUpdateAlumno(alumno.id, { planesSecundarios: alumno.planesSecundarios.map((x) => (x.id === p.id ? { ...x, plan: pl } : x)) })}
             version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} rmPrincipal={(alumno.plan && alumno.plan.rm) || []} nombreAlumno={alumno.nombre}
           />
-          <button onClick={cerrarExtra} className="font-body" style={{ width: "100%", marginTop: 4, background: "#FF6B35", color: "#121017", border: "none", borderRadius: 10, fontWeight: 700, fontSize: 14, padding: 13, cursor: "pointer" }}>✓ Listo, volver al perfil</button>
+          <button onClick={cerrarExtra} className="font-body" style={{ width: "100%", marginTop: 4, background: "#FF6B35", color: "#000000", border: "none", borderRadius: 10, fontWeight: 700, fontSize: 14, padding: 13, cursor: "pointer" }}>✓ Listo, volver al perfil</button>
           <div className="font-body" style={{ color: "#6B6678", fontSize: 10, textAlign: "center", marginTop: 6 }}>Los cambios se guardan solos.</div>
           {onPasarExtraAPrincipal && <button onClick={() => { if (window.confirm(`¿Pasar "${p.nombre}" a la planificación principal de ${alumno.nombre}?\n\nLa principal que tiene ahora queda guardada en "Versiones guardadas" y la podés deshacer.`)) onPasarExtraAPrincipal(alumno.id, p.id); }} className="font-body" style={{ width: "100%", marginTop: 12, background: "rgba(255,201,74,0.12)", color: "#FFC94A", border: "1px solid #FFC94A", borderRadius: 10, fontWeight: 700, fontSize: 13, padding: 11, cursor: "pointer" }}>⬆ Pasar esta rutina a principal</button>}
         </div>
@@ -5198,9 +5198,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
   return (
     <div>
       {tab === "plan" && (historialPlan.length > 0 || redoPlan.length > 0) && (
-        <div style={{ position: "fixed", bottom: "calc(72px + env(safe-area-inset-bottom, 0px))", right: 14, zIndex: 50, display: "flex", background: "rgba(28,26,36,0.85)", border: "1px solid #322E3D", borderRadius: 999, overflow: "hidden" }}>
+        <div style={{ position: "fixed", bottom: "calc(72px + env(safe-area-inset-bottom, 0px))", right: 14, zIndex: 50, display: "flex", background: "rgba(28,26,36,0.85)", border: "1px solid #26262C", borderRadius: 999, overflow: "hidden" }}>
           <button onClick={deshacerUltimoCambio} disabled={historialPlan.length === 0} title="Deshacer" style={{ background: "none", border: "none", padding: "8px 11px", fontSize: 15, cursor: historialPlan.length ? "pointer" : "default", color: historialPlan.length ? "#FFC94A" : "#4A4658" }}>⬅</button>
-          <div style={{ width: 1, background: "#322E3D" }} />
+          <div style={{ width: 1, background: "#26262C" }} />
           <button onClick={rehacerUltimoCambio} disabled={redoPlan.length === 0} title="Rehacer" style={{ background: "none", border: "none", padding: "8px 11px", fontSize: 15, cursor: redoPlan.length ? "pointer" : "default", color: redoPlan.length ? "#FFC94A" : "#4A4658" }}>➡</button>
         </div>
       )}
@@ -5215,7 +5215,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
 
       <div style={{ display: "flex", gap: 6, padding: "10px 20px" }}>
         {["plan", "agua", "perfil", "chat"].map((t) => (
-          <button key={t} onClick={() => setTab(t)} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #322E3D", background: tab === t ? "#FF6B35" : "transparent", color: tab === t ? "#121017" : "#8B8698" }}>
+          <button key={t} onClick={() => setTab(t)} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #26262C", background: tab === t ? "#FF6B35" : "transparent", color: tab === t ? "#000000" : "#8B8698" }}>
             {t === "plan" ? "Plan" : t === "agua" ? "🌊 Agua" : t === "perfil" ? "Perfil" : "Chat"}
           </button>
         ))}
@@ -5231,7 +5231,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               onChange={(e) => onUpdateAlumno(alumno.id, { avisoCoach: e.target.value })}
               placeholder="Ej: Esta semana bajamos el volumen, priorizá la técnica. Cualquier molestia me avisás."
               className="font-body"
-              style={{ width: "100%", minHeight: 56, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: 8, fontSize: 12, boxSizing: "border-box", resize: "vertical" }}
+              style={{ width: "100%", minHeight: 56, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: 8, fontSize: 12, boxSizing: "border-box", resize: "vertical" }}
             />
             {alumno.avisoCoach && alumno.avisoCoach.trim() && (
               <div className="font-body" style={{ fontSize: 10, marginTop: 6, color: alumno.avisoCoach === alumno.avisoVistoTexto ? "#33D6A6" : "#8B8698" }}>
@@ -5253,7 +5253,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             onAsignarPlantilla(alumno.id, e.target.value);
             e.target.value = "";
           }} defaultValue="" className="font-body"
-            style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, marginBottom: 6, boxSizing: "border-box" }}>
+            style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, marginBottom: 6, boxSizing: "border-box" }}>
             <option value="" disabled>Reemplazar todo por una plantilla…</option>
             {templates.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
           </select>
@@ -5267,7 +5267,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <button onClick={() => setGuardandoVersion(!guardandoVersion)} className="font-body" style={{ width: "100%", background: "rgba(125,214,192,0.15)", border: "1.5px solid #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: 12, cursor: "pointer", marginBottom: 6 }}>💾 Guardar planificación</button>
           {guardandoVersion && (
             <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-              <input value={nombreVersion} onChange={(e) => setNombreVersion(e.target.value)} placeholder="Ej: Agosto, Pretemporada..." className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+              <input value={nombreVersion} onChange={(e) => setNombreVersion(e.target.value)} placeholder="Ej: Agosto, Pretemporada..." className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
               <button onClick={() => { if (!nombreVersion.trim()) return; onGuardarVersion(alumno.id, nombreVersion.trim()); setNombreVersion(""); setGuardandoVersion(false); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Guardar</button>
             </div>
           )}
@@ -5275,10 +5275,10 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             <button onClick={() => { setEmpezandoNueva(!empezandoNueva); setNombreNuevaPlanificacion(""); }} className="font-body" style={{ width: "100%", background: "rgba(255,201,74,0.1)", border: "1px dashed #FFC94A", borderRadius: 8, color: "#FFC94A", fontWeight: 700, fontSize: 10, padding: 9, cursor: "pointer" }}>🆕 Empezar planificación nueva</button>
           </div>
           {empezandoNueva && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>Antes de vaciar el plan actual de {alumno.nombre}, lo guardamos con el nombre que le pongas acá (después lo encontrás en "💾 Guardar planificación" → historial).</div>
               <div style={{ display: "flex", gap: 6 }}>
-                <input value={nombreNuevaPlanificacion} onChange={(e) => setNombreNuevaPlanificacion(e.target.value)} placeholder="Ej: Pretemporada 2026, Marzo..." className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+                <input value={nombreNuevaPlanificacion} onChange={(e) => setNombreNuevaPlanificacion(e.target.value)} placeholder="Ej: Pretemporada 2026, Marzo..." className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
                 <button onClick={() => {
                   if (!nombreNuevaPlanificacion.trim()) return;
                   onGuardarVersion(alumno.id, nombreNuevaPlanificacion.trim());
@@ -5294,9 +5294,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             </div>
           )}
 
-          <button onClick={() => setMasOpcionesPlan(!masOpcionesPlan)} className="font-body" style={{ width: "100%", background: "none", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 8, cursor: "pointer", marginBottom: masOpcionesPlan ? 6 : 14 }}>⚙️ Más opciones (compartir, plantilla, PDF) {masOpcionesPlan ? "▲" : "▼"}</button>
+          <button onClick={() => setMasOpcionesPlan(!masOpcionesPlan)} className="font-body" style={{ width: "100%", background: "none", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 8, cursor: "pointer", marginBottom: masOpcionesPlan ? 6 : 14 }}>⚙️ Más opciones (compartir, plantilla, PDF) {masOpcionesPlan ? "▲" : "▼"}</button>
           {masOpcionesPlan && (
-          <div style={{ background: "#15131A", border: "1px solid #26232F", borderRadius: 12, padding: 12, marginBottom: 14 }}>
+          <div style={{ background: "#0C0C0E", border: "1px solid #1D1D22", borderRadius: 12, padding: 12, marginBottom: 14 }}>
           <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
             <button onClick={() => setCopiandoPlan(!copiandoPlan)} className="font-body" style={{ flex: 1, background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 8, color: "#FF6B35", fontWeight: 700, fontSize: 10, padding: 9, cursor: "pointer" }}>📄 Copiar a otro/a</button>
             {coaches && coaches.length > 1 && (
@@ -5309,11 +5309,11 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             </div>
           )}
           {copiandoCalentamiento && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>Elegí a quién pasarle solo la entrada en calor (reemplaza la suya, el resto de su plan no se toca):</div>
               {alumnos.filter((a) => a.id !== alumno.id).length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>No hay otros/as alumnos/as todavía.</div>}
               {alumnos.filter((a) => a.id !== alumno.id).map((a) => (
-                <button key={a.id} onClick={() => { onCopiarSoloCalentamiento(alumno.id, a.id); setCopiandoCalentamiento(false); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                <button key={a.id} onClick={() => { onCopiarSoloCalentamiento(alumno.id, a.id); setCopiandoCalentamiento(false); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
                   <Avatar text={a.foto} foto={a.fotoPerfil} size={22} /><span style={{ color: "#F4F1EA", fontSize: 11 }}>Pasarle a {a.nombre}</span>
                 </button>
               ))}
@@ -5323,27 +5323,27 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             <button onClick={() => setGuardandoPlantilla(!guardandoPlantilla)} className="font-body" style={{ width: "100%", background: "rgba(51,214,166,0.1)", border: "1px dashed #33D6A6", borderRadius: 8, color: "#33D6A6", fontWeight: 700, fontSize: 10, padding: 9, cursor: "pointer" }}>⭐ Guardar este plan como plantilla reutilizable</button>
           </div>
           {guardandoPlantilla && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>Le queda un nombre propio en "Plantillas" — el plan de {alumno.nombre} no se toca, es una copia.</div>
               <div style={{ display: "flex", gap: 6 }}>
-                <input value={nombrePlantillaNueva} onChange={(e) => setNombrePlantillaNueva(e.target.value)} placeholder={`Ej: Plan de ${alumno.nombre}`} className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 11, boxSizing: "border-box" }} />
+                <input value={nombrePlantillaNueva} onChange={(e) => setNombrePlantillaNueva(e.target.value)} placeholder={`Ej: Plan de ${alumno.nombre}`} className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "8px 10px", fontSize: 11, boxSizing: "border-box" }} />
                 <button onClick={() => { if (!nombrePlantillaNueva.trim()) return; onGuardarComoPlantilla(alumno.id, nombrePlantillaNueva.trim()); setNombrePlantillaNueva(""); setGuardandoPlantilla(false); }} className="font-body" style={{ background: "#33D6A6", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Guardar</button>
               </div>
             </div>
           )}
           {copiandoPlan && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>Elegí a quién copiarle este plan. Va solo la planificación (sus RM no se tocan) y su plan anterior queda en sus versiones guardadas:</div>
               {alumnos.filter((a) => a.id !== alumno.id).length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>No hay otros/as alumnos/as todavía.</div>}
               {alumnos.filter((a) => a.id !== alumno.id).map((a) => (
-                <button key={a.id} onClick={() => { onCopiarPlan(alumno.id, a.id); setCopiandoPlan(false); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                <button key={a.id} onClick={() => { onCopiarPlan(alumno.id, a.id); setCopiandoPlan(false); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
                   <Avatar text={a.foto} foto={a.fotoPerfil} size={22} /><span style={{ color: "#F4F1EA", fontSize: 11 }}>Copiar a {a.nombre}</span>
                 </button>
               ))}
             </div>
           )}
           {compartiendoCoach && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>Los entrenadores que agregues acá también van a poder ver y editar a {alumno.nombre}. Vos seguís teniendo acceso igual.</div>
               {grupos && grupos.length > 0 && (
                 <div style={{ marginBottom: 8 }}>
@@ -5351,9 +5351,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                   {grupos.map((g) => {
                     const todosLoTienen = g.coachIds.every((id) => alumno.coachIds === null || alumno.coachIds.includes(id));
                     return (
-                      <div key={g.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 4 }}>
+                      <div key={g.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 4 }}>
                         <span className="font-body" style={{ color: "#F4F1EA", fontSize: 11 }}>👥 {g.nombre}</span>
-                        <button onClick={() => onCompartirGrupo(alumno.id, g.id)} disabled={todosLoTienen} className="font-body" style={{ background: todosLoTienen ? "transparent" : "#7DD6C0", border: todosLoTienen ? "1px solid #322E3D" : "none", borderRadius: 999, color: todosLoTienen ? "#8B8698" : "#0B2A2E", fontWeight: 700, fontSize: 9, padding: "4px 10px", cursor: todosLoTienen ? "default" : "pointer" }}>{todosLoTienen ? "Ya lo ven todos" : "Compartir con el grupo"}</button>
+                        <button onClick={() => onCompartirGrupo(alumno.id, g.id)} disabled={todosLoTienen} className="font-body" style={{ background: todosLoTienen ? "transparent" : "#7DD6C0", border: todosLoTienen ? "1px solid #26262C" : "none", borderRadius: 999, color: todosLoTienen ? "#8B8698" : "#0B2A2E", fontWeight: 700, fontSize: 9, padding: "4px 10px", cursor: todosLoTienen ? "default" : "pointer" }}>{todosLoTienen ? "Ya lo ven todos" : "Compartir con el grupo"}</button>
                       </div>
                     );
                   })}
@@ -5363,7 +5363,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               {coaches.filter((c) => c.id !== coachIdActual).map((c) => {
                 const yaComparte = alumno.coachIds === null || alumno.coachIds.includes(c.id);
                 return (
-                  <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 4 }}>
+                  <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 4 }}>
                     <span className="font-body" style={{ color: "#F4F1EA", fontSize: 11 }}>{c.nombre}</span>
                     {yaComparte ? (
                       <button onClick={() => onDejarDeCompartir(alumno.id, c.id)} className="font-body" style={{ background: "none", border: "1px solid #E85D5D", borderRadius: 999, color: "#E85D5D", fontSize: 9, padding: "4px 10px", cursor: "pointer" }}>Ya lo ve — Quitar</button>
@@ -5375,35 +5375,35 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               })}
             </div>
           )}
-          <button onClick={() => descargarPlanPDF(alumno)} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 9, cursor: "pointer", marginBottom: 8 }}>⬇️ Descargar plan (PDF)</button>
+          <button onClick={() => descargarPlanPDF(alumno)} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: 9, cursor: "pointer", marginBottom: 8 }}>⬇️ Descargar plan (PDF)</button>
           <div className="font-body" style={{ fontSize: 9, color: "#6B6678" }}>Se abre y guarda un archivo — tocá "Imprimir / Guardar como PDF" ahí adentro, y de ahí lo mandás por WhatsApp como cualquier otro archivo. Nota: esto necesita la app publicada (no funciona siempre en la vista previa del chat).</div>
           </div>
           )}
           {alumno.historialPlanes.length > 0 && (
-            <div style={{ marginBottom: 14, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12 }}>
+            <div style={{ marginBottom: 14, background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12 }}>
               <button onClick={() => setVerVersionesGuardadas(!verVersionesGuardadas)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>🗓️ Versiones guardadas ({alumno.historialPlanes.length})</span><span>{verVersionesGuardadas ? "▲" : "▼"}</span>
               </button>
               {verVersionesGuardadas && (<>
               <div className="font-body" style={{ fontSize: 9, color: "#6B6678", margin: "8px 0" }}>Tocá el nombre para ver esa versión. "Restaurar" reemplaza el plan actual por esa versión, "👥 Pasar" se la copia a otra persona y 📤 la comparte (PDF o WhatsApp).</div>
               {alumno.historialPlanes.map((v) => (
-                <div key={v.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+                <div key={v.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <button onClick={() => setViendoVersion(viendoVersion === v.id ? null : v.id)} className="font-body" style={{ flex: 1, background: "none", border: "none", textAlign: "left", cursor: "pointer", padding: 0 }}>
                       <div style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 600, textDecoration: "underline" }}>{v.nombre}</div>
                       <div style={{ color: "#8B8698", fontSize: 9 }}>Guardado el {mostrarFecha(v.fecha)}</div>
                     </button>
-                    <button onClick={() => onRestaurarVersion(alumno.id, v.id)} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#121017", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer" }}>Restaurar</button>
+                    <button onClick={() => onRestaurarVersion(alumno.id, v.id)} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#000000", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer" }}>Restaurar</button>
                     <button onClick={() => setPasandoVersion(pasandoVersion === v.id ? null : v.id)} className="font-body" style={{ background: "none", border: "1px solid #5AA0E6", borderRadius: 6, color: "#5AA0E6", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer" }}>👥 Pasar</button>
                     <button onClick={() => compartirPlan({ ...alumno, plan: v.plan })} title="Compartir esta versión (PDF / WhatsApp)" className="font-body" style={{ background: "none", border: "1px solid #7DD6C0", borderRadius: 6, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "6px 8px", cursor: "pointer" }}>📤</button>
                     <button onClick={() => { if (window.confirm(`¿Eliminar la versión "${v.nombre}"? Esta acción no se puede deshacer.`)) { onEliminarVersion(alumno.id, v.id); if (viendoVersion === v.id) setViendoVersion(null); } }} style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 14, cursor: "pointer", padding: "0 2px", flexShrink: 0 }}>✕</button>
                   </div>
                   {pasandoVersion === v.id && (
-                    <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #322E3D" }}>
+                    <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #26262C" }}>
                       <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 6 }}>¿A quién le pasás "{v.nombre}"? (le reemplaza el plan actual; el que tenía queda en sus versiones guardadas y sus RM no se tocan)</div>
                       {alumnos.filter((a) => a.id !== alumno.id).length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>No hay otros/as alumnos/as todavía.</div>}
                       {alumnos.filter((a) => a.id !== alumno.id).map((a) => (
-                        <button key={a.id} onClick={() => { onCopiarVersionAOtro(v.plan, a.id); setPasandoVersion(null); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
+                        <button key={a.id} onClick={() => { onCopiarVersionAOtro(v.plan, a.id); setPasandoVersion(null); }} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, cursor: "pointer", textAlign: "left", marginBottom: 4 }}>
                           <Avatar text={a.foto} foto={a.fotoPerfil} size={20} /><span style={{ color: "#F4F1EA", fontSize: 11 }}>{a.nombre}</span>
                         </button>
                       ))}
@@ -5415,13 +5415,13 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                 const v = alumno.historialPlanes.find((x) => x.id === viendoVersion);
                 if (!v) return null;
                 return (
-                  <div style={{ background: "#151319", border: "1px solid #7DD6C0", borderRadius: 10, padding: 12, marginTop: 4 }}>
+                  <div style={{ background: "#000000", border: "1px solid #7DD6C0", borderRadius: 10, padding: 12, marginTop: 4 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                       <div className="font-body" style={{ color: "#7DD6C0", fontSize: 11, fontWeight: 700 }}>PLAN DE "{v.nombre.toUpperCase()}"</div>
                       <button onClick={() => setViendoVersion(null)} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer", fontSize: 13 }}>✕</button>
                     </div>
                     <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, whiteSpace: "pre-wrap", lineHeight: 1.5, maxHeight: 260, overflowY: "auto", marginBottom: 10 }}>{generarTextoPlan({ nombre: alumno.nombre, plan: v.plan })}</div>
-                    <button onClick={() => { onRestaurarVersion(alumno.id, v.id); setViendoVersion(null); }} className="font-body" style={{ width: "100%", background: "#FF6B35", border: "none", borderRadius: 8, color: "#121017", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Restaurar este plan como el actual</button>
+                    <button onClick={() => { onRestaurarVersion(alumno.id, v.id); setViendoVersion(null); }} className="font-body" style={{ width: "100%", background: "#FF6B35", border: "none", borderRadius: 8, color: "#000000", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Restaurar este plan como el actual</button>
                   </div>
                 );
               })()}
@@ -5429,7 +5429,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             </div>
           )}
 
-          <div id="rutinas-extra" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginBottom: 14, scrollMarginTop: "calc(56px + env(safe-area-inset-top, 0px))" }}>
+          <div id="rutinas-extra" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginBottom: 14, scrollMarginTop: "calc(56px + env(safe-area-inset-top, 0px))" }}>
             <button onClick={() => setVerRutinasExtra(!verRutinasExtra)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>🗂️ Rutinas extra ({alumno.planesSecundarios.length})</span><span>{verRutinasExtra ? "▲" : "▼"}</span>
             </button>
@@ -5437,10 +5437,10 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             <div className="font-body" style={{ fontSize: 9, color: "#6B6678", margin: "8px 0" }}>Ej: una rutina de flexibilidad para hacer en casa. {alumno.nombre} va a poder ver todas, sin que se reemplacen entre sí. Tocá la ⭐ para fijar la que querés que le quede disponible siempre (se resalta distinta).</div>
             {alumno.planesSecundarios.map((p) => (
               <React.Fragment key={p.id}>
-              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, background: p.fijo ? "rgba(255,201,74,0.12)" : "#26232F", border: p.fijo ? "1px solid #FFC94A" : "1px solid #322E3D", borderRadius: 8, padding: "4px 8px", marginBottom: 5 }}>
-                <button onClick={() => onToggleFijoPlanSecundario(alumno.id, p.id)} title={p.fijo ? "Quitar fija" : "Fijar siempre disponible"} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, padding: 0, color: p.fijo ? "#FFC94A" : "#3A3646", flexShrink: 0 }}>★</button>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, background: p.fijo ? "rgba(255,201,74,0.12)" : "#1D1D22", border: p.fijo ? "1px solid #FFC94A" : "1px solid #26262C", borderRadius: 8, padding: "4px 8px", marginBottom: 5 }}>
+                <button onClick={() => onToggleFijoPlanSecundario(alumno.id, p.id)} title={p.fijo ? "Quitar fija" : "Fijar siempre disponible"} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, padding: 0, color: p.fijo ? "#FFC94A" : "#2E2E35", flexShrink: 0 }}>★</button>
                 <span onClick={() => setExtraAbierta(extraAbierta === p.id ? null : p.id)} className="font-body" style={{ flex: "1 1 70px", minWidth: 0, color: p.fijo ? "#FFC94A" : "#7DD6C0", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{p.nombre}{p.fijo && <span className="font-body" style={{ color: "#FFC94A", fontSize: 8, fontWeight: 700 }}> · FIJA</span>}</span>
-                <button onClick={() => setExtraAbierta(extraAbierta === p.id ? null : p.id)} title="Ver y editar los ejercicios de esta rutina" className="font-body" style={{ background: extraAbierta === p.id ? "#FF6B35" : "rgba(255,107,53,0.12)", border: "1px solid #FF6B35", borderRadius: 6, color: extraAbierta === p.id ? "#121017" : "#FF6B35", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>{extraAbierta === p.id ? "▲ Cerrar" : "✎ Ver"}</button>
+                <button onClick={() => setExtraAbierta(extraAbierta === p.id ? null : p.id)} title="Ver y editar los ejercicios de esta rutina" className="font-body" style={{ background: extraAbierta === p.id ? "#FF6B35" : "rgba(255,107,53,0.12)", border: "1px solid #FF6B35", borderRadius: 6, color: extraAbierta === p.id ? "#000000" : "#FF6B35", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>{extraAbierta === p.id ? "▲ Cerrar" : "✎ Ver"}</button>
                 {onPasarExtraAPrincipal && <button onClick={() => { if (window.confirm(`¿Pasar "${p.nombre}" a la planificación principal de ${alumno.nombre}?\n\nLa principal que tiene ahora queda guardada en "Versiones guardadas" y la podés deshacer.`)) onPasarExtraAPrincipal(alumno.id, p.id); }} title="Pasar esta rutina a la planificación principal" className="font-body" style={{ background: "rgba(255,201,74,0.12)", border: "1px solid #FFC94A", borderRadius: 6, color: "#FFC94A", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>⬆ A principal</button>}
                 <button onClick={() => compartirPlan({ ...alumno, nombre: `${alumno.nombre} — ${p.nombre}`, plan: { meta: {}, calentamiento: [], dias: [], rm: [], ...p.plan, meta: { ...((p.plan && p.plan.meta) || {}) } } })} title="Compartir solo esta rutina (PDF / WhatsApp)" className="font-body" style={{ background: "rgba(125,214,192,0.12)", border: "1px solid #7DD6C0", borderRadius: 6, color: "#7DD6C0", fontSize: 9.5, fontWeight: 800, cursor: "pointer", padding: "3px 7px", flexShrink: 0 }}>📤 Compartir</button>
                 <button onClick={() => { if (window.confirm(`¿Eliminar la planificación "${p.nombre}"? Esta acción no se puede deshacer.`)) onQuitarPlanSecundario(alumno.id, p.id); }} className="font-body" style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 12, cursor: "pointer", padding: "0 2px", lineHeight: 1, flexShrink: 0 }}>✕</button>
@@ -5451,12 +5451,12 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               <div style={{ marginTop: 6 }}>
                 <MiniInput label="Nombre (ej: Flexibilidad en casa)" value={nombreSecundaria} onChange={setNombreSecundaria} wide />
                 <div className="font-body" style={{ fontSize: 9, color: "#8B8698", margin: "8px 0 4px" }}>Elegí una plantilla de base para esta rutina:</div>
-                <select value={plantillaSecundaria} onChange={(e) => setPlantillaSecundaria(e.target.value)} className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box", marginBottom: 8 }}>
+                <select value={plantillaSecundaria} onChange={(e) => setPlantillaSecundaria(e.target.value)} className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box", marginBottom: 8 }}>
                   <option value="" disabled>Elegir plantilla...</option>
                   {templates.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
                 </select>
                 <div style={{ display: "flex", gap: 6 }}>
-                  <button onClick={() => { setAgregandoSecundaria(false); setNombreSecundaria(""); setPlantillaSecundaria(""); }} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 6, color: "#8B8698", fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
+                  <button onClick={() => { setAgregandoSecundaria(false); setNombreSecundaria(""); setPlantillaSecundaria(""); }} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 6, color: "#8B8698", fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
                   <button onClick={() => {
                     const t = templates.find((x) => x.id === plantillaSecundaria);
                     if (!nombreSecundaria.trim() || !t) return;
@@ -5473,10 +5473,10 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
 
           {/* Próximo plan: se carga antes y el día elegido reemplaza solo al actual (que queda archivado). */}
           {(() => {
-            const inp = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 12, colorScheme: "dark" };
-            const tab = (activo, color) => ({ flex: 1, background: activo ? color : "transparent", border: `1px solid ${activo ? color : "#322E3D"}`, borderRadius: 8, color: activo ? "#14121A" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" });
+            const inp = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 12, colorScheme: "dark" };
+            const tab = (activo, color) => ({ flex: 1, background: activo ? color : "transparent", border: `1px solid ${activo ? color : "#26262C"}`, borderRadius: 8, color: activo ? "#14121A" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" });
             if (!pp) return (
-              <div data-proximo-plan style={{ background: "#15131A", border: "1px dashed #5AA0E6", borderRadius: 12, padding: 12, marginBottom: 12 }}>
+              <div data-proximo-plan style={{ background: "#0C0C0E", border: "1px dashed #5AA0E6", borderRadius: 12, padding: 12, marginBottom: 12 }}>
                 {!creandoProximo ? (
                   <button onClick={() => { setFechaProximo(primerDiaMesSiguiente()); setBaseProximo("copia"); setCreandoProximo(true); }} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#5AA0E6", fontWeight: 700, fontSize: 12, cursor: "pointer", padding: 2 }}>📅 Cargar el próximo plan (empieza en una fecha)</button>
                 ) : (<>
@@ -5493,7 +5493,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                     </label>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={() => setCreandoProximo(false)} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
+                    <button onClick={() => setCreandoProximo(false)} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
                     <button onClick={() => {
                       if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaProximo)) return;
                       const t = templates.find((x) => x.id === baseProximo);
@@ -5507,7 +5507,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
               </div>
             );
             return (
-              <div data-proximo-plan style={{ background: "#15131A", border: "1px solid #5AA0E6", borderRadius: 12, padding: 10, marginBottom: 12 }}>
+              <div data-proximo-plan style={{ background: "#0C0C0E", border: "1px solid #5AA0E6", borderRadius: 12, padding: 10, marginBottom: 12 }}>
                 <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
                   <button onClick={() => setViendoProximo(false)} className="font-body" style={tab(!viendoProximo, "#FF6B35")}>Plan actual</button>
                   <button onClick={() => setViendoProximo(true)} className="font-body" style={tab(viendoProximo, "#5AA0E6")}>📅 Próximo · {mostrarFecha(pp.fecha)}</button>
@@ -5529,16 +5529,16 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           {diaCopiadoA && <div className="font-body" style={{ background: "rgba(51,214,166,0.12)", border: "1px solid #33D6A6", borderRadius: 8, color: "#33D6A6", fontSize: 11, fontWeight: 700, padding: "8px 10px", marginBottom: 10 }}>✓ Día copiado al plan de {diaCopiadoA}</div>}
           {diaACopiar && createPortal((
             <div onClick={() => setDiaACopiar(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 60, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-              <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, maxHeight: "75vh", overflowY: "auto", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: "18px 18px 0 0", padding: 16, boxSizing: "border-box" }}>
+              <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, maxHeight: "75vh", overflowY: "auto", background: "#111114", border: "1px solid #26262C", borderRadius: "18px 18px 0 0", padding: 16, boxSizing: "border-box" }}>
                 <div className="font-display" style={{ color: "#F4F1EA", fontSize: 17, fontWeight: 600 }}>Copiar «{diaACopiar.nombre}» a…</div>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, margin: "3px 0 10px" }}>Se agrega como un día más al final de su plan. No le cambia lo que ya tiene ni sus RM.</div>
                 {(alumnos || []).filter((x) => x.id !== alumno.id && !x.archivado).sort((x, y) => x.nombre.localeCompare(y.nombre)).map((x) => (
-                  <button key={x.id} onClick={() => copiarDiaA(x)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#26232F", border: "1px solid #322E3D", borderRadius: 10, padding: "9px 12px", marginBottom: 6, cursor: "pointer", textAlign: "left" }}>
+                  <button key={x.id} onClick={() => copiarDiaA(x)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 10, padding: "9px 12px", marginBottom: 6, cursor: "pointer", textAlign: "left" }}>
                     <span style={{ flex: 1, color: "#F4F1EA", fontSize: 13, fontWeight: 700 }}>{x.nombre}</span>
                     <span style={{ color: "#8B8698", fontSize: 10.5 }}>{(x.plan?.dias || []).length} día{(x.plan?.dias || []).length === 1 ? "" : "s"}</span>
                   </button>
                 ))}
-                <button onClick={() => setDiaACopiar(null)} className="font-body" style={{ width: "100%", background: "none", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontSize: 12, padding: 10, marginTop: 4, cursor: "pointer" }}>Cancelar</button>
+                <button onClick={() => setDiaACopiar(null)} className="font-body" style={{ width: "100%", background: "none", border: "1px solid #26262C", borderRadius: 10, color: "#8B8698", fontSize: 12, padding: 10, marginTop: 4, cursor: "pointer" }}>Cancelar</button>
               </div>
             </div>
           ), document.body)}
@@ -5556,7 +5556,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
             <Avatar text={alumno.foto} foto={alumno.fotoPerfil} size={64} />
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "7px 12px", cursor: "pointer", textAlign: "center" }}>
+              <label className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "7px 12px", cursor: "pointer", textAlign: "center" }}>
                 {alumno.fotoPerfil ? "Cambiar foto" : "+ Agregar foto"}
                 <input type="file" accept="image/*" style={{ display: "none" }} onChange={async (e) => {
                   const file = e.target.files && e.target.files[0]; e.target.value = "";
@@ -5575,14 +5575,14 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             const pausado = ingresoPausado(alumno);
             const cambiar = () => onUpdateAlumno(alumno.id, { cuota: { ...(alumno.cuota || {}), ingresoPausado: !pausado } });
             return (
-              <div style={{ background: pausado ? "rgba(232,93,93,0.08)" : "#1C1A24", border: `1px solid ${pausado ? "#E85D5D" : "#322E3D"}`, borderRadius: 12, padding: "12px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ background: pausado ? "rgba(232,93,93,0.08)" : "#111114", border: `1px solid ${pausado ? "#E85D5D" : "#26262C"}`, borderRadius: 12, padding: "12px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, fontWeight: 700 }}>Acceso a la app</div>
                   <div className="font-body" style={{ color: pausado ? "#E85D5D" : "#8B8698", fontSize: 11, marginTop: 2 }}>
                     {pausado ? `Pausado: ${alumno.nombre.split(" ")[0]} no puede entrar. Tocá para habilitarlo/a de nuevo.` : "Habilitado: puede entrar normalmente."}
                   </div>
                 </div>
-                <button role="switch" aria-checked={!pausado} aria-label="Acceso a la app" onClick={cambiar} style={{ flexShrink: 0, width: 50, height: 28, borderRadius: 999, border: "none", padding: 3, cursor: "pointer", background: pausado ? "#3A3646" : "#33D6A6", display: "flex", justifyContent: pausado ? "flex-start" : "flex-end", transition: "background .15s" }}>
+                <button role="switch" aria-checked={!pausado} aria-label="Acceso a la app" onClick={cambiar} style={{ flexShrink: 0, width: 50, height: 28, borderRadius: 999, border: "none", padding: 3, cursor: "pointer", background: pausado ? "#2E2E35" : "#33D6A6", display: "flex", justifyContent: pausado ? "flex-start" : "flex-end", transition: "background .15s" }}>
                   <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#F4F1EA", boxShadow: "0 1px 3px rgba(0,0,0,.4)" }} />
                 </button>
               </div>
@@ -5593,24 +5593,24 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             const rs = alumno.reacciones.map((r) => r.ms);
             const ult = rs.slice(-5);
             return (
-              <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 12 }}>
+              <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 12 }}>
                 <div className="font-body" style={{ fontSize: 10, color: "#FF6B35", fontWeight: 700, marginBottom: 4 }}>⚡ LARGADA — REACCIÓN</div>
                 <div className="font-body" style={{ fontSize: 12, color: "#F4F1EA" }}>Mejor: <b>{Math.min(...rs)} ms</b> · Promedio últimos {ult.length}: <b>{Math.round(ult.reduce((a, b) => a + b, 0) / ult.length)} ms</b> · {rs.length} intentos</div>
                 <div className="font-body" style={{ fontSize: 10, color: "#8B8698", marginTop: 3 }}>Último: {formatoConexion(alumno.reacciones[alumno.reacciones.length - 1].f)}</div>
               </div>
             );
           })()}
-          <button onClick={() => descargarInformePDF(alumno)} className="font-body" style={{ width: "100%", background: "#FF6B35", border: "none", borderRadius: 10, color: "#121017", fontWeight: 700, fontSize: 12, padding: 11, cursor: "pointer", marginBottom: 6 }}>📄 Descargar informe (PDF)</button>
+          <button onClick={() => descargarInformePDF(alumno)} className="font-body" style={{ width: "100%", background: "#FF6B35", border: "none", borderRadius: 10, color: "#000000", fontWeight: 700, fontSize: 12, padding: 11, cursor: "pointer", marginBottom: 6 }}>📄 Descargar informe (PDF)</button>
           {(alumno.biomecanica || []).length > 0 && (
             <button onClick={() => descargarInformeBiomecanicaPDF(alumno)} className="font-body" style={{ width: "100%", background: "transparent", border: "1px solid #FF6B35", borderRadius: 10, color: "#FF6B35", fontWeight: 700, fontSize: 12, padding: 11, cursor: "pointer", marginBottom: 6 }}>🦵 Informe de biomecánica (PDF)</button>
           )}
           <div className="font-body" style={{ fontSize: 9, color: "#6B6678", textAlign: "center", marginBottom: 16 }}>Se abre y guarda un archivo — tocá "Imprimir / Guardar como PDF" ahí adentro, y de ahí lo podés mandar por WhatsApp como cualquier otro archivo.</div>
 
-          <button onClick={() => setCarpetaMedicionesAbierta(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, cursor: "pointer", marginBottom: 16, textAlign: "left" }}>
+          <button onClick={() => setCarpetaMedicionesAbierta(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, cursor: "pointer", marginBottom: 16, textAlign: "left" }}>
             <div style={{ width: 44, height: 44, borderRadius: 10, background: "rgba(255,107,53,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0, position: "relative" }}>
               📁
               {alumno.fotosMediciones && alumno.fotosMediciones.length > 0 && (
-                <div className="font-display" style={{ position: "absolute", bottom: -4, right: -4, background: "#FF6B35", color: "#121017", borderRadius: 999, minWidth: 18, height: 18, padding: "0 4px", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #121017" }}>{alumno.fotosMediciones.length}</div>
+                <div className="font-display" style={{ position: "absolute", bottom: -4, right: -4, background: "#FF6B35", color: "#000000", borderRadius: 999, minWidth: 18, height: 18, padding: "0 4px", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #000000" }}>{alumno.fotosMediciones.length}</div>
               )}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -5624,12 +5624,12 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           )}
 
           {alumno.mesesArchivados && alumno.mesesArchivados.length > 0 && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginBottom: 16 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginBottom: 16 }}>
               <button onClick={() => setVerInformesMensuales(!verInformesMensuales)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>📆 Informes mensuales guardados ({alumno.mesesArchivados.length}) {verInformesMensuales ? "▲" : "▼"}</button>
               {verInformesMensuales && (
                 <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
                   {[...alumno.mesesArchivados].sort().reverse().map((mes) => (
-                    <button key={mes} onClick={() => descargarInformePDF(alumno, mes)} className="font-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: "9px 12px", color: "#F4F1EA", fontSize: 12, cursor: "pointer" }}>
+                    <button key={mes} onClick={() => descargarInformePDF(alumno, mes)} className="font-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: "9px 12px", color: "#F4F1EA", fontSize: 12, cursor: "pointer" }}>
                       <span style={{ textTransform: "capitalize" }}>{new Date(mes + "-02T00:00:00").toLocaleDateString("es-AR", { month: "long", year: "numeric" })}</span>
                       <span style={{ color: "#FF6B35", fontSize: 10, fontWeight: 700 }}>📄 Descargar</span>
                     </button>
@@ -5642,7 +5642,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           {plantelGrupos && plantelGrupos.length > 0 && (
             <div style={{ marginBottom: 16 }}>
               <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 600, marginBottom: 6 }}>SUBGRUPO</div>
-              <select value={alumno.plantelGrupoId || ""} onChange={(e) => onAsignarPlantelGrupo(alumno.id, e.target.value || null)} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }}>
+              <select value={alumno.plantelGrupoId || ""} onChange={(e) => onAsignarPlantelGrupo(alumno.id, e.target.value || null)} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }}>
                 <option value="">Sin grupo asignado</option>
                 {plantelGrupos.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
               </select>
@@ -5672,7 +5672,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 8 }}>CALENDARIO DE ENTRENAMIENTOS</div>
           <CalendarioSesiones historialSesiones={alumno.historialSesiones} />
           <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 8 }}>RM POR EJERCICIO (KG)</div>
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 16 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 16 }}>
             {ejerciciosConHistorialCoach.length === 0 ? (
               <div className="font-body" style={{ color: "#8B8698", fontSize: 11, textAlign: "center" }}>Todavía no cargaste ningún RM. Se carga más abajo, en "Valores de RM".</div>
             ) : (
@@ -5689,11 +5689,11 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             )}
           </div>
           <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 8 }}>EVOLUCIÓN DE PESO CORPORAL (KG)</div>
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 16 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 16 }}>
             {alumno.historialPeso.length > 0 ? <MiniChart data={alumno.historialPeso} color="#7DD6C0" unidad="kg" /> : <div className="font-body" style={{ color: "#8B8698", fontSize: 11, textAlign: "center" }}>Sin registros todavía.</div>}
           </div>
           <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 600, marginBottom: 8 }}>BIENESTAR (1-10) — ESTE MES</div>
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 8 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 8 }}>
             {delMesActual(alumno.wellness.checkins).length > 0 ? <MiniChart data={delMesActual(alumno.wellness.checkins).map((c) => c.valor)} color="#FF6B35" unidad="/10" /> : <div className="font-body" style={{ color: "#8B8698", fontSize: 11, textAlign: "center" }}>Sin check-ins este mes todavía.</div>}
           </div>
           <HistorialBienestar checkins={alumno.wellness.checkins} />
@@ -5701,7 +5701,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <div style={{ marginBottom: 20 }}>
             {alumno.wellness.encuestas.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>Todavía no respondió ninguna.</div>}
             {alumno.wellness.encuestas.map((e, i) => (
-              <div key={i} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10, marginBottom: 6 }}>
+              <div key={i} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10, marginBottom: 6 }}>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 9, fontWeight: 600, marginBottom: 4 }}>{e.fecha === "hoy" ? "FECHA NO REGISTRADA (encuesta vieja)" : mostrarFecha(e.fecha).toUpperCase()}</div>
                 <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11 }}>Fatiga {e.fatiga} · Sueño {e.sueno} · Dolor {e.dolorMuscular} · Motivación {e.motivacion}</div>
                 {e.comentario && <div className="font-body" style={{ color: "#8B8698", fontSize: 11, marginTop: 4, fontStyle: "italic" }}>"{e.comentario}"</div>}
@@ -5719,7 +5719,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             {Object.entries(
               Object.values(alumno.notasEjercicios || {}).filter((n) => n.texto && n.texto.trim()).reduce((acc, n) => { (acc[n.fecha] = acc[n.fecha] || []).push(n); return acc; }, {})
             ).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([fecha, notas]) => (
-              <div key={fecha} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
+              <div key={fecha} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
                 <button onClick={() => setDiaNotasAbierto(diaNotasAbierto === fecha ? null : fecha)} className="font-body" style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 10, cursor: "pointer", textAlign: "left" }}>
                   <span style={{ color: "#F4F1EA", fontWeight: 700, fontSize: 12 }}>{mostrarFecha(fecha)}</span>
                   <span style={{ color: "#8B8698", fontSize: 10 }}>{notas.length} nota{notas.length === 1 ? "" : "s"} {diaNotasAbierto === fecha ? "▲" : "▼"}</span>
@@ -5727,7 +5727,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                 {diaNotasAbierto === fecha && (
                   <div style={{ padding: "0 10px 10px" }}>
                     {notas.map((n, i) => (
-                      <div key={i} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+                      <div key={i} style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
                         <div className="font-body" style={{ color: "#8B8698", fontSize: 9, fontWeight: 600, marginBottom: 4 }}>{n.exNombre?.toUpperCase()}</div>
                         <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12 }}>{n.texto}</div>
                       </div>
@@ -5741,16 +5741,16 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             <div style={{ background: "rgba(232,93,93,0.1)", border: "1px solid #E85D5D", borderRadius: 10, padding: 12 }}>
               <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, marginBottom: 8 }}>¿Eliminar a {alumno.nombre}? No se puede deshacer.</div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => setConfirmarBorrado(false)} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
-                <button onClick={onDeleteAlumno} className="font-body" style={{ flex: 1, background: "#E85D5D", border: "none", borderRadius: 8, color: "#121017", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>Sí, eliminar</button>
+                <button onClick={() => setConfirmarBorrado(false)} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>Cancelar</button>
+                <button onClick={onDeleteAlumno} className="font-body" style={{ flex: 1, background: "#E85D5D", border: "none", borderRadius: 8, color: "#000000", fontWeight: 700, fontSize: 11, padding: 8, cursor: "pointer" }}>Sí, eliminar</button>
               </div>
             </div>
           ) : (
             <>
-              <button onClick={() => onUpdateAlumno(alumno.id, { activo: !alumno.activo })} className="font-body" style={{ width: "100%", background: alumno.activo ? "transparent" : "rgba(51,214,166,0.1)", border: `1px solid ${alumno.activo ? "#322E3D" : "#33D6A6"}`, borderRadius: 10, color: alumno.activo ? "#8B8698" : "#33D6A6", fontWeight: 700, fontSize: 12, padding: 10, cursor: "pointer", marginBottom: 8 }}>
+              <button onClick={() => onUpdateAlumno(alumno.id, { activo: !alumno.activo })} className="font-body" style={{ width: "100%", background: alumno.activo ? "transparent" : "rgba(51,214,166,0.1)", border: `1px solid ${alumno.activo ? "#26262C" : "#33D6A6"}`, borderRadius: 10, color: alumno.activo ? "#8B8698" : "#33D6A6", fontWeight: 700, fontSize: 12, padding: 10, cursor: "pointer", marginBottom: 8 }}>
                 {alumno.activo ? "📥 Dar de baja (mantiene todo su historial)" : "✓ Reactivar"}
               </button>
-              <button onClick={() => setConfirmarBorrado(true)} className="font-body" style={{ width: "100%", background: "transparent", border: "1px solid #322E3D", borderRadius: 10, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: 10, cursor: "pointer" }}>Eliminar</button>
+              <button onClick={() => setConfirmarBorrado(true)} className="font-body" style={{ width: "100%", background: "transparent", border: "1px solid #26262C", borderRadius: 10, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: 10, cursor: "pointer" }}>Eliminar</button>
             </>
           )}
         </div>
@@ -5767,33 +5767,33 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
             📢 Mandarle una notificación puntual a {alumno.nombre}
           </button>
           {mandandoNotifManual && (
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10, marginBottom: 8 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10, marginBottom: 8 }}>
               <textarea
                 value={textoNotifManual}
                 onChange={(e) => setTextoNotifManual(e.target.value)}
                 placeholder={`Ej: ${alumno.nombre}, no te olvides de mandarme el video de la técnica hoy.`}
                 className="font-body"
-                style={{ width: "100%", minHeight: 55, background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: 8, fontSize: 12, boxSizing: "border-box", resize: "vertical", marginBottom: 8 }}
+                style={{ width: "100%", minHeight: 55, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: 8, fontSize: 12, boxSizing: "border-box", resize: "vertical", marginBottom: 8 }}
               />
               <button onClick={enviarNotifManual} className="font-body" style={{ width: "100%", background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: 9, cursor: "pointer" }}>Enviar notificación</button>
             </div>
           )}
           <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
             {alumno.chat.length > 3 && (
-              <input value={busquedaChat} onChange={(e) => setBusquedaChat(e.target.value)} placeholder="🔍 Buscar en este chat..." className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "8px 12px", fontSize: 12, boxSizing: "border-box", marginBottom: 4 }} />
+              <input value={busquedaChat} onChange={(e) => setBusquedaChat(e.target.value)} placeholder="🔍 Buscar en este chat..." className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "8px 12px", fontSize: 12, boxSizing: "border-box", marginBottom: 4 }} />
             )}
             {alumno.chat.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", marginTop: 20 }}>Todavía no hay mensajes.</div>}
             {mensajesFiltrados.length === 0 && alumno.chat.length > 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", marginTop: 20 }}>Ningún mensaje contiene "{busquedaChat}".</div>}
             {mensajesFiltrados.map((m, i) => (
-              <div key={i} style={{ alignSelf: m.from === "coach" ? "flex-end" : "flex-start", maxWidth: "78%", background: m.from === "coach" ? "#FF6B35" : "#1C1A24", border: m.from === "coach" ? "none" : "1px solid #322E3D", borderRadius: 12, padding: "8px 12px" }}>
-                <div className="font-body" style={{ color: m.from === "coach" ? "#121017" : "#F4F1EA", fontSize: 12 }}>{m.texto}</div>
+              <div key={i} style={{ alignSelf: m.from === "coach" ? "flex-end" : "flex-start", maxWidth: "78%", background: m.from === "coach" ? "#FF6B35" : "#111114", border: m.from === "coach" ? "none" : "1px solid #26262C", borderRadius: 12, padding: "8px 12px" }}>
+                <div className="font-body" style={{ color: m.from === "coach" ? "#000000" : "#F4F1EA", fontSize: 12 }}>{m.texto}</div>
                 <div className="font-body" style={{ color: m.from === "coach" ? "#5c2c10" : "#8B8698", fontSize: 9, marginTop: 3 }}>{m.hora}</div>
               </div>
             ))}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Escribir mensaje..." className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
-            <button onClick={() => { if (!msg.trim()) return; onSendMsg(alumno.id, "coach", msg.trim()); setMsg(""); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 10, color: "#121017", fontWeight: 700, padding: "0 16px", cursor: "pointer" }}>➤</button>
+            <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Escribir mensaje..." className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
+            <button onClick={() => { if (!msg.trim()) return; onSendMsg(alumno.id, "coach", msg.trim()); setMsg(""); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 10, color: "#000000", fontWeight: 700, padding: "0 16px", cursor: "pointer" }}>➤</button>
           </div>
         </div>
       )}
@@ -5847,12 +5847,12 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
           <div className="font-display" style={{ fontSize: 18, color: "#F4F1EA", fontWeight: 700 }}>Nueva plantilla</div>
         </div>
         <div style={{ padding: "0 20px" }}>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre de la plantilla" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 13, marginBottom: 8, boxSizing: "border-box" }} />
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre de la plantilla" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 13, marginBottom: 8, boxSizing: "border-box" }} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
             {["Hipertrofia", "Fuerza", "Potencia", "Running", "Natación", "Cross Training", "Pérdida de grasa", "Rehabilitación"].map((c) => <Pill key={c} active={categoria === c} onClick={() => setCategoria(c)}>{c}</Pill>)}
           </div>
           <PlanEditor plan={plan} onChange={setPlan} version={version} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} />
-          <button onClick={guardar} disabled={!nombre.trim() || plan.dias.length === 0} className="font-body" style={{ width: "100%", marginTop: 4, marginBottom: 20, background: (!nombre.trim() || plan.dias.length === 0) ? "#3A3646" : "#FF6B35", color: (!nombre.trim() || plan.dias.length === 0) ? "#8B8698" : "#121017", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+          <button onClick={guardar} disabled={!nombre.trim() || plan.dias.length === 0} className="font-body" style={{ width: "100%", marginTop: 4, marginBottom: 20, background: (!nombre.trim() || plan.dias.length === 0) ? "#2E2E35" : "#FF6B35", color: (!nombre.trim() || plan.dias.length === 0) ? "#8B8698" : "#000000", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             Guardar plantilla
           </button>
         </div>
@@ -5869,25 +5869,25 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
             <div className="font-body" style={{ color: "#FFC94A", fontSize: 11, fontWeight: 700 }}>📝 Tenés una plantilla sin terminar{nombre.trim() ? `: “${nombre.trim()}”` : ""}</div>
             <div className="font-body" style={{ color: "#8B8698", fontSize: 10, margin: "4px 0 8px" }}>Quedó guardada como borrador, no se perdió nada.</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setCreando(true)} className="font-body" style={{ background: "#FFC94A", color: "#121017", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 11, padding: "7px 14px", cursor: "pointer" }}>Retomar</button>
+              <button onClick={() => setCreando(true)} className="font-body" style={{ background: "#FFC94A", color: "#000000", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 11, padding: "7px 14px", cursor: "pointer" }}>Retomar</button>
               <button onClick={() => { if (window.confirm("¿Descartar este borrador? No se puede recuperar.")) { setNombre(""); setPlan(mkPlanVacio()); borrarBorrador("nueva"); } }} className="font-body" style={{ background: "none", color: "#E85D5D", border: "1px solid #E85D5D", borderRadius: 8, fontWeight: 700, fontSize: 11, padding: "7px 14px", cursor: "pointer" }}>Descartar</button>
             </div>
           </div>
         )}
         <button onClick={() => setCreando(true)} className="font-body" style={{ background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 14, padding: 14, color: "#FF6B35", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>+ Crear plantilla desde cero</button>
         {templates.map((t) => (
-          <div key={t.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, position: "relative" }}>
+          <div key={t.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, position: "relative" }}>
             <button onClick={() => { if (window.confirm(`¿Eliminar la plantilla "${t.nombre}"? Esta acción no se puede deshacer.`)) onEliminarPlantilla(t.id); }} className="font-body" style={{ position: "absolute", top: 10, right: 10, background: "none", border: "none", color: "#E85D5D", fontSize: 15, cursor: "pointer", padding: 4, lineHeight: 1 }}>✕</button>
             <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600, paddingRight: 24 }}>{t.nombre}</div>
             <div className="font-body" style={{ color: "#7DD6C0", fontSize: 11, marginTop: 2, fontWeight: 600 }}>{t.categoria} · {t.plan.dias.length} días</div>
             {editandoId !== t.id && leerBorrador("edit_" + t.id) && <div className="font-body" style={{ color: "#FFC94A", fontSize: 10, marginTop: 4, fontWeight: 700 }}>📝 Tenés cambios sin guardar acá — tocá Editar para retomarlos</div>}
             <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-              <button onClick={() => { setPreviewOpen(previewOpen === t.id ? null : t.id); setTargetOpen(null); setEditandoId(null); }} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>👁️ Ver ejercicios</button>
-              <button onClick={() => { if (editandoId === t.id) { setEditandoId(null); } else { const bor = leerBorrador("edit_" + t.id); const hayBor = !!(bor && bor.plan); setEditandoId(t.id); try { setPlanEnEdicion(clonarPlan(hayBor ? bor.plan : t.plan)); } catch (e) { setPlanEnEdicion(clonarPlan(t.plan)); } setEditSucio(hayBor); setEditRestaurado(hayBor); setPreviewOpen(null); setTargetOpen(null); } }} className="font-body" style={{ background: "#26232F", border: "1px solid #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>✏️ Editar</button>
-              <button onClick={() => { setTargetOpen(targetOpen === t.id ? null : t.id); setPreviewOpen(null); setEditandoId(null); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 8, color: "#121017", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>Usar plantilla</button>
+              <button onClick={() => { setPreviewOpen(previewOpen === t.id ? null : t.id); setTargetOpen(null); setEditandoId(null); }} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>👁️ Ver ejercicios</button>
+              <button onClick={() => { if (editandoId === t.id) { setEditandoId(null); } else { const bor = leerBorrador("edit_" + t.id); const hayBor = !!(bor && bor.plan); setEditandoId(t.id); try { setPlanEnEdicion(clonarPlan(hayBor ? bor.plan : t.plan)); } catch (e) { setPlanEnEdicion(clonarPlan(t.plan)); } setEditSucio(hayBor); setEditRestaurado(hayBor); setPreviewOpen(null); setTargetOpen(null); } }} className="font-body" style={{ background: "#1D1D22", border: "1px solid #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>✏️ Editar</button>
+              <button onClick={() => { setTargetOpen(targetOpen === t.id ? null : t.id); setPreviewOpen(null); setEditandoId(null); }} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 8, color: "#000000", fontWeight: 700, fontSize: 11, padding: "8px 12px", cursor: "pointer" }}>Usar plantilla</button>
             </div>
             {editandoId === t.id && planEnEdicion && (
-              <div style={{ marginTop: 10, background: "#0F0E13", border: "1px solid #322E3D", borderRadius: 10, padding: 10 }}>
+              <div style={{ marginTop: 10, background: "#0F0E13", border: "1px solid #26262C", borderRadius: 10, padding: 10 }}>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 9, marginBottom: 8 }}>Edición rápida — los cambios quedan guardados en esta plantilla, no afectan a nadie que ya la haya usado antes.</div>
                 {editRestaurado && (
                   <div style={{ background: "rgba(255,201,74,0.1)", border: "1px solid #FFC94A", borderRadius: 8, padding: 8, marginBottom: 8 }}>
@@ -5902,7 +5902,7 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
             {previewOpen === t.id && (
               <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                 {t.plan.calentamiento.length > 0 && (
-                  <div style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 10 }}>
+                  <div style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 10 }}>
                     <div className="font-body" style={{ color: "#FF6B35", fontSize: 10, fontWeight: 700, marginBottom: 4 }}>🔥 ENTRADA EN CALOR</div>
                     {t.plan.calentamiento.map((w) => (
                       <div key={w.id} className="font-body" style={{ color: "#8B8698", fontSize: 11, marginBottom: 2 }}>• {w.nombre}{w.series && w.reps ? ` (${w.series}x${w.reps})` : ""}</div>
@@ -5910,7 +5910,7 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
                   </div>
                 )}
                 {t.plan.dias.map((d) => (
-                  <div key={d.id} style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 10 }}>
+                  <div key={d.id} style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 10 }}>
                     <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11, fontWeight: 700, marginBottom: 4 }}>{d.nombre}</div>
                     {d.bloques.map((b) => (
                       <div key={b.id} style={{ marginBottom: 4 }}>
@@ -5928,7 +5928,7 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
               <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
                 <div className="font-body" style={{ fontSize: 9, color: "#6B6678" }}>Elegí a quién y cómo: <b style={{ color: "#FF6B35" }}>Principal</b> reemplaza su plan actual (podés deshacerlo); <b style={{ color: "#7DD6C0" }}>Extra</b> la suma como rutina extra sin tocar la principal.</div>
                 {alumnos.map((a) => (
-                  <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8 }}>
+                  <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8 }}>
                     <Avatar text={a.foto} foto={a.fotoPerfil} size={22} />
                     <span className="font-body" style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nombre}</span>
                     <button onClick={() => { onAsignar(a.id, t.id); setTargetOpen(null); }} className="font-body" style={{ flexShrink: 0, background: "rgba(255,107,53,0.12)", border: "1px solid #FF6B35", borderRadius: 6, color: "#FF6B35", fontWeight: 700, fontSize: 10, padding: "5px 9px", cursor: "pointer" }}>Principal</button>
@@ -5970,11 +5970,11 @@ function NuevoEjercicioForm({ onCrear, onCancelar, gruposMuscularesPersonalizado
   };
 
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #7DD6C0", borderRadius: 14, padding: 14, marginBottom: 4 }}>
+    <div style={{ background: "#111114", border: "1px solid #7DD6C0", borderRadius: 14, padding: 14, marginBottom: 4 }}>
       <div className="font-body" style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 700, marginBottom: 10 }}>Nuevo ejercicio</div>
       <div style={{ marginBottom: 10 }}>
         <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Nombre</div>
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Sentadilla con salto a caja" className="font-body" style={{ width: "100%", background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+        <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Sentadilla con salto a caja" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
       </div>
       <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 4 }}>Categoría</div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
@@ -5984,19 +5984,19 @@ function NuevoEjercicioForm({ onCrear, onCancelar, gruposMuscularesPersonalizado
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: creandoGrupo ? 6 : 10 }}>
         {[...GRUPOS_MUSCULARES, ...(gruposMuscularesPersonalizados || [])].map((g) => <Pill key={g} active={grupoMuscular === g} onClick={() => setGrupoMuscular(grupoMuscular === g ? "" : g)} activeColor="#5AA0E6">{g}</Pill>)}
         {onAgregarGrupoMuscularPersonalizado && (
-          <button onClick={() => setCreandoGrupo(!creandoGrupo)} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px dashed #8B8698", borderRadius: 999, color: "#8B8698", fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>+ Nuevo</button>
+          <button onClick={() => setCreandoGrupo(!creandoGrupo)} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px dashed #8B8698", borderRadius: 999, color: "#8B8698", fontWeight: 700, fontSize: 9, padding: "4px 9px", cursor: "pointer" }}>+ Nuevo</button>
         )}
       </div>
       {creandoGrupo && (
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-          <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Ej: Isquiotibiales" className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
+          <input value={nombreGrupoNuevo} onChange={(e) => setNombreGrupoNuevo(e.target.value)} placeholder="Ej: Isquiotibiales" className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
           <button onClick={crearGrupoNuevo} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 12px", cursor: "pointer", fontSize: 11 }}>Crear</button>
         </div>
       )}
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <div style={{ flex: 1 }}>
           <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Material</div>
-          <input value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Ej: Mancuernas" className="font-body" style={{ width: "100%", background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+          <input value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Ej: Mancuernas" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
         </div>
         <div style={{ flex: 1 }}>
           <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Dificultad</div>
@@ -6008,18 +6008,18 @@ function NuevoEjercicioForm({ onCrear, onCancelar, gruposMuscularesPersonalizado
       <div style={{ marginBottom: 12 }}>
         <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Link del video (opcional — si lo dejás vacío, no se le muestra ningún video al alumno)</div>
         <div style={{ display: "flex", gap: 6 }}>
-          <input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, minWidth: 0, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
+          <input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, minWidth: 0, background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
           {video.trim() && (
             <>
-              <button onClick={() => window.open(video.trim(), "_blank")} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px solid #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: "0 12px", cursor: "pointer" }}>▶ Ver</button>
-              <button onClick={() => setVideo("")} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>
+              <button onClick={() => window.open(video.trim(), "_blank")} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px solid #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: "0 12px", cursor: "pointer" }}>▶ Ver</button>
+              <button onClick={() => setVideo("")} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>
             </>
           )}
         </div>
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
-        <button onClick={crear} disabled={!nombre.trim()} className="font-body" style={{ flex: 1, background: nombre.trim() ? "#7DD6C0" : "#3A3646", border: "none", borderRadius: 8, color: nombre.trim() ? "#0B2A2E" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Guardar</button>
+        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "transparent", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Cancelar</button>
+        <button onClick={crear} disabled={!nombre.trim()} className="font-body" style={{ flex: 1, background: nombre.trim() ? "#7DD6C0" : "#2E2E35", border: "none", borderRadius: 8, color: nombre.trim() ? "#0B2A2E" : "#8B8698", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>Guardar</button>
       </div>
     </div>
   );
@@ -6047,7 +6047,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
     <div>
       <TopBar title="Ejercicios" subtitle={`${EXERCISES.filter((e) => !EJERCICIOS_OCULTOS_SET.has(e.id)).length} en la biblioteca`} />
       <div style={{ padding: "0 20px 10px" }}>
-        <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar (ej: press de pecho, estocada)" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 13, boxSizing: "border-box" }} />
+        <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar (ej: press de pecho, estocada)" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 13, boxSizing: "border-box" }} />
       </div>
       <div style={{ display: "flex", gap: 8, padding: "0 20px 8px", overflowX: "auto" }}>
         <Pill active={filtro === "★ Favoritos"} onClick={() => setFiltro(filtro === "★ Favoritos" ? "Todos" : "★ Favoritos")} activeColor="#FFC94A">★ Favoritos</Pill>
@@ -6071,7 +6071,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
           const esBusqueda = !videoEf;
           const editando = editandoId === e.id;
           return (
-            <div key={e.id} style={{ background: "#1C1A24", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%" }}>
+            <div key={e.id} style={{ background: "#111114", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <button onClick={() => openVideo(videoParaVer(e))} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", gap: 10, alignItems: "center", flex: 1, textAlign: "left" }}>
                   <div style={{ width: 34, height: 34, borderRadius: 8, background: `${e.color}22`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{e.emoji}</div>
@@ -6081,11 +6081,11 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
                   </div>
                 </button>
                 <button onClick={() => { setEditandoId(editando ? null : e.id); setValorEdicion(!esBusqueda ? videoEf : ""); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: editando ? "#7DD6C0" : "#8B8698", flexShrink: 0 }}>✏️</button>
-                <button onClick={() => onToggleFav(e.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: FAVORITOS_SET.has(e.id) ? "#FFC94A" : "#3A3646", flexShrink: 0 }}>★</button>
+                <button onClick={() => onToggleFav(e.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: FAVORITOS_SET.has(e.id) ? "#FFC94A" : "#2E2E35", flexShrink: 0 }}>★</button>
                 <button onClick={() => { if (window.confirm(`¿Eliminar "${e.nombre}" de la biblioteca? Esta acción no se puede deshacer.`)) onEliminarExercise(e.id); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#E85D5D", flexShrink: 0, padding: "0 2px" }}>✕</button>
               </div>
               {editando && (
-                <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #322E3D" }}>
+                <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #26262C" }}>
                   {esBusqueda ? (
                     <div className="font-body" style={{ fontSize: 10, color: "#FF6B35", fontWeight: 700, marginBottom: 6, background: "rgba(255,107,53,0.1)", border: "1px solid #FF6B35", borderRadius: 6, padding: "5px 8px" }}>⚠ Este ejercicio no tiene link cargado</div>
                   ) : (
@@ -6096,8 +6096,8 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
                     <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(e.nombre + " técnica")}`} target="_blank" rel="noopener noreferrer" className="font-body" style={{ fontSize: 9, color: "#7DD6C0", fontWeight: 700, textDecoration: "none", flexShrink: 0, marginLeft: 8 }}>🔍 Buscar en YouTube</a>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <input value={valorEdicion} onChange={(ev) => setValorEdicion(ev.target.value)} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
-                    {valorEdicion && <button onClick={() => setValorEdicion("")} className="font-body" style={{ flexShrink: 0, background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
+                    <input value={valorEdicion} onChange={(ev) => setValorEdicion(ev.target.value)} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
+                    {valorEdicion && <button onClick={() => setValorEdicion("")} className="font-body" style={{ flexShrink: 0, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
                     <button onClick={() => { onEditVideo(e.id, valorEdicion.trim()); setEditandoId(null); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 12px", cursor: "pointer", fontSize: 11 }}>Guardar</button>
                   </div>
                 </div>
@@ -6106,7 +6106,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
           );
         })}
         {listaCompleta.length > limite && (
-          <button onClick={() => setLimite((l) => l + 60)} className="font-body" style={{ background: "#1C1A24", border: "1px dashed #322E3D", borderRadius: 12, color: "#7DD6C0", fontWeight: 700, fontSize: 12, padding: 12, cursor: "pointer" }}>
+          <button onClick={() => setLimite((l) => l + 60)} className="font-body" style={{ background: "#111114", border: "1px dashed #26262C", borderRadius: 12, color: "#7DD6C0", fontWeight: 700, fontSize: 12, padding: 12, cursor: "pointer" }}>
             Mostrar {Math.min(60, listaCompleta.length - limite)} más ({listaCompleta.length - limite} restantes)
           </button>
         )}
@@ -6159,7 +6159,7 @@ function EscalaSelector({ value, onChange, color = "#FF6B35" }) {
     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
         <div key={n} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, width: 26 }}>
-          <button onClick={() => onChange(n)} className="font-display" style={{ width: 26, height: 26, borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer", border: value === n ? `1px solid ${color}` : "1px solid #322E3D", background: value === n ? color : "#26232F", color: value === n ? "#121017" : "#8B8698" }}>{n}</button>
+          <button onClick={() => onChange(n)} className="font-display" style={{ width: 26, height: 26, borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: "pointer", border: value === n ? `1px solid ${color}` : "1px solid #26262C", background: value === n ? color : "#1D1D22", color: value === n ? "#000000" : "#8B8698" }}>{n}</button>
           {n === 1 && <span className="font-body" style={{ fontSize: 8, color: "#6B6678", whiteSpace: "nowrap" }}>más bajo</span>}
           {n === 10 && <span className="font-body" style={{ fontSize: 8, color: "#6B6678", whiteSpace: "nowrap" }}>más alto</span>}
         </div>
@@ -6173,7 +6173,7 @@ function EncuestaSemanalModal({ onSubmit, onClose }) {
   const set = (k) => (v) => setD((p) => ({ ...p, [k]: v }));
   return (
     <div style={{ position: "absolute", inset: 0, background: "rgba(11,10,15,0.92)", zIndex: 10, display: "flex", alignItems: "flex-end" }}>
-      <div style={{ width: "100%", background: "#121017", borderTop: "1px solid #322E3D", borderRadius: "20px 20px 0 0", padding: 20, maxHeight: "88%", overflowY: "auto" }}>
+      <div style={{ width: "100%", background: "#000000", borderTop: "1px solid #26262C", borderRadius: "20px 20px 0 0", padding: 20, maxHeight: "88%", overflowY: "auto" }}>
         <div className="font-display" style={{ fontSize: 18, color: "#F4F1EA", fontWeight: 700, marginBottom: 2 }}>📋 Encuesta post-entrenamiento</div>
         <div className="font-body" style={{ fontSize: 11, color: "#8B8698", marginBottom: 16 }}>Contale a tu coach cómo veniste.</div>
         {[["fatiga", "Nivel de fatiga general"], ["sueno", "Calidad del sueño"], ["dolorMuscular", "Dolor muscular / molestias"], ["motivacion", "Motivación"]].map(([k, label]) => (
@@ -6183,7 +6183,7 @@ function EncuestaSemanalModal({ onSubmit, onClose }) {
           </div>
         ))}
         <div className="font-body" style={{ fontSize: 11, color: "#F4F1EA", marginBottom: 6 }}>Comentario (opcional)</div>
-        <textarea value={d.comentario} onChange={(e) => set("comentario")(e.target.value)} placeholder="Contale algo más si querés..." className="font-body" style={{ width: "100%", minHeight: 60, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: 10, fontSize: 12, marginBottom: 16, boxSizing: "border-box" }} />
+        <textarea value={d.comentario} onChange={(e) => set("comentario")(e.target.value)} placeholder="Contale algo más si querés..." className="font-body" style={{ width: "100%", minHeight: 60, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: 10, fontSize: 12, marginBottom: 16, boxSizing: "border-box" }} />
         <button onClick={() => onSubmit(d)} className="font-body" style={{ width: "100%", background: "#7DD6C0", border: "none", borderRadius: 12, color: "#0B2A2E", fontWeight: 700, fontSize: 14, padding: "13px 0", cursor: "pointer" }}>Enviar encuesta</button>
         <button onClick={onClose} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#8B8698", fontSize: 11, padding: "10px 0", cursor: "pointer" }}>Responder más tarde</button>
       </div>
@@ -6235,7 +6235,7 @@ const ANDARIVELES_LARGADA = [{ gorra: "#7DD6C0" }, { gorra: "#FF6B35", vos: true
 function EscenaLargada({ largaron }) {
   const H = 92;
   return (
-    <svg viewBox={`0 0 290 ${ANDARIVELES_LARGADA.length * H + 8}`} style={{ width: "100%", maxWidth: 420, display: "block", borderRadius: 16, background: "#14121B", border: "1px solid #322E3D" }} aria-hidden="true">
+    <svg viewBox={`0 0 290 ${ANDARIVELES_LARGADA.length * H + 8}`} style={{ width: "100%", maxWidth: 420, display: "block", borderRadius: 16, background: "#14121B", border: "1px solid #26262C" }} aria-hidden="true">
       <style>{`
         .tb-nad { transform-box: fill-box; transform-origin: 40% 60%; }
         .tb-larga .tb-nad { animation: tbZambullida 1.05s cubic-bezier(.3,.6,.4,1) forwards; }
@@ -6265,7 +6265,7 @@ function EscenaLargada({ largaron }) {
           return (
             <g key={i}>
               {/* borde de la pileta y partidor */}
-              <rect x="0" y={sup} width="72" height={H - 58} fill="#26232F" />
+              <rect x="0" y={sup} width="72" height={H - 58} fill="#1D1D22" />
               <rect x="50" y={y + 46} width="9" height={12} fill="#4A4558" />
               <path d={`M36 ${y + 43} L72 ${y + 47} L72 ${y + 50} L36 ${y + 48} Z`} fill="#6B6678" />
               <text x="6" y={sup + 22} fill="#8B8698" fontSize="11" fontFamily="Oswald, sans-serif">{i + 1}</text>
@@ -6285,7 +6285,7 @@ function EscenaLargada({ largaron }) {
                   <path d={`M70.6 ${y + 45.6} L73.4 ${y + 47.6}`} stroke={PIEL_LARGADA} strokeWidth="3" />
                   <circle cx="72.6" cy={y + 35.2} r="4.3" fill={PIEL_LARGADA} stroke="none" />
                   <path d={`M68.4 ${y + 34} A4.5 4.5 0 0 1 76.7 ${y + 33.4} Z`} fill={a.gorra} stroke="none" />
-                  <circle cx="75.8" cy={y + 36.2} r="1.3" fill="#121017" stroke="none" />
+                  <circle cx="75.8" cy={y + 36.2} r="1.3" fill="#000000" stroke="none" />
                 </g>
                 {/* en el aire: cuerpo estirado en flecha, brazos adelante tapando las orejas */}
                 <g className="tb-estirado" strokeLinecap="round" fill="none">
@@ -6295,7 +6295,7 @@ function EscenaLargada({ largaron }) {
                   <path d={`M62 ${y + 30} L86 ${y + 29}`} stroke={PIEL_LARGADA} strokeWidth="3.6" />
                   <circle cx="68" cy={y + 31.4} r="4.4" fill={PIEL_LARGADA} />
                   <path d={`M63.8 ${y + 30.4} A4.6 4.6 0 0 1 72.2 ${y + 29.6} Z`} fill={a.gorra} />
-                  <circle cx="71.4" cy={y + 31.8} r="1.3" fill="#121017" />
+                  <circle cx="71.4" cy={y + 31.8} r="1.3" fill="#000000" />
                 </g>
               </g>
               {/* agua: va encima del nadador para que se vea cómo entra */}
@@ -6369,7 +6369,7 @@ function RankingLargada({ ranking, yoId, max = 5, titulo = `🏆 RANKING DE ${no
     );
   };
   return (
-    <div style={{ width: "100%", maxWidth: yoId ? 320 : "none", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10, boxSizing: "border-box" }}>
+    <div style={{ width: "100%", maxWidth: yoId ? 320 : "none", background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10, boxSizing: "border-box" }}>
       {ganador && <div className="font-body" style={{ fontSize: 11.5, color: "#FFC94A", fontWeight: 700, padding: "6px 8px", marginBottom: 6, borderRadius: 8, background: "rgba(255,201,74,0.10)", textAlign: "left" }}>👑 Ganó {nombreDeMes(ganador.mes)}: {ganador.id === yoId ? "¡Vos!" : nombreCorto(ganador.nombre)} · {ganador.mejor} ms</div>}
       {titulo && <div className="font-body" style={{ fontSize: 10, color: "#FF6B35", fontWeight: 700, marginBottom: 4, textAlign: "left", letterSpacing: "0.04em" }}>{titulo}</div>}
       {ranking.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, padding: "4px 8px", textAlign: "left" }}>Este mes todavía nadie jugó: el ranking arrancó de 0.</div>}
@@ -6438,7 +6438,7 @@ function JuegoLargada({ reacciones, onGuardar, onClose, ranking, yoId, ganador }
     }
   };
   const nivel = (r) => (r <= 200 ? "¡Explosivo!" : r <= 250 ? "Muy rápido" : r <= 320 ? "Bien" : "Podés mejorar: probá otra");
-  const fondo = fase === "ya" ? "#33D6A6" : fase === "falsa" ? "#E85D5D" : fase === "marcas" ? "#1A1417" : "#121017";
+  const fondo = fase === "ya" ? "#33D6A6" : fase === "falsa" ? "#E85D5D" : fase === "marcas" ? "#1A1417" : "#000000";
   const oscuro = fase === "ya" || fase === "falsa";
   const btn = (bg, color) => ({ background: bg, color, border: "none", borderRadius: 14, fontWeight: 700, fontSize: 16, padding: "14px 28px", cursor: "pointer", minWidth: 200 });
 
@@ -6453,7 +6453,7 @@ function JuegoLargada({ reacciones, onGuardar, onClose, ranking, yoId, ganador }
         <div className="font-body" style={{ color: "#7DD6C0", fontSize: 13, fontWeight: 700, marginTop: 2 }}>Activación neuromuscular</div>
         <div className="font-body" style={{ color: "#8B8698", fontSize: 14, lineHeight: 1.5, maxWidth: 300, margin: "16px 0 18px" }}>Tocá <b style={{ color: "#F4F1EA" }}>Empezar</b> y esperá. Cuando suene el pitido y los nadadores se tiren al agua, tocá lo más rápido que puedas. Si tocás antes, es salida en falso. Subí el volumen.</div>
         {mejor !== null && <div className="font-display" style={{ fontSize: 15, color: "#FFC94A", marginBottom: 14 }}>🏆 Tu mejor tiempo: {mejor} ms</div>}
-        <button onClick={empezar} className="font-display" style={btn("#FF6B35", "#121017")}>EMPEZAR</button>
+        <button onClick={empezar} className="font-display" style={btn("#FF6B35", "#000000")}>EMPEZAR</button>
         {(ranking?.length > 0 || ganador) && <div style={{ marginTop: 18, width: "100%", display: "flex", justifyContent: "center" }}><RankingLargada ranking={ranking} yoId={yoId} ganador={ganador} /></div>}
       </>)}
       {(fase === "marcas" || fase === "ya") && (<>
@@ -6470,14 +6470,14 @@ function JuegoLargada({ reacciones, onGuardar, onClose, ranking, yoId, ganador }
         {intentos.length > 1 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, marginTop: 14 }}>Esta sesión: {intentos.map((x) => `${x} ms`).join(" · ")} — promedio {Math.round(intentos.reduce((a, b) => a + b, 0) / intentos.length)} ms</div>}
         {ranking && ranking.length > 0 && <div style={{ marginTop: 16, width: "100%", display: "flex", justifyContent: "center" }}><RankingLargada ranking={ranking} yoId={yoId} max={3} /></div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
-          <button onClick={empezar} className="font-display" style={btn("#FF6B35", "#121017")}>OTRA VEZ</button>
-          <button onClick={() => { limpiar(); onClose(); }} className="font-body" style={btn("#26232F", "#F4F1EA")}>Terminar</button>
+          <button onClick={empezar} className="font-display" style={btn("#FF6B35", "#000000")}>OTRA VEZ</button>
+          <button onClick={() => { limpiar(); onClose(); }} className="font-body" style={btn("#1D1D22", "#F4F1EA")}>Terminar</button>
         </div>
       </>)}
       {fase === "falsa" && (<>
         <div className="font-display" style={{ fontSize: 38, fontWeight: 700 }}>¡SALIDA EN FALSO!</div>
         <div className="font-body" style={{ fontSize: 14, marginTop: 10, maxWidth: 280, lineHeight: 1.45 }}>{ms !== null ? `Tocaste a los ${ms} ms: es demasiado rápido, anticipaste la señal.` : "Tocaste antes del pitido. Esperá la señal."}</div>
-        <button onClick={empezar} className="font-display" style={{ ...btn("#121017", "#F4F1EA"), marginTop: 26 }}>OTRA VEZ</button>
+        <button onClick={empezar} className="font-display" style={{ ...btn("#000000", "#F4F1EA"), marginTop: 26 }}>OTRA VEZ</button>
       </>)}
     </div>
   ), document.body);
@@ -6494,7 +6494,7 @@ function EscenaRelevo({ x, brazada, salio, toco }) {
   const pared = 268, xi = 18 + (pared - 30 - 18) * x;
   const brazoA = Math.sin(brazada) * 9, brazoB = -brazoA;
   return (
-    <svg viewBox="0 0 300 120" style={{ width: "100%", maxWidth: 420, display: "block", borderRadius: 16, background: "#0E3B4F", border: "1px solid #322E3D" }} aria-hidden="true">
+    <svg viewBox="0 0 300 120" style={{ width: "100%", maxWidth: 420, display: "block", borderRadius: 16, background: "#0E3B4F", border: "1px solid #26262C" }} aria-hidden="true">
       <rect x="0" y="0" width="300" height="12" fill="#14121B" />
       <rect x="0" y="108" width="300" height="12" fill="#14121B" />
       {[12, 108].map((y) => <line key={y} x1="0" y1={y} x2={pared} y2={y} stroke="#FFC94A" strokeWidth="3" strokeDasharray="6 4" />)}
@@ -6570,7 +6570,7 @@ function JuegoRelevo({ relevos, onGuardar, onClose, ranking, yoId, ganador }) {
   const fmt = (r) => `${r > 0 ? "+" : ""}${r} ms`;
 
   return createPortal((
-    <div onPointerDown={toque} style={{ position: "fixed", inset: 0, zIndex: 700, background: fase === "dq" ? "#E85D5D" : "#121017", color: fase === "dq" ? "#0B2A2E" : "#F4F1EA", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24, touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none", overflowY: "auto" }}>
+    <div onPointerDown={toque} style={{ position: "fixed", inset: 0, zIndex: 700, background: fase === "dq" ? "#E85D5D" : "#000000", color: fase === "dq" ? "#0B2A2E" : "#F4F1EA", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24, touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none", overflowY: "auto" }}>
       {fase !== "nadando" && (
         <button onClick={() => { limpiar(); onClose(); }} className="font-body" style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top, 0px))", right: 16, background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 999, color: "inherit", width: 36, height: 36, fontSize: 16, cursor: "pointer" }}>✕</button>
       )}
@@ -6580,7 +6580,7 @@ function JuegoRelevo({ relevos, onGuardar, onClose, ranking, yoId, ganador }) {
         <div className="font-body" style={{ color: "#7DD6C0", fontSize: 13, fontWeight: 700, marginTop: 2 }}>Anticipación · activación neuromuscular</div>
         <div className="font-body" style={{ color: "#8B8698", fontSize: 14, lineHeight: 1.5, maxWidth: 310, margin: "16px 0 18px" }}>Tu compañero llega nadando a la pared. Tocá la pantalla para salir <b style={{ color: "#F4F1EA" }}>justo cuando toca</b>. No hay pitido: tenés que calcularlo. Si salís antes, te descalifican.</div>
         {mejor !== null && <div className="font-display" style={{ fontSize: 15, color: "#FFC94A", marginBottom: 14 }}>🏆 Tu mejor relevo: {mejor} ms del toque</div>}
-        <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={btn("#FF6B35", "#121017")}>EMPEZAR</button>
+        <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={btn("#FF6B35", "#000000")}>EMPEZAR</button>
         {(ranking?.length > 0 || ganador) && <div style={{ marginTop: 18, width: "100%", display: "flex", justifyContent: "center" }}><RankingLargada ranking={ranking} yoId={yoId} ganador={ganador} /></div>}
       </>)}
       {fase === "nadando" && (<>
@@ -6597,14 +6597,14 @@ function JuegoRelevo({ relevos, onGuardar, onClose, ranking, yoId, ganador }) {
         {intentos.length > 1 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, marginTop: 14 }}>Esta sesión: {intentos.map(fmt).join(" · ")}</div>}
         {ranking && ranking.length > 0 && <div style={{ marginTop: 16, width: "100%", display: "flex", justifyContent: "center" }}><RankingLargada ranking={ranking} yoId={yoId} max={3} /></div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
-          <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={btn("#FF6B35", "#121017")}>OTRA VEZ</button>
-          <button onClick={() => { limpiar(); onClose(); }} className="font-body" style={btn("#26232F", "#F4F1EA")}>Terminar</button>
+          <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={btn("#FF6B35", "#000000")}>OTRA VEZ</button>
+          <button onClick={() => { limpiar(); onClose(); }} className="font-body" style={btn("#1D1D22", "#F4F1EA")}>Terminar</button>
         </div>
       </>)}
       {fase === "dq" && (<>
         <div className="font-display" style={{ fontSize: 38, fontWeight: 700 }}>¡DESCALIFICADO!</div>
         <div className="font-body" style={{ fontSize: 14, marginTop: 10, maxWidth: 280, lineHeight: 1.45 }}>Saliste {Math.abs(ms)} ms antes de que tu compañero tocara la pared. Esperá el toque.</div>
-        <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={{ ...btn("#121017", "#F4F1EA"), marginTop: 26 }}>OTRA VEZ</button>
+        <button onClick={(e) => { e.stopPropagation(); empezar(); }} className="font-display" style={{ ...btn("#000000", "#F4F1EA"), marginTop: 26 }}>OTRA VEZ</button>
       </>)}
     </div>
   ), document.body);
@@ -6654,21 +6654,21 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
             <div className="font-body" style={{ fontSize: 10, color: "#FFC94A", fontWeight: 700, marginBottom: 4 }}>📣 MENSAJE DE TU COACH</div>
             <div className="font-body" style={{ fontSize: 13, color: "#F4F1EA", lineHeight: 1.45, whiteSpace: "pre-wrap" }}>{alumno.avisoCoach}</div>
             {onMarcarAvisoVisto && (
-              <button onClick={onMarcarAvisoVisto} className="font-body" style={{ marginTop: 10, background: "#FFC94A", color: "#121017", border: "none", borderRadius: 999, fontWeight: 700, fontSize: 12, padding: "7px 16px", cursor: "pointer" }}>✓ Entendido</button>
+              <button onClick={onMarcarAvisoVisto} className="font-body" style={{ marginTop: 10, background: "#FFC94A", color: "#000000", border: "none", borderRadius: 999, fontWeight: 700, fontSize: 12, padding: "7px 16px", cursor: "pointer" }}>✓ Entendido</button>
             )}
           </div>
         )}
         {primerDia ? (
-          <div style={{ background: "linear-gradient(135deg, #1C1A24, #26232F)", border: "1px solid #322E3D", borderRadius: 18, padding: 18 }}>
+          <div style={{ background: "linear-gradient(135deg, #111114, #1D1D22)", border: "1px solid #26262C", borderRadius: 18, padding: 18 }}>
             <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 700 }}>{alumno.plan.dias.length} DÍA{alumno.plan.dias.length !== 1 ? "S" : ""} EN TU PLAN</div>
             <div className="font-display" style={{ fontSize: 20, color: "#F4F1EA", fontWeight: 600, marginTop: 4 }}>{primerDia.nombre}</div>
             <div className="font-body" style={{ fontSize: 12, color: "#8B8698", marginTop: 4 }}>{total} ejercicios · {alumno.plan.calentamiento.length} de entrada en calor</div>
-            <button onClick={() => { if (onMarcarAvisoVisto && alumno.avisoCoach && alumno.avisoCoach.trim() && alumno.avisoCoach !== alumno.avisoVistoTexto) onMarcarAvisoVisto(); goEntrenar(); }} className="font-body pulse" style={{ marginTop: 14, width: "100%", background: "#FF6B35", color: "#121017", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Icono n="play" size={15} color="#121017" />Empezar entrenamiento</button>
+            <button onClick={() => { if (onMarcarAvisoVisto && alumno.avisoCoach && alumno.avisoCoach.trim() && alumno.avisoCoach !== alumno.avisoVistoTexto) onMarcarAvisoVisto(); goEntrenar(); }} className="font-body pulse" style={{ marginTop: 14, width: "100%", background: "#FF6B35", color: "#000000", border: "none", borderRadius: 12, padding: "12px 0", fontWeight: 700, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Icono n="play" size={15} color="#000000" />Empezar entrenamiento</button>
           </div>
         ) : <div className="font-body" style={{ color: "#8B8698", fontSize: 13, textAlign: "center", padding: "30px 0" }}>Tu entrenador todavía no te asignó un plan.</div>}
         <div style={{ height: 14 }} />
         {/* Check-in diario de ánimo — tu coach lo ve para saber cómo venís */}
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 16, marginBottom: 14 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 16, marginBottom: 14 }}>
           {checkinHoy ? (
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ fontSize: 26 }}>{checkinHoy.valor >= 8 ? "🔥" : checkinHoy.valor >= 6 ? "🙂" : checkinHoy.valor >= 4 ? "😐" : "😔"}</span>
@@ -6694,7 +6694,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
         {/* Juegos y Biomecánica en vivo: dos accesos chicos, uno al lado del otro */}
         <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
           {(onGuardarReaccion || onGuardarRelevo) && (
-            <button onClick={() => setMenuJuegos(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
+            <button onClick={() => setMenuJuegos(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
               <IconoCaja n="juegos" color="#AA6EE6" />
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Juegos</span>
@@ -6702,7 +6702,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
               </span>
             </button>
           )}
-          <button onClick={() => setVivo(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
+          <button onClick={() => setVivo(true)} className="font-body" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
             <IconoCaja n="envivo" color="#7DD6C0" />
             <span style={{ minWidth: 0 }}>
               <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Biomecánica</span>
@@ -6712,16 +6712,16 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
         </div>
         {menuJuegos && createPortal((
           <div onClick={() => setMenuJuegos(false)} style={{ position: "fixed", inset: 0, zIndex: 690, background: "rgba(10,9,14,0.88)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 380, background: "#121017", border: "1px solid #322E3D", borderRadius: 18, padding: 18, boxSizing: "border-box" }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 380, background: "#000000", border: "1px solid #26262C", borderRadius: 18, padding: 18, boxSizing: "border-box" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                 <span className="font-display" style={{ color: "#F4F1EA", fontSize: 20, fontWeight: 700 }}>🎮 Juegos de activación</span>
-                <button onClick={() => setMenuJuegos(false)} className="font-body" style={{ background: "#26232F", border: "none", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 14, cursor: "pointer" }}>✕</button>
+                <button onClick={() => setMenuJuegos(false)} className="font-body" style={{ background: "#1D1D22", border: "none", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 14, cursor: "pointer" }}>✕</button>
               </div>
               {[
                 onGuardarReaccion && { id: "largada", icono: "⚡", titulo: "LARGADA", sub: "Reacción: salí con el pitido", color: "#FF6B35", mejor: (alumno.reacciones || []).length ? Math.min(...alumno.reacciones.map((r) => r.ms)) : null, ganador: ganadorReaccion, abrir: () => setJuego(true) },
                 onGuardarRelevo && { id: "relevo", icono: "🔄", titulo: "RELEVO", sub: "Anticipación: salí justo cuando toca la pared", color: "#7DD6C0", mejor: (alumno.relevos || []).length ? Math.min(...alumno.relevos.map((r) => Math.abs(r.ms))) : null, ganador: ganadorRelevo, abrir: () => setRelevo(true) },
               ].filter(Boolean).map((j) => (
-                <button key={j.id} onClick={() => { setMenuJuegos(false); j.abrir(); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "#1C1A24", border: `1px solid ${j.color}`, borderRadius: 14, padding: "14px 16px", marginBottom: 10, cursor: "pointer", textAlign: "left" }}>
+                <button key={j.id} onClick={() => { setMenuJuegos(false); j.abrir(); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "#111114", border: `1px solid ${j.color}`, borderRadius: 14, padding: "14px 16px", marginBottom: 10, cursor: "pointer", textAlign: "left" }}>
                   <span style={{ fontSize: 30 }}>{j.icono}</span>
                   <span style={{ flex: 1 }}>
                     <span className="font-display" style={{ display: "block", color: "#F4F1EA", fontSize: 17, fontWeight: 700 }}>{j.titulo}</span>
@@ -6782,9 +6782,9 @@ function TabataRunner({ tabata, onDone }) {
       <div className="font-display" style={{ color: fase === "trabajo" ? "#FF6B35" : "#7DD6C0", fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{fase === "trabajo" ? "TRABAJO" : "DESCANSO"}</div>
       <div className="font-display" style={{ color: "#F4F1EA", fontSize: 48, fontWeight: 700 }}>{segundos}s</div>
       {!running ? (
-        <button onClick={() => setRunning(true)} className="font-body" style={{ marginTop: 14, width: "100%", background: "#FF6B35", border: "none", borderRadius: 12, color: "#121017", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer" }}>▶ Iniciar</button>
+        <button onClick={() => setRunning(true)} className="font-body" style={{ marginTop: 14, width: "100%", background: "#FF6B35", border: "none", borderRadius: 12, color: "#000000", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer" }}>▶ Iniciar</button>
       ) : (
-        <button onClick={() => setRunning(false)} className="font-body" style={{ marginTop: 14, width: "100%", background: "none", border: "1px solid #322E3D", borderRadius: 12, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "10px 0", cursor: "pointer" }}>Pausar</button>
+        <button onClick={() => setRunning(false)} className="font-body" style={{ marginTop: 14, width: "100%", background: "none", border: "1px solid #26262C", borderRadius: 12, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "10px 0", cursor: "pointer" }}>Pausar</button>
       )}
     </div>
   );
@@ -6860,7 +6860,7 @@ function MiRMInline({ nombre, conPct, rmActual, onGuardar }) {
   if (abierto) return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
       <span className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700, flex: 1, minWidth: 0 }}>Tu RM de {base}</span>
-      <input autoFocus value={valor} onChange={(e) => setValor(e.target.value)} onKeyDown={(e) => e.key === "Enter" && guardar()} placeholder={rmActual ? kg(rmActual) : "kg"} inputMode="decimal" className="font-body" style={{ width: 70, background: "#151319", border: "1px solid #7DD6C0", borderRadius: 8, color: "#F4F1EA", fontSize: 15, fontWeight: 800, padding: "7px 8px", textAlign: "center" }} />
+      <input autoFocus value={valor} onChange={(e) => setValor(e.target.value)} onKeyDown={(e) => e.key === "Enter" && guardar()} placeholder={rmActual ? kg(rmActual) : "kg"} inputMode="decimal" className="font-body" style={{ width: 70, background: "#000000", border: "1px solid #7DD6C0", borderRadius: 8, color: "#F4F1EA", fontSize: 15, fontWeight: 800, padding: "7px 8px", textAlign: "center" }} />
       <button onClick={guardar} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 800, fontSize: 12, padding: "9px 12px", cursor: "pointer" }}>Guardar</button>
     </div>
   );
@@ -6898,7 +6898,7 @@ function BloquesSerie({ obj, pres, sug, apx }) {
       <div style={{ color: "#F4F1EA", fontSize: 15, fontWeight: 800, textAlign: "center" }}>{m[1]} {m[1] === "1" ? "serie" : "series"}{sinReps ? ` × ${repsL.join("-")}` : ""}</div>
       <div style={{ display: "flex", flexWrap: "nowrap", justifyContent: "center", gap: n >= 5 ? 3 : 5, marginTop: 5 }}>
         {bloques.map((b, k) => (
-          <div key={k} style={{ flex: bloques.length > 1 ? "1 1 0" : "0 0 auto", minWidth: 0, maxWidth: 120, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, padding: n >= 5 ? "5px 2px" : "6px 6px", borderRadius: n >= 5 ? 8 : 10, background: "#151319", border: "1px solid #322E3D" }}>
+          <div key={k} style={{ flex: bloques.length > 1 ? "1 1 0" : "0 0 auto", minWidth: 0, maxWidth: 120, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, padding: n >= 5 ? "5px 2px" : "6px 6px", borderRadius: n >= 5 ? 8 : 10, background: "#000000", border: "1px solid #26262C" }}>
             {bloques.some((x) => x.veces > 1) && <span style={{ color: "#F4F1EA", fontSize: fr, fontWeight: 800, whiteSpace: "nowrap" }}>{b.veces} {b.veces === 1 ? "serie" : "series"}</span>}
             {b.reps && <span style={{ color: "#F4F1EA", fontSize: fr, fontWeight: 800, whiteSpace: "nowrap" }}>{b.reps}</span>}
             <span style={{ color: "#7DD6C0", fontSize: fv, fontWeight: 800, whiteSpace: "nowrap" }}>{b.pct}</span>
@@ -6930,10 +6930,10 @@ function TablaSerie({ obj, pres, sug, apx, grande }) {
   // Si algún peso o % es largo (ej. «182,5 kg» con «97,5%»), la letra baja un poco para que no se pisen.
   const largo = filas.some(([, pc, kg]) => String(kg).length > 8 || String(pc).length > 4);
   const fs = grande ? (largo ? 16 : 19) : (largo ? 14 : 15), hs = grande ? 10 : 9;
-  const cab = { color: "#6B6678", fontSize: hs, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", paddingBottom: 3, paddingRight: 8, borderBottom: "1px solid #26232F" };
-  const celda = (c, k) => ({ fontSize: fs, fontWeight: 800, color: c, padding: "4px 8px 4px 0", borderTop: k ? "1px solid #1F1C27" : "none", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
+  const cab = { color: "#6B6678", fontSize: hs, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", paddingBottom: 3, paddingRight: 8, borderBottom: "1px solid #1D1D22" };
+  const celda = (c, k) => ({ fontSize: fs, fontWeight: 800, color: c, padding: "4px 8px 4px 0", borderTop: k ? "1px solid #18181C" : "none", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" });
   return (
-    <div className="font-body" style={{ display: "grid", gridTemplateColumns: cols, alignItems: "baseline", background: "#151319", border: "1px solid #26232F", borderRadius: 10, padding: grande ? "10px 14px" : "7px 10px", marginTop: 6 }}>
+    <div className="font-body" style={{ display: "grid", gridTemplateColumns: cols, alignItems: "baseline", background: "#000000", border: "1px solid #1D1D22", borderRadius: 10, padding: grande ? "10px 14px" : "7px 10px", marginTop: 6 }}>
       <span style={cab}>Series</span><span style={cab}>Reps</span>{conPct && <><span style={cab}>{/rir/i.test(pres) && !pcts.length ? "RIR" : "%"}</span><span style={cab}>Peso</span></>}
       {filas.map(([r, pc, kg], k) => (
         <React.Fragment key={k}>
@@ -7072,7 +7072,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
               <div key={i} style={{ position: "relative", flexShrink: 0 }}>
                 <Pill active={semana === i} onClick={() => setSemana(i)} activeColor="#7DD6C0">S{i + 1}</Pill>
                 {semanaRecomendada === i && (
-                  <div style={{ position: "absolute", top: -2, right: -2, width: 8, height: 8, borderRadius: "50%", background: "#FFC94A", border: "1.5px solid #121017", boxSizing: "border-box" }} />
+                  <div style={{ position: "absolute", top: -2, right: -2, width: 8, height: 8, borderRadius: "50%", background: "#FFC94A", border: "1.5px solid #000000", boxSizing: "border-box" }} />
                 )}
               </div>
             ))}
@@ -7088,7 +7088,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
           <div className="font-body" style={{ fontSize: 12.5, color: "#FF6B35", fontWeight: 800, letterSpacing: 0.8, marginBottom: 10, display: "flex", alignItems: "center", gap: 7 }}><Icono n="fuego" size={15} color="#FF6B35" />ENTRADA EN CALOR</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {planActivo.calentamiento.map((w) => (
-              <button key={w.id} onClick={() => linkCargado(w) && openVideo(linkCargado(w))} className="font-body" style={{ display: "flex", flexDirection: "column", width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: "9px 12px", cursor: w.video ? "pointer" : "default", textAlign: "left" }}>
+              <button key={w.id} onClick={() => linkCargado(w) && openVideo(linkCargado(w))} className="font-body" style={{ display: "flex", flexDirection: "column", width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: "9px 12px", cursor: w.video ? "pointer" : "default", textAlign: "left" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
                   <span style={{ color: "#F4F1EA", fontWeight: 600, fontSize: 12 }}>{w.nombre}{linkCargado(w) && <span style={{ color: "#7DD6C0" }}> ▶</span>}</span>
                   <span style={{ color: "#8B8698", fontSize: 11 }}>{w.series && w.reps ? `${w.series} x ${w.reps}` : (w.series || w.reps || "")}</span>
@@ -7105,7 +7105,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
           <div key={bloque.id}>
             {dias[diaIdx].bloques.length > 1 && (
               <div style={{ margin: bIdx === 0 ? "14px 0 12px" : "34px 0 12px" }}>
-                {bIdx > 0 && <div style={{ height: 1, background: "#322E3D", marginBottom: 18 }} />}
+                {bIdx > 0 && <div style={{ height: 1, background: "#26262C", marginBottom: 18 }} />}
                 <div className="font-body" style={{ color: "#7DD6C0", fontSize: 12.5, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", marginLeft: 2 }}>{bloque.nombre}</div>
               </div>
             )}
@@ -7121,7 +7121,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                   <div key={pe.id}>
                     {/* Tarjeta neutra: el rol va como etiqueta chiquita arriba (un puntito de color) y el
                         tick de «hecho» arriba a la derecha. Sin fondos de colores. */}
-                    <div onClick={() => setActiveId(pe.id)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 12px 10px", borderRadius: 12, cursor: "pointer", border: rolPE ? `${activeId === pe.id ? 2 : 1}px solid ${rolPE.color}${activeId === pe.id ? "" : "99"}` : activeId === pe.id ? "2px solid #FF6B35" : "1px solid #322E3D", boxShadow: activeId === pe.id ? `0 0 0 3px ${(rolPE ? rolPE.color : "#FF6B35")}22` : "none", background: "#1C1A24", boxSizing: "border-box", opacity: done && activeId !== pe.id ? 0.78 : 1 }}>
+                    <div onClick={() => setActiveId(pe.id)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 12px 10px", borderRadius: 12, cursor: "pointer", border: rolPE ? `${activeId === pe.id ? 2 : 1}px solid ${rolPE.color}${activeId === pe.id ? "" : "99"}` : activeId === pe.id ? "2px solid #FF6B35" : "1px solid #26262C", boxShadow: activeId === pe.id ? `0 0 0 3px ${(rolPE ? rolPE.color : "#FF6B35")}22` : "none", background: "#111114", boxSizing: "border-box", opacity: done && activeId !== pe.id ? 0.78 : 1 }}>
                       <div style={{ minWidth: 0, flex: 1, textAlign: "center" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 20 }}>
                           <span className="font-body" style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0, overflow: "hidden", marginRight: 8, color: "#8B8698", fontSize: 9.5, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase" }}>
@@ -7177,7 +7177,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
 
       {/* Tarjeta de detalle del ejercicio activo, estilo ficha grande */}
       <div style={{ padding: "0 26px" }}>
-        <div style={{ background: "linear-gradient(160deg, #1C1A24, #26232F)", border: "1px solid #322E3D", borderRadius: 20, padding: 20, marginBottom: 14 }}>
+        <div style={{ background: "linear-gradient(160deg, #111114, #1D1D22)", border: "1px solid #26262C", borderRadius: 20, padding: 20, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
             <div style={{ width: 56, height: 56, borderRadius: 16, background: `${iconoBg}22`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>{activePE.emoji || "🏋️"}</div>
             {linkCargado(activePE) && (
@@ -7200,7 +7200,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                     {pesosSug && pesosSug.length > 0 && <AvisoRedondeo rm={buscarRMBase(rmPesos, activePE.nombre)} pres={rmDeSemana(activePE, semana)} pesos={pesosSug} />}
                   </div>
                 ) : (
-                <div style={{ background: "#151319", border: "1px solid #26232F", borderRadius: 12, padding: "10px 14px" }}>
+                <div style={{ background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, padding: "10px 14px" }}>
                   <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>{maxSemanas > 1 ? `Objetivo — semana ${semana + 1}` : "Objetivo"}</div>
                   <div className="font-display" style={{ color: "#F4F1EA", fontSize: 19, fontWeight: 700 }}>{formatObjetivo(objetivo)}</div>
                 </div>
@@ -7244,19 +7244,19 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                   </div>
                 )}
                 <div style={{ display: "flex", gap: 8 }}>
-                  <div style={{ flex: 1, background: "#151319", border: "1px solid #26232F", borderRadius: 12, padding: "10px 14px" }}>
+                  <div style={{ flex: 1, background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, padding: "10px 14px" }}>
                     <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Descanso</div>
                     <div className="font-display" style={{ color: "#F4F1EA", fontSize: 16, fontWeight: 700 }}>{activePE.descanso || "—"}s</div>
                   </div>
                   {rmDeSemana(activePE, semana) && (
-                    <div style={{ flex: 1, background: "#151319", border: "1px solid #26232F", borderRadius: 12, padding: "10px 14px" }}>
+                    <div style={{ flex: 1, background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, padding: "10px 14px" }}>
                       <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>RM / RIR{maxSemanas > 1 ? ` — sem. ${semana + 1}` : ""}</div>
                       <div className="font-display" style={{ color: "#F4F1EA", fontSize: 16, fontWeight: 700 }}>{rmDeSemana(activePE, semana)}</div>
                     </div>
                   )}
                 </div>
                 {activePE.nota && (
-                  <div style={{ background: "#151319", border: "1px solid #26232F", borderRadius: 12, padding: "10px 14px" }}>
+                  <div style={{ background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, padding: "10px 14px" }}>
                     <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Indicación del coach</div>
                     <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13 }}>{activePE.nota}</div>
                   </div>
@@ -7264,12 +7264,12 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
               </div>
 
               {onUpdateKg && activePE.tipo !== "tabata" && (
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14, background: "#151319", border: "1px solid #26232F", borderRadius: 12, padding: "10px 14px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14, background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, padding: "10px 14px" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="font-body" style={{ color: "#7DD6C0", fontSize: 11, fontWeight: 700 }}>KG QUE USASTE</div>
                     <div className="font-body" style={{ color: "#6B6678", fontSize: 9.5, marginTop: 1 }}>El peso más alto de hoy. Lo ve tu coach y arma tu gráfico.</div>
                   </div>
-                  <input value={(notas[claveNota(activePE.id, semana)] || {}).kg || ""} onChange={(e) => onUpdateKg(activePE.id, activePE.nombre, e.target.value, claveNota(activePE.id, semana))} inputMode="decimal" placeholder="0" className="font-display" style={{ width: 78, background: "#1C1A24", border: "1px solid #7DD6C0", borderRadius: 10, color: "#F4F1EA", fontSize: 20, fontWeight: 600, textAlign: "center", padding: "6px 4px", boxSizing: "border-box" }} />
+                  <input value={(notas[claveNota(activePE.id, semana)] || {}).kg || ""} onChange={(e) => onUpdateKg(activePE.id, activePE.nombre, e.target.value, claveNota(activePE.id, semana))} inputMode="decimal" placeholder="0" className="font-display" style={{ width: 78, background: "#111114", border: "1px solid #7DD6C0", borderRadius: 10, color: "#F4F1EA", fontSize: 20, fontWeight: 600, textAlign: "center", padding: "6px 4px", boxSizing: "border-box" }} />
                   <span className="font-body" style={{ color: "#8B8698", fontSize: 12, fontWeight: 700 }}>kg</span>
                 </div>
               )}
@@ -7284,7 +7284,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                       onUpdateNota(activePE.id, activePE.nombre, nuevo, claveNota(activePE.id, semana));
                     }}
                     className="font-body"
-                    style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#7DD6C0", fontSize: 10, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
+                    style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 999, color: "#7DD6C0", fontSize: 10, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
                   >{frase}</button>
                 ))}
               </div>
@@ -7293,7 +7293,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                 onChange={(e) => onUpdateNota(activePE.id, activePE.nombre, e.target.value, claveNota(activePE.id, semana))}
                 placeholder="Ej: se sintió bien / me costó la última serie..."
                 className="font-body"
-                style={{ width: "100%", minHeight: 60, background: "#151319", border: "1px solid #26232F", borderRadius: 12, color: "#F4F1EA", padding: 12, fontSize: 13, boxSizing: "border-box", resize: "vertical" }}
+                style={{ width: "100%", minHeight: 60, background: "#000000", border: "1px solid #1D1D22", borderRadius: 12, color: "#F4F1EA", padding: 12, fontSize: 13, boxSizing: "border-box", resize: "vertical" }}
               />
               <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginTop: 4 }}>Tocá una opción para agregarla rápido, o escribí lo que quieras. Tu coach ve esto cuando finalizás el entrenamiento.</div>
               {(() => { const r = (notas[claveNota(activePE.id, semana)] || (semana === 0 ? notas[activePE.id] : null) || {}).respuesta; return r && r.texto ? (
@@ -7302,7 +7302,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
                   <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, lineHeight: 1.4, overflowWrap: "anywhere" }}>{r.texto}</div>
                 </div>) : null; })()}
 
-              <button onClick={() => setRestTimer(parseInt(activePE.descanso) || 90)} className="font-body" style={{ width: "100%", marginTop: 14, background: "#FF6B35", color: "#121017", border: "none", borderRadius: 14, padding: "14px 0", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
+              <button onClick={() => setRestTimer(parseInt(activePE.descanso) || 90)} className="font-body" style={{ width: "100%", marginTop: 14, background: "#FF6B35", color: "#000000", border: "none", borderRadius: 14, padding: "14px 0", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 {restTimer !== null ? `⏱ Descansando: ${restTimer}s` : "▶ Iniciar descanso"}
               </button>
             </>
@@ -7312,7 +7312,7 @@ function AthleteEntrenar({ alumno, onFinalizar, onUpdateNota, onUpdateKg, rolesP
 
       {/* Barra fija abajo de la pantalla — siempre visible mientras scrolleás la lista de
           ejercicios, para que nunca se pierda de vista cómo terminar el entrenamiento. */}
-      <div style={{ position: "sticky", bottom: 0, left: 0, right: 0, padding: "10px 20px calc(10px + env(safe-area-inset-bottom, 0px))", background: "linear-gradient(180deg, rgba(18,16,23,0) 0%, #121017 35%)", zIndex: 2 }}>
+      <div style={{ position: "sticky", bottom: 0, left: 0, right: 0, padding: "10px 20px calc(10px + env(safe-area-inset-bottom, 0px))", background: "linear-gradient(180deg, rgba(18,16,23,0) 0%, #000000 35%)", zIndex: 2 }}>
         <button onClick={() => onFinalizar(alumno.id)} className="font-body" style={{ width: "100%", background: "#33D6A6", border: "none", borderRadius: 14, color: "#0B2A2E", fontWeight: 800, fontSize: 14, padding: "14px 0", cursor: "pointer", boxShadow: "0 6px 20px rgba(51,214,166,0.35)" }}>
           ✓ Finalizar entrenamiento
         </button>
@@ -7336,7 +7336,7 @@ function FuerzaCalculadora() {
   const atajos = [50, 60, 70, 75, 80, 85, 90];
 
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
       <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 10 }}>CALCULADORA DE FUERZA</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
         <Pill active={modo === "rm"} onClick={() => setModo("rm")}>RM estimado</Pill>
@@ -7360,7 +7360,7 @@ function FuerzaCalculadora() {
           </div>
           <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 12 }}>
             {atajos.map((a) => (
-              <button key={a} onClick={() => setPorcentaje(String(a))} className="font-body" style={{ background: porcentaje === String(a) ? "#FF6B35" : "#26232F", border: "none", borderRadius: 999, color: porcentaje === String(a) ? "#121017" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "5px 10px", cursor: "pointer" }}>{a}%</button>
+              <button key={a} onClick={() => setPorcentaje(String(a))} className="font-body" style={{ background: porcentaje === String(a) ? "#FF6B35" : "#1D1D22", border: "none", borderRadius: 999, color: porcentaje === String(a) ? "#000000" : "#8B8698", fontWeight: 700, fontSize: 10, padding: "5px 10px", cursor: "pointer" }}>{a}%</button>
             ))}
           </div>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{porcentaje}% de {rmBase}kg:</div>
@@ -7382,7 +7382,7 @@ function HistorialBienestar({ checkins }) {
       {abierto && (
         <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflowY: "auto" }}>
           {[...checkins].reverse().map((c, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: "6px 10px" }}>
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: "6px 10px" }}>
               <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{mostrarFecha(c.fecha)}</span>
               <span className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{moodEmoji(c.valor)} {c.valor}/10</span>
             </div>
@@ -7415,7 +7415,7 @@ function CalendarioSesiones({ historialSesiones }) {
   }).filter(Boolean).length;
 
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 14, maxWidth: 260, marginLeft: "auto", marginRight: "auto" }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 14, maxWidth: 260, marginLeft: "auto", marginRight: "auto" }}>
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", marginBottom: 8 }}>
         <div className="font-body" style={{ fontSize: 10, color: "#8B8698", fontWeight: 600 }}>{MESES[mes].toUpperCase()} · {totalEsteMes} sesiones</div>
       </div>
@@ -7446,7 +7446,7 @@ function CompetitionCountdown({ competencias }) {
   const futuras = (competencias || []).filter((c) => c.fecha).map((c) => ({ ...c, dias: Math.ceil((new Date(c.fecha + "T00:00:00") - hoy) / (1000 * 60 * 60 * 24)) })).filter((c) => c.dias >= 0).sort((a, b) => a.dias - b.dias);
   if (futuras.length === 0) {
     return (
-      <div style={{ background: "#1C1A24", border: "1px dashed #322E3D", borderRadius: 12, padding: "9px 12px", textAlign: "center" }}>
+      <div style={{ background: "#111114", border: "1px dashed #26262C", borderRadius: 12, padding: "9px 12px", textAlign: "center" }}>
         <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5 }}>Todavía no tenés una competencia cargada. Pedile a tu coach que la sume en tu perfil.</div>
       </div>
     );
@@ -7454,7 +7454,7 @@ function CompetitionCountdown({ competencias }) {
   const proxima = futuras[0];
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg, #1C1A24, #26232F)", border: "1px solid #FF6B35", borderRadius: 12, padding: "9px 12px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg, #111114, #1D1D22)", border: "1px solid #FF6B35", borderRadius: 12, padding: "9px 12px" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="font-body" style={{ color: "#FF6B35", fontSize: 9.5, fontWeight: 700 }}>🏆 PRÓXIMA COMPETENCIA</div>
           <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{proxima.nombre || "Sin nombre"}</div>
@@ -7467,7 +7467,7 @@ function CompetitionCountdown({ competencias }) {
       {futuras.length > 1 && (
         <div style={{ marginTop: 6 }}>
           {futuras.slice(1).map((c) => (
-            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: "5px 12px", marginBottom: 4 }}>
+            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: "5px 12px", marginBottom: 4 }}>
               <span className="font-body" style={{ color: "#F4F1EA", fontSize: 11 }}>{c.nombre || "Sin nombre"}</span>
               <span className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{c.dias === 1 ? "1 día" : `${c.dias} días`}</span>
             </div>
@@ -7726,8 +7726,8 @@ function BloqueSwimRecords({ alumno, onChange, puedeVincular }) {
     setCargando(false);
   };
   const mejoras = (v.mejoras || []).filter((m) => !m.visto);
-  const caja = { background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 9, marginTop: 6 };
-  const inp = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" };
+  const caja = { background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 9, marginTop: 6 };
+  const inp = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" };
   return (
     <div style={{ marginTop: 4 }}>
       {mejoras.length > 0 && (
@@ -7759,7 +7759,7 @@ function BloqueSwimRecords({ alumno, onChange, puedeVincular }) {
             <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginTop: 2 }}>{v.automatico ? "Vinculado solo por nombre y club. " : ""}Los tiempos nuevos se suman solos.</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <button disabled={cargando} onClick={actualizar} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "5px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>{cargando ? "…" : "↻ Actualizar"}</button>
+            <button disabled={cargando} onClick={actualizar} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "5px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>{cargando ? "…" : "↻ Actualizar"}</button>
             {puedeVincular && <button onClick={() => { if (window.confirm("¿Desvincular de SwimRecords? Los tiempos ya cargados quedan.")) onChange({ swimrecords: { noVincular: true } }); }} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 9.5, cursor: "pointer" }}>{v.automatico ? "No es este/a" : "Desvincular"}</button>}
           </div>
         </div>
@@ -7773,7 +7773,7 @@ function BloqueSwimRecords({ alumno, onChange, puedeVincular }) {
             </div>
             {resultados && resultados.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 10.5 }}>No apareció nadie con ese nombre. Probá solo con el apellido.</div>}
             {(resultados || []).map((r) => (
-              <button key={r.id} disabled={cargando} onClick={() => vincular(r)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: "8px 9px", marginBottom: 5, cursor: "pointer", textAlign: "left" }}>
+              <button key={r.id} disabled={cargando} onClick={() => vincular(r)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: "8px 9px", marginBottom: 5, cursor: "pointer", textAlign: "left" }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", color: "#F4F1EA", fontSize: 11, fontWeight: 700 }}>{r.nombre}</span>
                   <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{[r.club, r.anio, `${r.pruebas} pruebas`].filter(Boolean).join(" · ")}</span>
@@ -7784,7 +7784,7 @@ function BloqueSwimRecords({ alumno, onChange, puedeVincular }) {
             <button onClick={() => { setBuscando(false); setResultados(null); }} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#8B8698", fontSize: 10, padding: 4, cursor: "pointer" }}>Cancelar</button>
           </div>
         ) : (
-          <button onClick={() => { setBuscando(true); setTexto(alumno.nombre || ""); }} className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer", marginTop: 6 }}>🔎 Buscar sus tiempos en SwimRecords</button>
+          <button onClick={() => { setBuscando(true); setTexto(alumno.nombre || ""); }} className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer", marginTop: 6 }}>🔎 Buscar sus tiempos en SwimRecords</button>
         )
       ) : null}
     </div>
@@ -7815,7 +7815,7 @@ function ParcialesComparados({ marcas }) {
   const ta = tramosDeParciales(A), tb = B ? tramosDeParciales(B) : null;
   const comparables = tb && tb.length === ta.length;
   const etiqueta = (m) => `${fmtTiempo(m.segundos)} · ${m.fecha ? mostrarFecha(m.fecha) : "sin fecha"}`;
-  const sel = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "4px 6px", fontSize: 10, maxWidth: "100%" };
+  const sel = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "4px 6px", fontSize: 10, maxWidth: "100%" };
   const maxDif = comparables ? Math.max(0.01, ...ta.map((t, i) => Math.abs(t.tramo - tb[i].tramo))) : 1;
   if (!abierto) {
     return (
@@ -7825,7 +7825,7 @@ function ParcialesComparados({ marcas }) {
     );
   }
   return (
-    <div style={{ background: "#151319", border: "1px solid #AA6EE6", borderRadius: 10, padding: 9, margin: "4px 0 8px" }}>
+    <div style={{ background: "#000000", border: "1px solid #AA6EE6", borderRadius: 10, padding: 9, margin: "4px 0 8px" }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
         <div className="font-body" style={{ flex: 1, color: "#C9A5F0", fontSize: 10, fontWeight: 700 }}>📊 PARCIALES TRAMO POR TRAMO</div>
         <button onClick={() => setAbierto(false)} style={{ background: "none", border: "none", color: "#8B8698", cursor: "pointer" }}>✕</button>
@@ -7858,7 +7858,7 @@ function ParcialesComparados({ marcas }) {
               {comparables && <span style={{ color: colB, fontWeight: 700, textAlign: "right" }}>{b.tramo.toFixed(2)}</span>}
               {comparables ? (
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4 }}>
-                  <span style={{ width: 40, height: 6, background: "#26232F", borderRadius: 3, position: "relative", overflow: "hidden" }}>
+                  <span style={{ width: 40, height: 6, background: "#1D1D22", borderRadius: 3, position: "relative", overflow: "hidden" }}>
                     <span style={{ position: "absolute", top: 0, bottom: 0, [d <= 0 ? "right" : "left"]: "50%", width: `${(Math.abs(d) / maxDif) * 50}%`, background: d <= 0 ? "#33D6A6" : "#E85D5D" }} />
                   </span>
                   <span style={{ color: d < 0 ? "#33D6A6" : d > 0 ? "#E85D5D" : "#8B8698", fontWeight: 700, minWidth: 38, textAlign: "right" }}>{d > 0 ? "+" : ""}{d.toFixed(2)}</span>
@@ -7909,9 +7909,9 @@ function cruceGimnasioPileta(alumno, dias = 90) {
 function CruceGimnasioPileta({ alumno }) {
   const c = cruceGimnasioPileta(alumno);
   if (!c.rms.length && !c.mejoras.length && !c.empeoro.length) return null;
-  const fila = { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 10.5, padding: "3px 0", borderTop: "1px solid #26232F" };
+  const fila = { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 10.5, padding: "3px 0", borderTop: "1px solid #1D1D22" };
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 12, marginBottom: 16 }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 12, marginBottom: 16 }}>
       <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 700, marginBottom: 2 }}>🏋️ ↔ 🏊 GIMNASIO Y PILETA</div>
       <div className="font-body" style={{ fontSize: 9.5, color: "#8B8698", marginBottom: 8 }}>Últimos 3 meses: {c.sesiones} {c.sesiones === 1 ? "sesión" : "sesiones"} de gimnasio.</div>
       {c.rms.length > 0 && <div className="font-body" style={{ color: "#B8B3C4", fontSize: 9, fontWeight: 700, margin: "4px 0 2px" }}>FUERZA (RM)</div>}
@@ -7976,8 +7976,8 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
     setMsg({ t: `✓ Se cargaron ${leidas.length} ${leidas.length === 1 ? "marca" : "marcas"}.` });
     setTextoPegado(""); setPegando(false);
   };
-  const inp = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" };
-  const btnSec = { flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10.5, padding: 8, cursor: "pointer" };
+  const inp = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" };
+  const btnSec = { flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 700, fontSize: 10.5, padding: 8, cursor: "pointer" };
   return (
     <div style={{ marginBottom: 16 }}>
       <div style={{ marginBottom: 8 }}><BloqueSwimRecords alumno={alumno} onChange={onChange} onSincronizar={onSincronizar} puedeVincular={puedeVincular} /></div>
@@ -7989,7 +7989,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
       )}
       {lista.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 10.5, marginBottom: 8 }}>Todavía no hay marcas cargadas.</div>}
       {lista.length > 0 && (
-        <button onClick={() => { const v = !verTiempos; setVerTiempos(v); try { window.localStorage.setItem("tb_ver_tiempos", v ? "1" : "0"); } catch {} }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: "9px 10px", marginBottom: 6, cursor: "pointer", textAlign: "left" }}>
+        <button onClick={() => { const v = !verTiempos; setVerTiempos(v); try { window.localStorage.setItem("tb_ver_tiempos", v ? "1" : "0"); } catch {} }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: "9px 10px", marginBottom: 6, cursor: "pointer", textAlign: "left" }}>
           <span style={{ flex: 1, color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>⏱ Tiempos</span>
           <span style={{ color: "#8B8698", fontSize: 10.5 }}>{lista.length} {lista.length === 1 ? "prueba" : "pruebas"} · {marcas.length} {marcas.length === 1 ? "carrera" : "carreras"}</span>
           <span style={{ color: "#8B8698", fontSize: 10 }}>{verTiempos ? "▲" : "▼"}</span>
@@ -7998,7 +7998,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
       {verTiempos && lista.map((p) => {
         const mejoro = p.anterior && p.ultima.segundos < p.anterior.segundos;
         return (
-          <div key={p.k} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, marginBottom: 6, overflow: "hidden" }}>
+          <div key={p.k} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, marginBottom: 6, overflow: "hidden" }}>
             <button onClick={() => setAbierta(abierta === p.k ? null : p.k)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
               <span style={{ flex: 1, color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{p.dist} {p.estilo}{p.pileta && <span style={{ color: "#8B8698", fontSize: 9.5, fontWeight: 500 }}> · pileta {p.pileta}</span>}</span>
               {p.anterior && <span style={{ color: mejoro ? "#33D6A6" : "#E85D5D", fontSize: 9, fontWeight: 700 }}>{mejoro ? "▼ " : "▲ +"}{Math.abs(p.ultima.segundos - p.anterior.segundos).toFixed(2)}s</span>}
@@ -8013,7 +8013,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
                 })()}
                 <ParcialesComparados marcas={p.ms} />
                 {[...p.ms].reverse().map((m) => (
-                  <div key={m.id} className="font-body" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10.5, color: "#B8B3C4", padding: "4px 0", borderTop: "1px solid #26232F" }}>
+                  <div key={m.id} className="font-body" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10.5, color: "#B8B3C4", padding: "4px 0", borderTop: "1px solid #1D1D22" }}>
                     <span style={{ width: 62, color: m.id === p.mejor.id ? "#7DD6C0" : "#F4F1EA", fontWeight: 700 }}>{fmtTiempo(m.segundos)}{m.id === p.mejor.id ? " ★" : ""}</span>
                     <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.fecha ? mostrarFecha(m.fecha) : "Sin fecha"}{m.pileta ? ` · pileta ${m.pileta} m` : ""}{m.torneo ? ` · ${m.torneo}` : ""}{m.origen === "swimrecords" ? " · SwimRecords" : m.origen === "exterior" ? " · 🌎 SwimRankings" : ""}</span>
                     <button onClick={() => onChange({ marcasNatacion: marcas.filter((x) => x.id !== m.id), ...(m.origen === "swimrecords" && alumno.swimrecords ? { swimrecords: { ...alumno.swimrecords, ocultas: [...(alumno.swimrecords.ocultas || []), m.id] } } : {}), ...(m.origen === "exterior" && alumno.exterior ? { exterior: { ...alumno.exterior, ocultas: [...(alumno.exterior.ocultas || []), m.id] } } : {}) })} style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 10, cursor: "pointer" }}>Quitar</button>
@@ -8025,7 +8025,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
         );
       })}
       {agregando ? (
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
           <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
             <select value={nueva.distancia} onChange={(e) => setNueva({ ...nueva, distancia: e.target.value })} className="font-body" style={{ ...inp, width: 70 }}>{DISTANCIAS_NATACION.map((d) => <option key={d} value={d}>{d} m</option>)}</select>
             <select value={nueva.estilo} onChange={(e) => setNueva({ ...nueva, estilo: e.target.value })} className="font-body" style={{ ...inp, flex: 1 }}>{ESTILOS_NATACION.map((s) => <option key={s}>{s}</option>)}</select>
@@ -8042,7 +8042,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
           </div>
         </div>
       ) : pegando ? (
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 6 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 9.5, marginBottom: 6 }}>Copiá el listado de tiempos (de los resultados de un torneo, por ejemplo) y pegalo acá. Se reconoce cada línea con distancia, estilo y tiempo, por ejemplo: "100 Libre 1:02.35 12/08/2026".</div>
           <textarea value={textoPegado} onChange={(e) => setTextoPegado(e.target.value)} rows={5} placeholder={"50 Libre 28.40\n100 Espalda 1:08.12 03/09/2026"} className="font-body" style={{ ...inp, width: "100%", resize: "vertical", marginBottom: 6 }} />
           <div style={{ display: "flex", gap: 6 }}>
@@ -8053,7 +8053,7 @@ function MarcasNatacion({ alumno, onChange, onSincronizar, puedeVincular = true 
       ) : (
         <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
           <button onClick={() => { setAgregando(true); setMsg(null); }} className="font-body" style={{ flex: 1, background: "rgba(125,214,192,0.1)", border: "1px dashed #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>+ Agregar marca</button>
-          <button onClick={() => { setPegando(true); setMsg(null); }} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>📋 Pegar tiempos</button>
+          <button onClick={() => { setPegando(true); setMsg(null); }} className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>📋 Pegar tiempos</button>
         </div>
       )}
     </div>
@@ -8087,7 +8087,7 @@ function KilosUsados({ alumno }) {
   const nombres = Object.keys(hist).filter((k) => (hist[k] || []).length > 0).sort((a, b) => (hist[b][hist[b].length - 1].fecha || "").localeCompare(hist[a][hist[a].length - 1].fecha || ""));
   const [sel, setSel] = useState(null);
   if (!nombres.length) return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
       <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 4 }}>KILOS QUE USASTE</div>
       <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>Cuando anotes los «kg que usaste» en tus ejercicios, acá vas a ver cómo vas subiendo.</div>
     </div>
@@ -8102,11 +8102,11 @@ function KilosUsados({ alumno }) {
   const fmt = (v) => String(v).replace(".", ",");
   const dia = (f) => (f ? f.slice(8, 10) + "/" + f.slice(5, 7) : "");
   return (
-    <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+    <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
       <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 8 }}>KILOS QUE USASTE</div>
       <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 6 }}>
         {nombres.map((n) => (
-          <button key={n} onClick={() => setSel(n)} className="font-body" style={{ flexShrink: 0, background: n === actual ? "#7DD6C0" : "#26232F", border: `1px solid ${n === actual ? "#7DD6C0" : "#322E3D"}`, borderRadius: 999, color: n === actual ? "#0B2A2E" : "#8B8698", fontSize: 10.5, fontWeight: 700, padding: "5px 10px", cursor: "pointer", whiteSpace: "nowrap" }}>{n}</button>
+          <button key={n} onClick={() => setSel(n)} className="font-body" style={{ flexShrink: 0, background: n === actual ? "#7DD6C0" : "#1D1D22", border: `1px solid ${n === actual ? "#7DD6C0" : "#26262C"}`, borderRadius: 999, color: n === actual ? "#0B2A2E" : "#8B8698", fontSize: 10.5, fontWeight: 700, padding: "5px 10px", cursor: "pointer", whiteSpace: "nowrap" }}>{n}</button>
         ))}
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 2 }}>
@@ -8183,7 +8183,7 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
         <AvisosRM avisos={avisosCoach} titulo="Tu coach actualizó tu RM" onCerrar={onCerrarAvisosRM} />
         <CalendarioSesiones historialSesiones={alumno.historialSesiones} />
         <KilosUsados alumno={alumno} />
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
             <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600 }}>RM POR EJERCICIO (KG)</div>
             <button onClick={() => { setAgregandoRM(!agregandoRM); setNombreEjNuevo(ejercicioRM || ""); setUltimoCambio(null); }} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 10, fontWeight: 700, cursor: "pointer" }}>{agregandoRM ? "✕ Cerrar" : "+ Registrar RM"}</button>
@@ -8201,16 +8201,16 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
             </div>
           )}
           {agregandoRM && (
-            <div style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, padding: 8, marginBottom: 10 }}>
+            <div style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 10 }}>
               <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 4 }}>Ejercicio (uno ya existente, o escribí uno nuevo)</div>
-              <input value={nombreEjNuevo} onChange={(e) => setNombreEjNuevo(e.target.value)} placeholder="Ej: Press de pecho" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box", marginBottom: 6 }} />
+              <input value={nombreEjNuevo} onChange={(e) => setNombreEjNuevo(e.target.value)} placeholder="Ej: Press de pecho" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box", marginBottom: 6 }} />
               {relacionado && normalizarTexto(relacionado).trim() !== normalizarTexto(nombreEjNuevo).trim() && (
                 <div className="font-body" style={{ fontSize: 10, color: "#7DD6C0", marginBottom: 6 }}>Se va a guardar en <b>{relacionado}</b> (es el mismo ejercicio).</div>
               )}
               {sugerencias.length > 0 && (
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 6 }}>
                   {sugerencias.map((ej) => (
-                    <button key={ej} onClick={() => setNombreEjNuevo(ej)} className="font-body" style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 999, color: "#8B8698", fontSize: 9, padding: "4px 8px", cursor: "pointer" }}>{ej}</button>
+                    <button key={ej} onClick={() => setNombreEjNuevo(ej)} className="font-body" style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 999, color: "#8B8698", fontSize: 9, padding: "4px 8px", cursor: "pointer" }}>{ej}</button>
                   ))}
                 </div>
               )}
@@ -8218,7 +8218,7 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
                 <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 6 }}>Último cargado: {ultimoDe(relacionado || nombreEjNuevo)} kg</div>
               )}
               <div style={{ display: "flex", gap: 6 }}>
-                <input value={valorEjNuevo} onChange={(e) => setValorEjNuevo(e.target.value)} placeholder="Valor en kg" inputMode="decimal" className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }} />
+                <input value={valorEjNuevo} onChange={(e) => setValorEjNuevo(e.target.value)} placeholder="Valor en kg" inputMode="decimal" className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }} />
                 <button onClick={registrarRM} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Guardar</button>
               </div>
             </div>
@@ -8231,8 +8231,8 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
             grupos.map((g) => {
               const abierto = gruposAbiertos[g.id] ?? (grupos.length === 1 || g.items.includes(ejercicioRM));
               return (
-                <div key={g.id} style={{ border: "1px solid #322E3D", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
-                  <button onClick={() => setGruposAbiertos((x) => ({ ...x, [g.id]: !abierto }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#26232F", border: "none", padding: "9px 10px", cursor: "pointer", textAlign: "left" }}>
+                <div key={g.id} style={{ border: "1px solid #26262C", borderRadius: 10, marginBottom: 6, overflow: "hidden" }}>
+                  <button onClick={() => setGruposAbiertos((x) => ({ ...x, [g.id]: !abierto }))} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: "#1D1D22", border: "none", padding: "9px 10px", cursor: "pointer", textAlign: "left" }}>
                     <span style={{ fontSize: 14 }}>{g.emoji}</span>
                     <span style={{ flex: 1, color: "#F4F1EA", fontSize: 11, fontWeight: 700 }}>{g.label}</span>
                     <span style={{ color: "#8B8698", fontSize: 10 }}>{g.items.length} {abierto ? "▲" : "▼"}</span>
@@ -8241,7 +8241,7 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
                     const dif = difDe(ej);
                     const sel = ejercicioRM === ej;
                     return (
-                      <div key={ej} style={{ borderTop: "1px solid #322E3D" }}>
+                      <div key={ej} style={{ borderTop: "1px solid #26262C" }}>
                         <button onClick={() => setEjercicioRM(sel ? null : ej)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: sel ? "rgba(255,107,53,0.08)" : "transparent", border: "none", padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
                           <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ej}</span>
                           {dif != null && dif !== 0 && <span style={{ color: dif > 0 ? "#33D6A6" : "#E85D5D", fontSize: 9, fontWeight: 700 }}>{dif > 0 ? "▲ +" : "▼ "}{Math.round(dif * 10) / 10}</span>}
@@ -8257,18 +8257,18 @@ function AthleteProgreso({ alumno, onGuardarHistorialRM, onCerrarAvisosRM, onUpd
           )}
         </div>
         {onUpdateMarcas && (
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
             <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 4 }}>🏊 MIS MARCAS DE NATACIÓN</div>
             <MarcasNatacion alumno={alumno} onChange={onUpdateMarcas} puedeVincular={false} />
           </div>
         )}
         <CruceGimnasioPileta alumno={alumno} />
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
           <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 10 }}>PESO CORPORAL (KG)</div>
           <MiniChart data={alumno.historialPeso} color="#7DD6C0" unidad="kg" />
         </div>
         {delMesActual(alumno.wellness.checkins).length > 0 && (
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 14, marginBottom: 14 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, marginBottom: 14 }}>
             <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 600, marginBottom: 10 }}>CÓMO TE VENÍS SINTIENDO — ESTE MES</div>
             <MiniChart data={delMesActual(alumno.wellness.checkins).map((c) => c.valor)} color="#33D6A6" unidad="/10" />
           </div>
@@ -8316,7 +8316,7 @@ function CalculadoraScreen({ alumno }) {
             <div style={{ display: "flex", gap: 6, marginBottom: 10, overflowX: "auto" }}>
               {dias.map((d, i) => <Pill key={d.id} active={diaIdx === i} onClick={() => setDiaIdx(i)} activeColor="#7DD6C0">{d.nombre}</Pill>)}
             </div>
-            <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 16, marginBottom: 16 }}>
+            <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
                 <StatMini label="Ejercicios" value={sesion.ejercicios} />
                 <StatMini label="Duración est." value={`${sesion.minutos} min`} />
@@ -8355,7 +8355,7 @@ function CalculadoraScreen({ alumno }) {
           <Pill active={objetivo === "subir"} onClick={() => setObjetivo("subir")}>Subir masa</Pill>
         </div>
 
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 14, padding: 16, marginBottom: 12, textAlign: "center" }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 16, marginBottom: 12, textAlign: "center" }}>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 11, marginBottom: 4 }}>CALORÍAS DIARIAS ESTIMADAS (BASE)</div>
           <div className="font-display" style={{ color: "#FF6B35", fontSize: 36, fontWeight: 700 }}>{calorias}<span style={{ fontSize: 16 }}> kcal</span></div>
         </div>
@@ -8475,16 +8475,16 @@ Sé específico con lo que se ve en la imagen, no genérico. Tono profesional y 
 
   return (
     <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", height: 500, overflowY: "auto" }}>
-      <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginBottom: 10, background: "#1C1A24", padding: 8, borderRadius: 8 }}>
+      <div className="font-body" style={{ color: "#6B6678", fontSize: 9, marginBottom: 10, background: "#111114", padding: 8, borderRadius: 8 }}>
         🐂 Bull Vision — análisis biomecánico instantáneo: contanos qué ejercicio hacías y cómo te sentiste. Si le sacás una foto a tu posición, te devuelve postura observada, puntos de riesgo y corrección sugerida. Responde en el momento, no reemplaza el ojo de tu coach.
       </div>
       <div style={{ marginBottom: 10 }}>
         <div className="font-body" style={{ fontSize: 10, color: "#8B8698", marginBottom: 4 }}>Ejercicio (opcional)</div>
-        <input value={ejercicio} onChange={(e) => setEjercicio(e.target.value)} placeholder="Ej: Peso muerto convencional" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
+        <input value={ejercicio} onChange={(e) => setEjercicio(e.target.value)} placeholder="Ej: Peso muerto convencional" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
       </div>
       <div style={{ marginBottom: 10 }}>
         <div className="font-body" style={{ fontSize: 10, color: "#8B8698", marginBottom: 4 }}>¿Qué sentiste o qué creés que hiciste mal?</div>
-        <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Ej: siento que se me encorva la espalda baja al levantar el peso..." className="font-body" style={{ width: "100%", minHeight: 60, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: 10, fontSize: 12, boxSizing: "border-box" }} />
+        <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Ej: siento que se me encorva la espalda baja al levantar el peso..." className="font-body" style={{ width: "100%", minHeight: 60, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: 10, fontSize: 12, boxSizing: "border-box" }} />
       </div>
       <div style={{ marginBottom: 12 }}>
         <div className="font-body" style={{ fontSize: 10, color: "#8B8698", marginBottom: 4 }}>O sacá una foto o video de tu posición (opcional)</div>
@@ -8496,14 +8496,14 @@ Sé específico con lo que se ve en la imagen, no genérico. Tono profesional y 
             </div>
           ))}
         </div>
-        <label className="font-body" style={{ display: "block", textAlign: "center", background: "#1C1A24", border: "1px dashed #7DD6C0", borderRadius: 10, color: "#7DD6C0", padding: 10, fontSize: 12, cursor: "pointer" }}>
+        <label className="font-body" style={{ display: "block", textAlign: "center", background: "#111114", border: "1px dashed #7DD6C0", borderRadius: 10, color: "#7DD6C0", padding: 10, fontSize: 12, cursor: "pointer" }}>
           📷 {previewUrl ? "Cambiar foto/video" : "Sacar o elegir foto/video"}
           <input type="file" accept="image/*,video/*" onChange={onFotoChange} style={{ display: "none" }} />
         </label>
         <div className="font-body" style={{ fontSize: 9, color: "#6B6678", marginTop: 4 }}>Te va a dejar elegir entre sacar una foto/video nuevo o usar uno que ya tengas guardado. Si subís un video, tomamos un frame del medio para analizarlo.</div>
         {previewUrl && <img src={previewUrl} alt="preview" style={{ width: "100%", borderRadius: 10, marginTop: 8, maxHeight: 160, objectFit: "cover" }} />}
       </div>
-      <button onClick={preguntar} disabled={cargando || (!descripcion.trim() && !foto)} className="font-body" style={{ width: "100%", background: cargando ? "#3A3646" : "#FF6B35", border: "none", borderRadius: 12, color: cargando ? "#8B8698" : "#121017", fontWeight: 700, fontSize: 14, padding: "13px 0", cursor: cargando ? "default" : "pointer", marginBottom: 12 }}>
+      <button onClick={preguntar} disabled={cargando || (!descripcion.trim() && !foto)} className="font-body" style={{ width: "100%", background: cargando ? "#2E2E35" : "#FF6B35", border: "none", borderRadius: 12, color: cargando ? "#8B8698" : "#000000", fontWeight: 700, fontSize: 14, padding: "13px 0", cursor: cargando ? "default" : "pointer", marginBottom: 12 }}>
         {cargando ? "Analizando..." : "📐 Analizar técnica"}
       </button>
       {error && <div className="font-body" style={{ color: "#E85D5D", fontSize: 12, marginBottom: 10 }}>{error}</div>}
@@ -8533,8 +8533,8 @@ function ChatScreen({ alumno, onSendMsg }) {
     <div>
       <TopBar title={subTab === "coach" ? "Chat con tu coach" : "Bull Vision"} subtitle={subTab === "ia" ? "Análisis biomecánico" : undefined} />
       <div style={{ display: "flex", gap: 6, padding: "0 20px 10px" }}>
-        <button onClick={() => setSubTab("coach")} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #322E3D", background: subTab === "coach" ? "#FF6B35" : "transparent", color: subTab === "coach" ? "#121017" : "#8B8698" }}>💬 Tu coach</button>
-        <button onClick={() => setSubTab("ia")} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #322E3D", background: subTab === "ia" ? "#7DD6C0" : "transparent", color: subTab === "ia" ? "#0B2A2E" : "#8B8698" }}>🐂 Bull Vision</button>
+        <button onClick={() => setSubTab("coach")} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #26262C", background: subTab === "coach" ? "#FF6B35" : "transparent", color: subTab === "coach" ? "#000000" : "#8B8698" }}>💬 Tu coach</button>
+        <button onClick={() => setSubTab("ia")} className="font-body" style={{ flex: 1, padding: "8px 0", borderRadius: 10, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #26262C", background: subTab === "ia" ? "#7DD6C0" : "transparent", color: subTab === "ia" ? "#0B2A2E" : "#8B8698" }}>🐂 Bull Vision</button>
       </div>
 
       {subTab === "ia" ? <CoachIA /> : (
@@ -8547,13 +8547,13 @@ function ChatScreen({ alumno, onSendMsg }) {
           <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
             {alumno.chat.length === 0 && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", marginTop: 20 }}>Escribile a tu entrenador.</div>}
             {alumno.chat.map((m, i) => (
-              <div key={i} style={{ alignSelf: m.from === "athlete" ? "flex-end" : "flex-start", maxWidth: "78%", background: m.from === "athlete" ? "#7DD6C0" : "#1C1A24", border: m.from === "athlete" ? "none" : "1px solid #322E3D", borderRadius: 12, padding: "8px 12px" }}>
+              <div key={i} style={{ alignSelf: m.from === "athlete" ? "flex-end" : "flex-start", maxWidth: "78%", background: m.from === "athlete" ? "#7DD6C0" : "#111114", border: m.from === "athlete" ? "none" : "1px solid #26262C", borderRadius: 12, padding: "8px 12px" }}>
                 <div className="font-body" style={{ color: m.from === "athlete" ? "#0B2A2E" : "#F4F1EA", fontSize: 12 }}>{m.texto}</div>
               </div>
             ))}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Escribir mensaje..." className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
+            <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Escribir mensaje..." className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "10px 12px", fontSize: 12, boxSizing: "border-box" }} />
             <button onClick={() => { if (!msg.trim()) return; onSendMsg(alumno.id, "athlete", msg.trim()); setMsg(""); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 10, color: "#0B2A2E", fontWeight: 700, padding: "0 16px", cursor: "pointer" }}>➤</button>
           </div>
         </div>
@@ -8619,7 +8619,7 @@ function CabeceraSemanaAgua({ lunes, dias, onTocar }) {
         {dias.map((d) => {
           const t = new Date(`${d.fecha}T12:00:00`).toLocaleDateString("es-AR", { weekday: "short" }).replace(".", "");
           return (
-            <span key={d.id} onClick={onTocar ? () => onTocar(d.id, !d.hecha) : undefined} title={onTocar ? (d.hecha ? "Desmarcar" : "Marcar como hecha") : undefined} className="font-body" style={{ cursor: onTocar ? "pointer" : "default", display: "inline-flex", alignItems: "center", gap: 4, background: d.hecha ? "rgba(51,214,166,0.14)" : "#1C1A24", border: `1px solid ${d.hecha ? "#33D6A6" : d.fecha === hoy ? "#4FC3F7" : "#322E3D"}`, borderRadius: 999, color: d.hecha ? "#33D6A6" : "#D8D4E0", fontSize: 11, fontWeight: 700, padding: "4px 9px" }}>
+            <span key={d.id} onClick={onTocar ? () => onTocar(d.id, !d.hecha) : undefined} title={onTocar ? (d.hecha ? "Desmarcar" : "Marcar como hecha") : undefined} className="font-body" style={{ cursor: onTocar ? "pointer" : "default", display: "inline-flex", alignItems: "center", gap: 4, background: d.hecha ? "rgba(51,214,166,0.14)" : "#111114", border: `1px solid ${d.hecha ? "#33D6A6" : d.fecha === hoy ? "#4FC3F7" : "#26262C"}`, borderRadius: 999, color: d.hecha ? "#33D6A6" : "#D8D4E0", fontSize: 11, fontWeight: 700, padding: "4px 9px" }}>
               <span style={{ width: 14, height: 14, borderRadius: 4, display: "inline-flex", alignItems: "center", justifyContent: "center", background: d.hecha ? "#33D6A6" : "transparent", border: d.hecha ? "none" : "1.5px solid #4A4658", color: "#0B2A1A", fontSize: 10 }}>{d.hecha ? "✓" : ""}</span>
               {t.charAt(0).toUpperCase() + t.slice(1)} {Number(d.fecha.slice(8))}{d.parcial ? <span style={{ color: "#8B8698", fontWeight: 600 }}>{d.parcial}</span> : null}
             </span>
@@ -8643,7 +8643,7 @@ const bloquesConAlgo = (plan) => (plan.bloques || []).filter((b) => (b.series ||
 function generarPDFPlanAgua(plan, nombre) {
   const doc = crearDocumentoPDF("#FFFFFF");
   const M = 40, ANCHO = doc.W - 2 * M, ABAJO = doc.H - 44;
-  const C = { negro: "#121017", texto: "#2A2633", gris: "#6B6678", azul: "#0277BD", celeste: "#E8F3FA", zebra: "#F7F6F9", borde: "#D9D6E0", naranja: "#FF6B35" };
+  const C = { negro: "#000000", texto: "#2A2633", gris: "#6B6678", azul: "#0277BD", celeste: "#E8F3FA", zebra: "#F7F6F9", borde: "#D9D6E0", naranja: "#FF6B35" };
   const COL = [{ t: "SERIES", w: 62 }, { t: "DIST.", w: 66 }, { t: "DESCRIPCIÓN", w: ANCHO - 128 }];
   let y = 0;
   // Encabezado: franja oscura con la marca
@@ -8724,13 +8724,13 @@ function htmlPlanAgua(plan, nombre) {
     b.series.filter((s) => s.metros || s.detalle).map((s) => `<tr><td class="n">${Number(s.reps) > 1 ? `${s.reps} x` : ""}</td><td class="n">${s.metros ? `${s.metros} m` : ""}</td><td>${escHTML(s.detalle)}</td></tr>`).join("") + `</table>`).join("");
   return `<html><head><meta charset="utf-8"><title>${escHTML(plan.titulo || "Sesión de agua")}</title><style>
     @page{margin:14mm} body{font-family:Helvetica,Arial,sans-serif;color:#2A2633;margin:0}
-    .top{background:#121017;color:#F4F1EA;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .top{background:#000000;color:#F4F1EA;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .top b{color:#FF6B35;font-size:18px;letter-spacing:.5px} .top small{display:block;color:#C9C5D2;font-size:10px;font-weight:700;letter-spacing:1px}
     .cab{display:flex;justify-content:space-between;align-items:center;margin:22px 0 18px}
-    h1{margin:0;font-size:28px;color:#121017} .sub{color:#6B6678;font-size:13px;margin-top:4px}
-    .tot{background:#E8F3FA;padding:8px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact} .tot small{display:block;color:#0277BD;font-size:9px;font-weight:700} .tot b{font-size:22px;color:#121017}
+    h1{margin:0;font-size:28px;color:#000000} .sub{color:#6B6678;font-size:13px;margin-top:4px}
+    .tot{background:#E8F3FA;padding:8px 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact} .tot small{display:block;color:#0277BD;font-size:9px;font-weight:700} .tot b{font-size:22px;color:#000000}
     table{width:100%;border-collapse:collapse;margin-bottom:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    td{padding:7px 8px;border-bottom:1px solid #E4E1EA;font-size:14px;vertical-align:top} td.n{font-weight:700;white-space:nowrap;width:60px;color:#121017;font-size:15px}
+    td{padding:7px 8px;border-bottom:1px solid #E4E1EA;font-size:14px;vertical-align:top} td.n{font-weight:700;white-space:nowrap;width:60px;color:#000000;font-size:15px}
     tr.bq td{background:#E8F3FA;color:#0277BD;font-weight:700;text-transform:uppercase;font-size:12px;border-left:3px solid #0277BD} tr.bq td+td{border-left:0} td.r{text-align:right}
     tr.th td{color:#6B6678;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
     tr:nth-child(even):not(.th):not(.bq) td{background:#F7F6F9}
@@ -8764,11 +8764,11 @@ async function compartirPlanAguaPDF(plan, nombre) {
 
 function PantallaAgua({ titulo, onClose, children }) {
   return createPortal((
-    <div style={{ position: "fixed", inset: 0, zIndex: 680, background: "#121017", overflowY: "auto", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 680, background: "#000000", overflowY: "auto", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "16px 18px 40px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <span className="font-display" style={{ color: "#F4F1EA", fontSize: 22, fontWeight: 700 }}>{titulo}</span>
-          <button onClick={onClose} className="font-body" style={{ background: "#26232F", border: "none", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 14, cursor: "pointer", flexShrink: 0 }}>✕</button>
+          <button onClick={onClose} className="font-body" style={{ background: "#1D1D22", border: "none", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 14, cursor: "pointer", flexShrink: 0 }}>✕</button>
         </div>
         {children}
       </div>
@@ -8780,7 +8780,7 @@ function PantallaAgua({ titulo, onClose, children }) {
 function TarjetaPlanAgua({ plan, abierta, onToggle, pie, marca }) {
   const total = metrosPlanAgua(plan);
   return (
-    <div style={{ background: "#1C1A24", border: `1px solid ${plan.fecha === todayISO() ? "#4FC3F7" : "#322E3D"}`, borderRadius: 14, marginBottom: 10, overflow: "hidden" }}>
+    <div style={{ background: "#111114", border: `1px solid ${plan.fecha === todayISO() ? "#4FC3F7" : "#26262C"}`, borderRadius: 14, marginBottom: 10, overflow: "hidden" }}>
       <button onClick={onToggle} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", padding: "12px 14px", cursor: "pointer", textAlign: "left" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: "#4FC3F7", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>{fechaAgua(plan.fecha)}</span>
@@ -8799,7 +8799,7 @@ function TarjetaPlanAgua({ plan, abierta, onToggle, pie, marca }) {
                 <span className="font-display" style={{ color: "#4FC3F7", fontSize: 13, fontWeight: 600 }}>{fmtMetros(metrosBloqueAgua(b))}</span>
               </div>
               {b.series.filter((s) => s.metros || s.detalle).map((s, i) => (
-                <div key={s.id} style={{ display: "grid", gridTemplateColumns: "34px 56px 1fr", alignItems: "baseline", gap: 6, padding: "7px 10px", background: i % 2 ? "rgba(255,255,255,0.025)" : "transparent", borderBottom: "1px solid #26232F" }}>
+                <div key={s.id} style={{ display: "grid", gridTemplateColumns: "34px 56px 1fr", alignItems: "baseline", gap: 6, padding: "7px 10px", background: i % 2 ? "rgba(255,255,255,0.025)" : "transparent", borderBottom: "1px solid #1D1D22" }}>
                   <span className="font-display" style={{ color: "#8B8698", fontSize: 15, fontWeight: 600, textAlign: "right" }}>{Number(s.reps) > 1 ? `${s.reps}×` : ""}</span>
                   <span className="font-display" style={{ color: "#F4F1EA", fontSize: 17, fontWeight: 700 }}>{s.metros ? <>{s.metros}<span style={{ fontSize: 11, color: "#8B8698", marginLeft: 1 }}>m</span></> : ""}</span>
                   <span className="font-body" style={{ color: "#D8D4E0", fontSize: 13, lineHeight: 1.4 }}>{s.detalle}</span>
@@ -8824,7 +8824,7 @@ function TarjetaPlanAgua({ plan, abierta, onToggle, pie, marca }) {
   );
 }
 
-const inputAgua = { background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", fontSize: 13, padding: "8px 9px", boxSizing: "border-box", outline: "none", minWidth: 0 };
+const inputAgua = { background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", fontSize: 13, padding: "8px 9px", boxSizing: "border-box", outline: "none", minWidth: 0 };
 
 // ---- Cargar una sesión de agua sola: desde texto pegado, un Excel o una captura ----
 const NOMBRES_BLOQUE_AGUA = /^(entrada en calor|calentamiento|ec|activaci[oó]n|principal|central|parte principal|bloque|serie principal|vuelta a la calma|vc|aflojar|aflojamiento|enfriamiento|regenerativo|t[eé]cnica|patada|brazada|piernas|brazos|velocidad|sprint|resistencia|aer[oó]bico)\b/i;
@@ -9127,7 +9127,7 @@ function CargarPlanAgua({ onCargado, onVarias, hayAlgo }) {
     setEstado({ cargando: "Leyendo con IA..." });
     try { listo(await iaAPlanAgua({ texto: t }), como); } catch (e) { setEstado({ error: `No la pude leer: ${e.message}` }); }
   };
-  const boton = { background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 4px", cursor: "pointer", textAlign: "center" };
+  const boton = { background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 4px", cursor: "pointer", textAlign: "center" };
   const archivo = (accept, etiqueta, leyendo, leer, como) => (
     <label className="font-body" style={boton}>{etiqueta}
       <input type="file" accept={accept} style={{ display: "none" }} onChange={async (e) => {
@@ -9141,7 +9141,7 @@ function CargarPlanAgua({ onCargado, onVarias, hayAlgo }) {
     <div style={{ background: "rgba(79,195,247,0.07)", border: "1px solid rgba(79,195,247,0.35)", borderRadius: 12, padding: 10, marginBottom: 10 }}>
       <div className="font-body" style={{ color: "#4FC3F7", fontSize: 11, fontWeight: 700, marginBottom: 7 }}>⚡ Cargala sola desde:</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-        <button onClick={() => { setModo(modo === "texto" ? null : "texto"); setEstado(null); }} className="font-body" style={{ ...boton, borderColor: modo === "texto" ? "#4FC3F7" : "#322E3D" }}>📝 Texto / chat</button>
+        <button onClick={() => { setModo(modo === "texto" ? null : "texto"); setEstado(null); }} className="font-body" style={{ ...boton, borderColor: modo === "texto" ? "#4FC3F7" : "#26262C" }}>📝 Texto / chat</button>
         {archivo("application/pdf,.pdf", "📄 PDF", "Leyendo el PDF...", async (f) => desdeTexto(await pdfATextoAgua(f), "del PDF"), "el PDF")}
         {archivo(".xlsx,.xls,.csv,.ods", "📊 Excel", "Leyendo el Excel...", async (f) => desdeTexto(await excelATextoAgua(f), "del Excel"), "el Excel")}
         {archivo("image/*", "📷 Captura", "Leyendo la captura con IA... (unos segundos)", async (f) => {
@@ -9152,11 +9152,11 @@ function CargarPlanAgua({ onCargado, onVarias, hayAlgo }) {
       {modo === "texto" && (
         <div style={{ marginTop: 8 }}>
           <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={7} placeholder={"Pegá el chat o la planificación tal cual (se limpian horas, nombres y emojis), por ejemplo:\n\n1x300 c/patas + 2x100 medley (1200 mts)\n.\n3x\n3x100 regresivo en 1'30\n4x50 pp (1800 mts)\n.\n1x300 pp\n\nSi pegás varios días («Lunes 12 de Octubre...») se cargan todos."} className="font-body" style={{ ...inputAgua, width: "100%", resize: "vertical" }} />
-          <button disabled={!texto.trim()} onClick={() => desdeTexto(texto, "del texto")} className="font-body" style={{ width: "100%", marginTop: 6, background: texto.trim() ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 8, color: texto.trim() ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "9px 0", cursor: texto.trim() ? "pointer" : "default" }}>Pasarlo a la sesión</button>
+          <button disabled={!texto.trim()} onClick={() => desdeTexto(texto, "del texto")} className="font-body" style={{ width: "100%", marginTop: 6, background: texto.trim() ? "#4FC3F7" : "#1D1D22", border: "none", borderRadius: 8, color: texto.trim() ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "9px 0", cursor: texto.trim() ? "pointer" : "default" }}>Pasarlo a la sesión</button>
         </div>
       )}
       {pendiente && (
-        <div style={{ marginTop: 8, background: "#1C1A24", border: "1px solid #4FC3F7", borderRadius: 10, padding: 10 }}>
+        <div style={{ marginTop: 8, background: "#111114", border: "1px solid #4FC3F7", borderRadius: 10, padding: 10 }}>
           <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 700 }}>Leí {fmtMetros(metrosPlanAgua(pendiente.plan))} ({pendiente.plan.bloques.length} bloque{pendiente.plan.bloques.length === 1 ? "" : "s"}). ¿Dónde lo pongo?</div>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, margin: "2px 0 8px" }}>La sesión ya tiene cosas cargadas. Lo que pegaste se suma, no borra nada.</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
@@ -9220,7 +9220,7 @@ function ElegirNadadoresAgua({ activos, plantelGrupos, para, setPara }) {
       </div>
       <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 14 }}>
         {activos.map((a) => (
-          <button key={a.id} onClick={() => toggle(a.id)} className="font-body" style={{ background: para.includes(a.id) ? "rgba(79,195,247,0.16)" : "#1C1A24", border: `1px solid ${para.includes(a.id) ? "#4FC3F7" : "#322E3D"}`, borderRadius: 999, color: para.includes(a.id) ? "#F4F1EA" : "#8B8698", fontSize: 11, padding: "5px 10px", cursor: "pointer" }}>{para.includes(a.id) ? "✓ " : ""}{nombreCorto(a.nombre)}</button>
+          <button key={a.id} onClick={() => toggle(a.id)} className="font-body" style={{ background: para.includes(a.id) ? "rgba(79,195,247,0.16)" : "#111114", border: `1px solid ${para.includes(a.id) ? "#4FC3F7" : "#26262C"}`, borderRadius: 999, color: para.includes(a.id) ? "#F4F1EA" : "#8B8698", fontSize: 11, padding: "5px 10px", cursor: "pointer" }}>{para.includes(a.id) ? "✓ " : ""}{nombreCorto(a.nombre)}</button>
         ))}
       </div>
     </>
@@ -9251,8 +9251,8 @@ function ImportarVariasAgua({ sesiones, como, activos, plantelGrupos, paraInicia
       <div style={{ height: 6 }} />
       <ElegirNadadoresAgua activos={activos} plantelGrupos={plantelGrupos} para={para} setPara={setPara} />
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onVolver} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Volver</button>
-        <button disabled={!para.length || !elegidas.length} onClick={() => onGuardarTodas(sesiones.filter((x) => elegidas.includes(x.id)), para)} className="font-body" style={{ flex: 2.2, background: para.length && elegidas.length ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 10, color: para.length && elegidas.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "11px 0", cursor: para.length && elegidas.length ? "pointer" : "default" }}>
+        <button onClick={onVolver} className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Volver</button>
+        <button disabled={!para.length || !elegidas.length} onClick={() => onGuardarTodas(sesiones.filter((x) => elegidas.includes(x.id)), para)} className="font-body" style={{ flex: 2.2, background: para.length && elegidas.length ? "#4FC3F7" : "#1D1D22", border: "none", borderRadius: 10, color: para.length && elegidas.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 12.5, padding: "11px 0", cursor: para.length && elegidas.length ? "pointer" : "default" }}>
           Cargar {elegidas.length} sesiones · {fmtMetros(total)} · {para.length} nadador{para.length === 1 ? "" : "es"}
         </button>
       </div>
@@ -9284,12 +9284,12 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
         <input type="date" value={p.fecha} onChange={(e) => setP({ ...p, fecha: e.target.value })} className="font-body" style={{ ...inputAgua, width: 140 }} />
       </div>
       {p.bloques.map((b, bi) => (
-        <div key={b.id} style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: 10, marginBottom: 8 }}>
+        <div key={b.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: 10, marginBottom: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <span style={{ display: "flex", flexDirection: "column", gap: 1 }}>
               {[-1, 1].map((d) => (
                 <button key={d} disabled={!p.bloques[bi + d]} title={d < 0 ? "Subir bloque" : "Bajar bloque"} onClick={() => setP((x) => { const l = [...x.bloques]; [l[bi], l[bi + d]] = [l[bi + d], l[bi]]; return { ...x, bloques: l }; })}
-                  style={{ background: "none", border: "none", color: p.bloques[bi + d] ? "#8B8698" : "#3A3646", fontSize: 9, lineHeight: 1, cursor: p.bloques[bi + d] ? "pointer" : "default", padding: 0 }}>{d < 0 ? "▲" : "▼"}</button>
+                  style={{ background: "none", border: "none", color: p.bloques[bi + d] ? "#8B8698" : "#2E2E35", fontSize: 9, lineHeight: 1, cursor: p.bloques[bi + d] ? "pointer" : "default", padding: 0 }}>{d < 0 ? "▲" : "▼"}</button>
               ))}
             </span>
             <span style={{ color: "#7DD6C0", fontSize: 11, opacity: 0.7 }}>✎</span>
@@ -9312,13 +9312,13 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
           <button onClick={() => setBloque(b.id, (x) => ({ ...x, series: [...x.series, nuevaSerieAgua()] }))} className="font-body" style={{ background: "none", border: "none", color: "#4FC3F7", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: "2px 0" }}>＋ Serie</button>
         </div>
       ))}
-      <button onClick={() => setP((x) => ({ ...x, bloques: [...x.bloques, { id: uid(), nombre: "Bloque nuevo", series: [nuevaSerieAgua()] }] }))} className="font-body" style={{ background: "none", border: "1px dashed #322E3D", borderRadius: 10, color: "#8B8698", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: "7px 0", width: "100%", marginBottom: 8 }}>＋ Bloque</button>
+      <button onClick={() => setP((x) => ({ ...x, bloques: [...x.bloques, { id: uid(), nombre: "Bloque nuevo", series: [nuevaSerieAgua()] }] }))} className="font-body" style={{ background: "none", border: "1px dashed #26262C", borderRadius: 10, color: "#8B8698", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: "7px 0", width: "100%", marginBottom: 8 }}>＋ Bloque</button>
       <textarea value={p.nota} onChange={(e) => setP({ ...p, nota: e.target.value })} placeholder="Nota para los nadadores (opcional)" rows={2} className="font-body" style={{ ...inputAgua, width: "100%", resize: "vertical", marginBottom: 12 }} />
 
       <ElegirNadadoresAgua activos={activos} plantelGrupos={plantelGrupos} para={para} setPara={setPara} />
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
-        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? "#4FC3F7" : "#26232F", border: "none", borderRadius: 10, color: para.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
+        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
+        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? "#4FC3F7" : "#1D1D22", border: "none", borderRadius: 10, color: para.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
           Guardar · {fmtMetros(total)} · {para.length} nadador{para.length === 1 ? "" : "es"}
         </button>
       </div>
@@ -9329,7 +9329,7 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
 // Coach: acceso chico en el Dashboard + pantalla con la lista y el editor.
 // Una copia nueva de la sesión (otro id, fecha de hoy) para pasársela a otros nadadores.
 const copiaPlanAgua = (plan) => ({ ...plan, id: uid(), fecha: todayISO(), bloques: (plan.bloques || []).map((b) => ({ ...b, id: uid(), series: (b.series || []).map((s) => ({ ...s, id: uid() })) })) });
-const botonAgua = { flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" };
+const botonAgua = { flex: 1, background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11, fontWeight: 700, padding: "7px 0", cursor: "pointer" };
 
 // Lista de sesiones con sus botones (la usan el Dashboard y el perfil del alumno).
 // Mover una sesión arriba/abajo en la lista = cambiarle el día. La lista va de la más nueva a la más vieja,
@@ -9350,7 +9350,7 @@ function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoB
     onGuardar({ ...a.plan, fecha: fb }, a.alumnoIds);
     onGuardar({ ...b.plan, fecha: fa }, b.alumnoIds);
   };
-  const flecha = (activa) => ({ background: activa ? "#26232F" : "transparent", border: "none", borderRadius: 6, color: activa ? "#4FC3F7" : "#3A3646", fontSize: 11, width: 26, height: 24, cursor: activa ? "pointer" : "default", padding: 0 });
+  const flecha = (activa) => ({ background: activa ? "#1D1D22" : "transparent", border: "none", borderRadius: 6, color: activa ? "#4FC3F7" : "#2E2E35", fontSize: 11, width: 26, height: 24, cursor: activa ? "pointer" : "default", padding: 0 });
   const cabecera = (w) => <CabeceraSemanaAgua key={`s-${w.lunes}`} lunes={w.lunes} dias={w.items.map(({ plan, alumnoIds }) => {
     const n = alumnoIds.filter((id) => hechaPor(plan, id)).length;
     return { id: plan.id, fecha: plan.fecha || todayISO(), metros: metrosPlanAgua(plan), hecha: n > 0 && n === alumnoIds.length, parcial: n > 0 && n < alumnoIds.length ? ` ${n}/${alumnoIds.length}` : "" };
@@ -9370,7 +9370,7 @@ function ListaPlanesAgua({ planes, alumnos, onEditar, onCopiar, onBorrar, textoB
     <div style={{ flex: 1, minWidth: 0 }}>
     <TarjetaPlanAgua plan={plan} marca={marca} abierta={abiertaId === plan.id} onToggle={() => setAbiertaId(abiertaId === plan.id ? null : plan.id)}
       pie={(
-        <div style={{ borderTop: "1px solid #26232F", paddingTop: 8, marginTop: 4 }}>
+        <div style={{ borderTop: "1px solid #1D1D22", paddingTop: 8, marginTop: 4 }}>
           {onGuardar && (
             <label className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, color: "#8B8698", fontSize: 11, fontWeight: 700, marginBottom: 8 }}>📅 Día
               <input type="date" value={plan.fecha || ""} onChange={(e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) onGuardar({ ...plan, fecha: e.target.value }, alumnoIds); }} className="font-body" style={{ ...inputAgua, padding: "5px 8px", fontSize: 12 }} />
@@ -9420,7 +9420,7 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
   return (
     <>
       <div style={{ padding: "0 20px 12px" }}>
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px" }}>
             <IconoCaja n="agua" color="#4FC3F7" />
             <span className="font-body" style={{ flex: 1, minWidth: 0 }}>
@@ -9428,19 +9428,19 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
               <span style={{ display: "block", color: "#8B8698", fontSize: 9.5 }}>{planes.length ? `${planes.length} sesión${planes.length === 1 ? "" : "es"} cargada${planes.length === 1 ? "" : "s"}` : "Armá las sesiones de pileta"}</span>
             </span>
             <button onClick={() => setEditando({ plan: nuevoPlanAgua(), alumnoIds: [], modo: "nueva" })} className="font-body" style={{ background: "#4FC3F7", border: "none", borderRadius: 999, color: "#0B2230", fontSize: 11, fontWeight: 700, padding: "6px 11px", cursor: "pointer" }}>＋ Nueva</button>
-            {planes.length > 0 && <button onClick={plegar} title={plegado ? "Mostrar las sesiones" : "Achicar"} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "6px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>}
+            {planes.length > 0 && <button onClick={plegar} title={plegado ? "Mostrar las sesiones" : "Achicar"} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 999, color: "#C9C4D2", fontSize: 11, fontWeight: 700, padding: "6px 10px", cursor: "pointer" }}>{plegado ? "▸" : "▾"}</button>}
           </div>
           {!plegado && planes.slice(0, 4).map(({ plan, alumnoIds }) => (
-            <div key={plan.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid #26232F", padding: "8px 12px" }}>
+            <div key={plan.id} style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid #1D1D22", padding: "8px 12px" }}>
               <button onClick={() => { setUltimaId(plan.id); setAbierto(true); }} className="font-body" style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
                 <span style={{ display: "block", color: "#F4F1EA", fontSize: 12, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plan.titulo || "Sesión de agua"} <span style={{ color: "#4FC3F7", fontWeight: 700 }}>· {fmtMetros(metrosPlanAgua(plan))}</span></span>
                 <span style={{ display: "block", color: "#8B8698", fontSize: 9.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fechaAgua(plan.fecha)} · {alumnoIds.map(nombreDe).join(", ")}</span>
               </button>
-              <button onClick={() => copiar(plan)} className="font-body" style={{ background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#4FC3F7", fontSize: 10.5, fontWeight: 700, padding: "6px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>⧉ Copiar a otro</button>
+              <button onClick={() => copiar(plan)} className="font-body" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#4FC3F7", fontSize: 10.5, fontWeight: 700, padding: "6px 9px", cursor: "pointer", whiteSpace: "nowrap" }}>⧉ Copiar a otro</button>
             </div>
           ))}
           {planes.length > 0 && !plegado && (
-            <button onClick={() => { setUltimaId(null); setAbierto(true); }} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #26232F", color: "#4FC3F7", fontSize: 11, fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>Ver todas{planes.length > 4 ? ` (${planes.length})` : ""} ›</button>
+            <button onClick={() => { setUltimaId(null); setAbierto(true); }} className="font-body" style={{ width: "100%", background: "none", border: "none", borderTop: "1px solid #1D1D22", color: "#4FC3F7", fontSize: 11, fontWeight: 700, padding: "8px 0", cursor: "pointer" }}>Ver todas{planes.length > 4 ? ` (${planes.length})` : ""} ›</button>
           )}
         </div>
       </div>
@@ -9491,7 +9491,7 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
   const hechas = planes.filter((p) => aguaHechaEl(alumno, p.id)).length;
   return (
     <>
-      <button onClick={() => { setAbiertaId(actual.id); setAbierto(true); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: `1px solid ${actual.fecha === todayISO() ? "#4FC3F7" : "#322E3D"}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left", marginBottom: 10 }}>
+      <button onClick={() => { setAbiertaId(actual.id); setAbierto(true); }} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: "#111114", border: `1px solid ${actual.fecha === todayISO() ? "#4FC3F7" : "#26262C"}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left", marginBottom: 10 }}>
         <IconoCaja n="agua" color="#4FC3F7" />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", color: "#F4F1EA", fontSize: 12.5, fontWeight: 700 }}>Planificación de agua</span>
@@ -9501,12 +9501,12 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
       </button>
       {abierto && (
         <PantallaAgua titulo="🌊 Planificación de agua" onClose={() => setAbierto(false)}>
-          <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 12, padding: "10px 12px", marginBottom: 12 }}>
+          <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 12, padding: "10px 12px", marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <span className="font-body" style={{ color: "#8B8698", fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>SESIONES HECHAS</span>
               <span className="font-display" style={{ color: "#F4F1EA", fontSize: 18, fontWeight: 700 }}>{hechas} <span style={{ color: "#8B8698", fontSize: 13 }}>de {planes.length}</span></span>
             </div>
-            <div style={{ height: 6, background: "#26232F", borderRadius: 99, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${planes.length ? (hechas / planes.length) * 100 : 0}%`, height: "100%", background: "#33D6A6", borderRadius: 99 }} /></div>
+            <div style={{ height: 6, background: "#1D1D22", borderRadius: 99, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${planes.length ? (hechas / planes.length) * 100 : 0}%`, height: "100%", background: "#33D6A6", borderRadius: 99 }} /></div>
           </div>
           {semanasAgua(lista, (p) => p.fecha).flatMap((w) => [
             <CabeceraSemanaAgua key={`s-${w.lunes}`} lunes={w.lunes} dias={w.items.map((p) => ({ id: p.id, fecha: p.fecha || todayISO(), metros: metrosPlanAgua(p), hecha: !!aguaHechaEl(alumno, p.id) }))} onTocar={onMarcarHecha} />,
@@ -9520,8 +9520,8 @@ function AccesoPlanAguaAlumno({ alumno, onMarcarHecha }) {
                   {hecha ? `✓ La hiciste el ${diaCortoAgua(hecha)} · tocá para desmarcar` : "✓ Marcar como hecha"}
                 </button>
               )}
-              <div style={{ display: "flex", gap: 6, borderTop: "1px solid #26232F", paddingTop: 10, marginTop: 4 }}>
-                <button onClick={() => imprimirPlanAgua(p, alumno.nombre)} className="font-body" style={{ flex: 1, background: "#26232F", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 0", cursor: "pointer" }}>🖨️ Imprimir</button>
+              <div style={{ display: "flex", gap: 6, borderTop: "1px solid #1D1D22", paddingTop: 10, marginTop: 4 }}>
+                <button onClick={() => imprimirPlanAgua(p, alumno.nombre)} className="font-body" style={{ flex: 1, background: "#1D1D22", border: "none", borderRadius: 8, color: "#F4F1EA", fontSize: 11.5, fontWeight: 700, padding: "9px 0", cursor: "pointer" }}>🖨️ Imprimir</button>
                 <button onClick={() => compartirPlanAguaPDF(p, alumno.nombre)} className="font-body" style={{ flex: 1.4, background: "#25D366", border: "none", borderRadius: 8, color: "#0B2A17", fontSize: 11.5, fontWeight: 700, padding: "9px 0", cursor: "pointer" }}>WhatsApp (PDF)</button>
               </div>
               </>
@@ -9601,7 +9601,7 @@ function BiomecanicaScreen({ alumnos, onGuardar, onBorrar, completa, onPantallaC
     <div style={completa ? { position: "fixed", inset: 0, zIndex: 10000, background: "#000", display: "flex", flexDirection: "column" } : { height: "100%", display: "flex", flexDirection: "column", width: "100%", minWidth: 0, overflow: "hidden" }}>
       {!completa && <TopBar title="Biomecánica" subtitle="Grabá y medí la técnica de cada alumno/a" />}
       {/* width 1px + minWidth 100%: en iPhone un iframe se estira al ancho de su contenido si no */}
-      <iframe ref={frameRef} src="/biomecanica/index.html" title="Biomecánica" allow="camera; microphone; fullscreen; autoplay; clipboard-write; web-share" allowFullScreen style={{ flex: 1, width: 1, minWidth: "100%", maxWidth: "100%", border: "none", background: "#121017", display: "block" }} />
+      <iframe ref={frameRef} src="/biomecanica/index.html" title="Biomecánica" allow="camera; microphone; fullscreen; autoplay; clipboard-write; web-share" allowFullScreen style={{ flex: 1, width: 1, minWidth: "100%", maxWidth: "100%", border: "none", background: "#000000", display: "block" }} />
     </div>
   );
 }
@@ -9625,14 +9625,14 @@ function SerieEnVivo({ onClose }) {
   }, []);
   // portal a <body>: así tapa el «Cerrar sesión» y la barra de abajo
   return createPortal((
-    <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "#121017", display: "flex", flexDirection: "column" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 10000, background: "#000000", display: "flex", flexDirection: "column" }}>
       {!completa && (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "calc(14px + env(safe-area-inset-top, 0px)) 20px 10px", borderBottom: "1px solid #26232F" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "calc(14px + env(safe-area-inset-top, 0px)) 20px 10px", borderBottom: "1px solid #1D1D22" }}>
           <div className="font-display" style={{ flex: 1, color: "#F4F1EA", fontSize: 20, fontWeight: 700 }}>BIOMECÁNICA EN VIVO</div>
-          <button onClick={onClose} aria-label="Cerrar" style={{ width: 38, height: 38, borderRadius: 19, border: "1px solid #322E3D", background: "#1C1A24", color: "#F4F1EA", fontSize: 18, cursor: "pointer" }}>✕</button>
+          <button onClick={onClose} aria-label="Cerrar" style={{ width: 38, height: 38, borderRadius: 19, border: "1px solid #26262C", background: "#111114", color: "#F4F1EA", fontSize: 18, cursor: "pointer" }}>✕</button>
         </div>
       )}
-      <iframe ref={frameRef} src="/biomecanica/index.html?vivo=1" title="Biomecánica en vivo" allow="camera; autoplay; fullscreen" style={{ flex: 1, width: 1, minWidth: "100%", maxWidth: "100%", border: "none", background: "#121017", display: "block" }} />
+      <iframe ref={frameRef} src="/biomecanica/index.html?vivo=1" title="Biomecánica en vivo" allow="camera; autoplay; fullscreen" style={{ flex: 1, width: 1, minWidth: "100%", maxWidth: "100%", border: "none", background: "#000000", display: "block" }} />
     </div>
   ), document.body);
 }
@@ -9656,7 +9656,7 @@ function BuscarGlobal({ alumnos, templates, version, onGoAlumno, onGoPlantillas 
       <TopBar title="Buscar" subtitle="Alumnos/as, ejercicios y plantillas en un solo lugar" />
       <div style={{ padding: "0 20px" }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cualquier cosa..." className="font-body" autoFocus
-          style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "11px 12px", fontSize: 13, marginBottom: 16, boxSizing: "border-box" }} />
+          style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "11px 12px", fontSize: 13, marginBottom: 16, boxSizing: "border-box" }} />
 
         {!query && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: 20 }}>Escribí para buscar entre tu plantel, la biblioteca de ejercicios y tus plantillas.</div>}
         {sinResultados && <div className="font-body" style={{ color: "#8B8698", fontSize: 12, textAlign: "center", padding: 20 }}>Sin resultados para "{q}".</div>}
@@ -9666,7 +9666,7 @@ function BuscarGlobal({ alumnos, templates, version, onGoAlumno, onGoPlantillas 
             <div className="font-body" style={{ fontSize: 11, color: "#FF6B35", fontWeight: 700, marginBottom: 8 }}>ALUMNOS/AS ({alumnosMatch.length})</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {alumnosMatch.map((a) => (
-                <button key={a.id} onClick={() => onGoAlumno(a.id)} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
+                <button key={a.id} onClick={() => onGoAlumno(a.id)} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
                   <Avatar text={a.foto} foto={a.fotoPerfil} size={28} />
                   <div style={{ flex: 1 }}>
                     <div style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{a.nombre}</div>
@@ -9684,7 +9684,7 @@ function BuscarGlobal({ alumnos, templates, version, onGoAlumno, onGoPlantillas 
             <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 700, marginBottom: 8 }}>EJERCICIOS ({ejerciciosMatch.length}{ejerciciosMatch.length === 25 ? "+" : ""})</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {ejerciciosMatch.map((e) => (
-                <button key={e.id} onClick={() => openVideo(videoParaVer(e))} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
+                <button key={e.id} onClick={() => openVideo(videoParaVer(e))} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
                   <span style={{ fontSize: 16 }}>{e.emoji}</span>
                   <div style={{ flex: 1, color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{e.nombre}</div>
                   <span style={{ color: e.color, fontSize: 9, fontWeight: 700 }}>{e.categoria}</span>
@@ -9699,7 +9699,7 @@ function BuscarGlobal({ alumnos, templates, version, onGoAlumno, onGoPlantillas 
             <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 700, marginBottom: 8 }}>PLANTILLAS ({plantillasMatch.length})</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {plantillasMatch.map((t) => (
-                <button key={t.id} onClick={onGoPlantillas} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
+                <button key={t.id} onClick={onGoPlantillas} className="font-body" style={{ display: "flex", alignItems: "center", gap: 10, background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 10, cursor: "pointer", textAlign: "left" }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{t.nombre}</div>
                     <div style={{ color: "#8B8698", fontSize: 10 }}>{t.categoria} · {t.plan.dias.length} días</div>
@@ -9765,21 +9765,21 @@ function AuthScreen({ onLogin, coaches }) {
       <div className="font-body" style={{ fontSize: 12, color: "#8B8698", marginBottom: 24, textAlign: "center" }}>Entrenamiento de alto rendimiento</div>
       <div style={{ marginBottom: 12 }}>
         <div className="font-body" style={{ fontSize: 11, color: "#8B8698", marginBottom: 5 }}>Usuario</div>
-        <input value={usuario} onChange={(e) => { setUsuario(e.target.value); setError(""); }} placeholder="tu usuario" name="username" autoComplete="username" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "11px 12px", fontSize: 13, boxSizing: "border-box" }} />
+        <input value={usuario} onChange={(e) => { setUsuario(e.target.value); setError(""); }} placeholder="tu usuario" name="username" autoComplete="username" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "11px 12px", fontSize: 13, boxSizing: "border-box" }} />
       </div>
       <div style={{ marginBottom: 10 }}>
         <div className="font-body" style={{ fontSize: 11, color: "#8B8698", marginBottom: 5 }}>Contraseña</div>
         <div style={{ position: "relative" }}>
-          <input value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} type={verPassword ? "text" : "password"} placeholder="••••••" name="current-password" autoComplete="current-password" className="font-body" style={{ width: "100%", background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, color: "#F4F1EA", padding: "11px 40px 11px 12px", fontSize: 13, boxSizing: "border-box" }} />
+          <input value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} type={verPassword ? "text" : "password"} placeholder="••••••" name="current-password" autoComplete="current-password" className="font-body" style={{ width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 10, color: "#F4F1EA", padding: "11px 40px 11px 12px", fontSize: 13, boxSizing: "border-box" }} />
           <button type="button" onClick={() => setVerPassword(!verPassword)} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#8B8698", cursor: "pointer", fontSize: 15, padding: 4 }}>{verPassword ? "🙈" : "👁"}</button>
         </div>
       </div>
       <button type="button" onClick={() => setRecuperando(!recuperando)} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 11, cursor: "pointer", textAlign: "left", padding: 0, marginBottom: 10 }}>¿Olvidaste tu contraseña?</button>
       {recuperando && (
-        <div style={{ background: "#1C1A24", border: "1px solid #322E3D", borderRadius: 10, padding: 12, marginBottom: 12 }}>
+        <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginBottom: 12 }}>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 8 }}>Ingresá tu usuario y tu PIN de recuperación (el que configuraste en Ajustes). Si nunca lo configuraste, pedile a otro entrenador que te lo comparta, o escribile a tu coach.</div>
-          <input value={usuarioRecuperar} onChange={(e) => setUsuarioRecuperar(e.target.value)} placeholder="Usuario" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
-          <input value={pinRecuperar} onChange={(e) => setPinRecuperar(e.target.value)} placeholder="PIN de recuperación" className="font-body" style={{ width: "100%", background: "#26232F", border: "1px solid #322E3D", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
+          <input value={usuarioRecuperar} onChange={(e) => setUsuarioRecuperar(e.target.value)} placeholder="Usuario" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
+          <input value={pinRecuperar} onChange={(e) => setPinRecuperar(e.target.value)} placeholder="PIN de recuperación" className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 8 }} />
           <button type="button" onClick={async () => {
             if (MODO_SEGURO) {
               try { const r = await apiDatos({ accion: "recuperar", usuario: usuarioRecuperar.trim(), pin: pinRecuperar.trim() }); setResultadoRecuperar(r.json && typeof r.json.ok === "boolean" ? r.json : { ok: false, texto: "No se pudo consultar. Probá de nuevo." }); }
@@ -9812,7 +9812,7 @@ function AuthScreen({ onLogin, coaches }) {
         <span style={{ fontSize: 12, color: "#8B8698" }}>Recordar contraseña en este dispositivo</span>
       </label>
       {error && <div className="font-body" style={{ color: "#E85D5D", fontSize: 11, marginBottom: 10 }}>{error}</div>}
-      <button type="submit" className="font-body" style={{ width: "100%", background: "#FF6B35", color: "#121017", border: "none", borderRadius: 12, padding: "13px 0", fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 8 }}>{entrando ? "Ingresando..." : "Ingresar"}</button>
+      <button type="submit" className="font-body" style={{ width: "100%", background: "#FF6B35", color: "#000000", border: "none", borderRadius: 12, padding: "13px 0", fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 8 }}>{entrando ? "Ingresando..." : "Ingresar"}</button>
       <div className="font-body" style={{ fontSize: 10, color: "#6B6678", marginTop: 14, textAlign: "center" }}>¿Sos alumno/a nuevo/a? Pedile el usuario y la contraseña a tu entrenador.</div>
       <div className="font-body" style={{ fontSize: 9, color: "#4A4658", marginTop: 10, textAlign: "center" }}>Tu navegador también puede ofrecerte guardar esta contraseña.</div>
       <button type="button" onClick={() => { if (window.confirm("¿Restablecer todos los datos guardados en este dispositivo? Esto no se puede deshacer.")) restablecerDatos(); }} className="font-body" style={{ background: "none", border: "none", color: "#4A4658", fontSize: 10, marginTop: 18, cursor: "pointer", textDecoration: "underline" }}>¿No podés entrar? Restablecer datos de este dispositivo</button>
@@ -11390,9 +11390,9 @@ export default function GymPlannerCoachApp() {
   // Detecta si estamos en una pantalla de celular real, para que ahí la app ocupe todo
   // (sin el marco decorativo de celular que solo tiene sentido viéndolo desde una compu)
   const appShell = (
-    <div style={{ width: "100%", height: "100%", background: "#121017", borderRadius: 0, border: "none", boxShadow: "none", overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
+    <div style={{ width: "100%", height: "100%", background: "#000000", borderRadius: 0, border: "none", boxShadow: "none", overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
       {/* Patrón sutil de siluetas de gimnasio detrás del contenido, dentro de la app */}
-      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${GYM_PATTERN_B64})`, backgroundRepeat: "repeat", backgroundSize: "150px 150px", opacity: 0.025, pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${GYM_PATTERN_B64})`, backgroundRepeat: "repeat", backgroundSize: "150px 150px", opacity: 0, pointerEvents: "none", zIndex: 0 }} />
       {!session && esTemporadaFiestas() && (
         <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(rgba(18,16,23,0.2) 0%, rgba(18,16,23,0.45) 35%, rgba(18,16,23,0.72) 60%, rgba(18,16,23,0.78) 100%), url(${FONDO_FIESTAS_B64})`, backgroundSize: "cover", backgroundPosition: "center bottom", pointerEvents: "none", zIndex: 0 }} />
       )}
@@ -11448,14 +11448,14 @@ export default function GymPlannerCoachApp() {
         )}
       </div>
       {session?.role === "coach" && lastUndo && (
-        <div style={{ position: "absolute", left: 10, right: 10, bottom: "calc(64px + env(safe-area-inset-bottom, 0px))", zIndex: 8, background: "#1C1A24", border: "1px solid #FF6B35", borderRadius: 10, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8, boxShadow: "0 4px 16px rgba(0,0,0,0.5)" }}>
+        <div style={{ position: "absolute", left: 10, right: 10, bottom: "calc(64px + env(safe-area-inset-bottom, 0px))", zIndex: 8, background: "#111114", border: "1px solid #FF6B35", borderRadius: 10, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8, boxShadow: "0 4px 16px rgba(0,0,0,0.5)" }}>
           <span className="font-body" style={{ flex: 1, color: "#F4F1EA", fontSize: 10, lineHeight: 1.3 }}>{lastUndo.label}</span>
-          <button onClick={deshacerUltimaAccion} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#1C1A24", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}>↩ Deshacer</button>
+          <button onClick={deshacerUltimaAccion} className="font-body" style={{ background: "#FF6B35", border: "none", borderRadius: 6, color: "#111114", fontWeight: 700, fontSize: 10, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}>↩ Deshacer</button>
           <button onClick={() => setLastUndo(null)} style={{ background: "none", border: "none", color: "#8B8698", fontSize: 13, cursor: "pointer", padding: "0 2px" }}>✕</button>
         </div>
       )}
       {session && (
-        <div style={{ display: bioCompleta && tab === "biomecanica" ? "none" : "flex", borderTop: "1px solid #26232F", background: "#121017", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
+        <div style={{ display: bioCompleta && tab === "biomecanica" ? "none" : "flex", borderTop: "1px solid #1D1D22", background: "#000000", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
           {tabs.map((t) => {
             const activo = tab === t.id;
             const colorActivo = session.role === "coach" ? "#FF6B35" : "#7DD6C0";
@@ -11479,7 +11479,7 @@ export default function GymPlannerCoachApp() {
   // el mismo tamaño completo en las dos — así en la compu también se ve entera, ocupando toda
   // la ventana, igual que en el celular.
   return (
-    <div style={{ width: "100vw", height: "100dvh", background: "#121017", overflow: "hidden" }}>
+    <div style={{ width: "100vw", height: "100dvh", background: "#000000", overflow: "hidden" }}>
       {FONTS}
       {appShell}
       <VideoModal />

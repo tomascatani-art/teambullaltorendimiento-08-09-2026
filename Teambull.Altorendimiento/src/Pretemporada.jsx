@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
    agua), así viaja con el resto de sus datos y no hace falta tocar la sincronización.
    ========================================================= */
 
-const C = { fondo: "#121017", card: "#1C1A24", borde: "#322E3D", input: "#26232F", texto: "#F4F1EA", gris: "#8B8698", gris2: "#C9C5D2", naranja: "#FF6B35", verde: "#7DD6C0" };
+const C = { fondo: "#000000", card: "#111114", borde: "#26262C", input: "#1D1D22", texto: "#F4F1EA", gris: "#8B8698", gris2: "#C9C5D2", naranja: "#FF6B35", verde: "#7DD6C0" };
 const ACENTO = "#FF6B35";
 
 export const FASES_PRE = {
@@ -158,8 +158,8 @@ export function LineaTiempoPre({ plan, seleccion, onElegir }) {
       <div style={{ display: "flex", gap: 2, marginBottom: 4 }}>
         {(plan.fases || []).map((f) => (
           <div key={f.id} title={f.nombre} style={{ flex: f.semanas, minWidth: 0, background: FASES_PRE[f.fase]?.color || C.gris, borderRadius: 6, padding: "4px 5px", overflow: "hidden" }}>
-            <span className="font-body" style={{ display: "block", color: "#121017", fontSize: 9.5, fontWeight: 800, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{FASES_PRE[f.fase]?.corto || f.nombre}</span>
-            <span className="font-body" style={{ display: "block", color: "#121017aa", fontSize: 8.5, fontWeight: 700 }}>{f.semanas} sem</span>
+            <span className="font-body" style={{ display: "block", color: "#000000", fontSize: 9.5, fontWeight: 800, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{FASES_PRE[f.fase]?.corto || f.nombre}</span>
+            <span className="font-body" style={{ display: "block", color: "#000000aa", fontSize: 8.5, fontWeight: 700 }}>{f.semanas} sem</span>
           </div>
         ))}
       </div>
@@ -174,7 +174,7 @@ export function LineaTiempoPre({ plan, seleccion, onElegir }) {
       </div>
       {hoyPos !== null && (
         <div style={{ position: "absolute", top: 12, bottom: 12, left: `${hoyPos}%`, width: 2, background: "#F4F1EA", pointerEvents: "none" }}>
-          <span className="font-body" style={{ position: "absolute", top: -12, left: -12, background: "#F4F1EA", color: "#121017", fontSize: 8, fontWeight: 800, borderRadius: 3, padding: "0 3px" }}>HOY</span>
+          <span className="font-body" style={{ position: "absolute", top: -12, left: -12, background: "#F4F1EA", color: "#000000", fontSize: 8, fontWeight: 800, borderRadius: 3, padding: "0 3px" }}>HOY</span>
         </div>
       )}
     </div>
@@ -192,7 +192,7 @@ export function DinamicaPre({ plan }) {
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", fontFamily: "Inter, sans-serif" }}>
-        {[0, 5, 10].map((v) => <g key={v}><line x1={iz} x2={W} y1={y(v)} y2={y(v)} stroke="#26232F" /><text x={iz - 4} y={y(v) + 3} fill="#8B8698" fontSize="8" textAnchor="end">{v}</text></g>)}
+        {[0, 5, 10].map((v) => <g key={v}><line x1={iz} x2={W} y1={y(v)} y2={y(v)} stroke="#1D1D22" /><text x={iz - 4} y={y(v) + 3} fill="#8B8698" fontSize="8" textAnchor="end">{v}</text></g>)}
         {semanas.map((s, i) => <rect key={i} x={iz + paso * i + paso * 0.15} width={paso * 0.7} y={y(s.vol)} height={y(0) - y(s.vol)} rx="2" fill={FASES_PRE[s.fase.fase]?.color || "#888"} fillOpacity="0.55" />)}
         <polyline points={pts} fill="none" stroke={ACENTO} strokeWidth="2" />
         {semanas.map((s, i) => <circle key={i} cx={iz + paso * i + paso / 2} cy={y(s.int)} r="2.6" fill={ACENTO} />)}
@@ -276,7 +276,7 @@ function Medidor({ label, v, color }) {
   return (
     <div style={{ flex: 1, background: C.input, borderRadius: 10, padding: "7px 9px" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}><span className="font-body" style={{ color: C.gris, fontSize: 10.5 }}>{label}</span><span className="font-display" style={{ color: C.texto, fontSize: 15, fontWeight: 700 }}>{v}<span style={{ color: C.gris, fontSize: 10 }}>/10</span></span></div>
-      <div style={{ height: 5, background: "#121017", borderRadius: 3, marginTop: 4 }}><div style={{ width: `${v * 10}%`, height: "100%", background: color, borderRadius: 3 }} /></div>
+      <div style={{ height: 5, background: "#000000", borderRadius: 3, marginTop: 4 }}><div style={{ width: `${v * 10}%`, height: "100%", background: color, borderRadius: 3 }} /></div>
     </div>
   );
 }
@@ -390,7 +390,7 @@ function EditorPretemporada({ inicial, alumnoIdsIniciales, alumnos, plantelGrupo
       </div>
       <div style={{ display: "flex", gap: 8 }}>
         <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: C.card, border: `1px solid ${C.borde}`, borderRadius: 10, color: C.gris, fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
-        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? ACENTO : C.input, border: "none", borderRadius: 10, color: para.length ? "#121017" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
+        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? ACENTO : C.input, border: "none", borderRadius: 10, color: para.length ? "#000000" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
           Guardar · {total} semanas · {para.length} alumno{para.length === 1 ? "" : "s"}
         </button>
       </div>
@@ -460,7 +460,7 @@ export function AccesoPretemporadaCoach({ alumnos, plantelGrupos, onGuardar, onB
             )} />
           ) : (
             <>
-              <button onClick={() => setEditando({ plan: nuevaPretemporada(), alumnoIds: [], nueva: true })} className="font-body" style={{ width: "100%", background: ACENTO, border: "none", borderRadius: 12, color: "#121017", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer", marginBottom: 14 }}>＋ Nueva pretemporada</button>
+              <button onClick={() => setEditando({ plan: nuevaPretemporada(), alumnoIds: [], nueva: true })} className="font-body" style={{ width: "100%", background: ACENTO, border: "none", borderRadius: 12, color: "#000000", fontWeight: 700, fontSize: 14, padding: "12px 0", cursor: "pointer", marginBottom: 14 }}>＋ Nueva pretemporada</button>
               {lista.length === 0 && <div className="font-body" style={{ color: C.gris, fontSize: 12, textAlign: "center", padding: "20px 0" }}>Todavía no armaste ninguna. Ponés la fecha de inicio y la de la competencia y se arma sola por fases y semanas.</div>}
               {lista.map(({ plan, alumnoIds }) => (
                 <button key={plan.id} onClick={() => setViendo(plan.id)} className="font-body" style={{ width: "100%", textAlign: "left", background: C.card, border: `1px solid ${semanaActual(plan).estado === "en curso" ? ACENTO : C.borde}`, borderRadius: 14, padding: 12, marginBottom: 10, cursor: "pointer" }}>
