@@ -4455,6 +4455,7 @@ function PanelHoy({ alumnos: todos, goAlumnos, onUsarPeso, onDescartarPeso, rmDe
 function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, rmDescartados, onUsarRMAviso, onDescartarRMAviso, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada, esCreador = true, onSetAccesoCoach }) {
   const [editando, setEditando] = useState(false);
   const [accesoAbierto, setAccesoAbierto] = useState(null);
+  const [passVisible, setPassVisible] = useState({});
   useEffect(() => {
     const abrir = () => { setEditando(true); setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
     window.addEventListener("tb-ajustes", abrir); return () => window.removeEventListener("tb-ajustes", abrir);
@@ -4682,6 +4683,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, fontWeight: 700 }}>{c.nombre}</div>
                   <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Usuario: {c.usuario}{creador ? "" : ` · ve ${cuantos}`}</div>
+                  {!creador && <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Contraseña: {passVisible[c.id] ? <b style={{ color: "#F4F1EA" }}>{c.password || "—"}</b> : "••••"} <button onClick={() => setPassVisible((v) => ({ ...v, [c.id]: !v[c.id] }))} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 10, fontWeight: 700, cursor: "pointer", padding: "0 4px" }}>{passVisible[c.id] ? "Ocultar" : "Ver"}</button></div>}
                   <div className="font-body" style={{ color: creador ? "#FF6B35" : "#7DD6C0", fontSize: 10.5, fontWeight: 600, marginTop: 2 }}>{resumen}</div>
                 </div>
                 {!creador && (
