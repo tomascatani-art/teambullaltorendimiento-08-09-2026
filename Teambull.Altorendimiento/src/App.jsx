@@ -2699,6 +2699,20 @@ const COACHES_INICIAL = [
   { id: "coach1", nombre: "Tomás Catani", usuario: "tomas", password: "coach123" },
 ];
 
+// El creador de la app es el primer entrenador de la lista (o el marcado como principal): ve a todos.
+// Los demás ven solo lo que el creador les habilita en «Qué alumnos ve» (coach.ve: subgrupos enteros
+// y/o alumnos sueltos), más los que crearon o les compartieron. Un entrenador viejo sin «ve» sigue
+// como antes (los «de todos» + los compartidos). El servidor (supabase/entrenadores.sql) aplica la
+// misma regla, así un entrenador limitado ni siquiera recibe los datos de los otros alumnos.
+const idCreador = (coaches) => ((coaches || []).find((c) => c.principal) || (coaches || [])[0] || {}).id;
+const coachVeAlumno = (coach, a, coaches) => {
+  if (!coach || !a) return false;
+  if (coach.id === idCreador(coaches)) return true;
+  const compartido = Array.isArray(a.coachIds) && a.coachIds.includes(coach.id);
+  if (coach.ve) return compartido || (coach.ve.subgrupos || []).includes(a.plantelGrupoId) || (coach.ve.alumnos || []).includes(a.id);
+  return a.coachIds == null || compartido;
+};
+
 const ALUMNOS_INICIAL = [
   { id: "a1", nombre: "Helena", usuario: "helena", password: "1234", edad: 17, peso: 58, altura: 168, objetivo: "Prep. gral estructura fuerza", deportes: "Natación", nivel: "Avanzado", lesiones: "Ninguna", inicio: "03/2026", equipo: "Natación — Plantel", cumplimiento: 88, foto: "HE", sesionesCompletadas: 14,
     plan: HELENA_PLAN, historialPeso: [57, 57.3, 57.6, 58, 58, 58.2, 58], rmSentadilla: [45, 47.5, 47.5, 50, 50, 52.5, 55],
@@ -4435,8 +4449,9 @@ function PanelHoy({ alumnos: todos, goAlumnos, onUsarPeso, onDescartarPeso, rmDe
   );
 }
 
-function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, rmDescartados, onUsarRMAviso, onDescartarRMAviso, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada }) {
+function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, rmDescartados, onUsarRMAviso, onDescartarRMAviso, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada, esCreador = true, onSetAccesoCoach }) {
   const [editando, setEditando] = useState(false);
+  const [accesoAbierto, setAccesoAbierto] = useState(null);
   useEffect(() => {
     const abrir = () => { setEditando(true); setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
     window.addEventListener("tb-ajustes", abrir); return () => window.removeEventListener("tb-ajustes", abrir);
@@ -4580,7 +4595,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
             )}
           </div>
 
-          {coaches.length > 1 && alumnos.some((a) => a.coachIds === null) && (
+          {esCreador && coaches.length > 1 && alumnos.some((a) => a.coachIds === null) && (
             <div style={{ background: "rgba(90,160,230,0.1)", border: "1px dashed #5AA0E6", borderRadius: 10, padding: 12, marginTop: 8 }}>
               <div className="font-body" style={{ color: "#5AA0E6", fontSize: 12, fontWeight: 700, marginBottom: 4 }}>🔒 {alumnos.filter((a) => a.coachIds === null).length} alumno/a(s) "de todos"</div>
               <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 8 }}>Quedaron visibles para cualquier entrenador nuevo que crees. Tocá este botón para que pasen a ser solo tuyos — después le podés compartir puntualmente el que quieras a otro entrenador, desde la ficha de cada alumno/a.</div>
@@ -4588,7 +4603,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
             </div>
           )}
 
-          {coaches.length > 1 && (
+          {esCreador && coaches.length > 1 && (
             <div style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 10, padding: 12, marginTop: 8 }}>
               <button onClick={() => setGestionandoGrupos(!gestionandoGrupos)} className="font-body" style={{ width: "100%", background: "none", border: "none", color: "#F4F1EA", fontWeight: 700, fontSize: 12, cursor: "pointer", textAlign: "left", padding: 0 }}>👥 Grupos de entrenadores {gestionandoGrupos ? "▲" : "▼"}</button>
               {gestionandoGrupos && (
@@ -4651,33 +4666,49 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
               </div>
             ))}
           </div>
+          {esCreador && <>
           <div className="font-body" style={{ fontSize: 11, color: "#7DD6C0", fontWeight: 700, marginBottom: 8 }}>ENTRENADORES CON ACCESO</div>
-          {coaches.map((c) => (
-            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#111114", border: "1px solid #26262C", borderRadius: 8, padding: 8, marginBottom: 6 }}>
-              <div style={{ flex: 1 }}>
-                <div className="font-body" style={{ color: "#F4F1EA", fontSize: 12, fontWeight: 600 }}>{c.nombre}</div>
-                <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Usuario: {c.usuario}</div>
+          {coaches.map((c) => {
+            const creador = c.id === idCreador(coaches);
+            const cuantos = alumnos.filter((a) => a.activo !== false && coachVeAlumno(c, a, coaches)).length;
+            const resumen = creador ? "Creador de la app · ve a todos" : !c.ve ? `Ve ${cuantos} alumno${cuantos === 1 ? "" : "s"} (compartidos uno por uno)`
+              : [...(c.ve.subgrupos || []).map((id) => plantelGrupos.find((g) => g.id === id)?.nombre).filter(Boolean), (c.ve.alumnos || []).length ? `${c.ve.alumnos.length} suelto${c.ve.alumnos.length === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || "Todavía no ve a ningún alumno";
+            return (
+            <div key={c.id} style={{ background: "#111114", border: `1px solid ${accesoAbierto === c.id ? "#7DD6C0" : "#26262C"}`, borderRadius: 10, padding: 10, marginBottom: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, fontWeight: 700 }}>{c.nombre}</div>
+                  <div className="font-body" style={{ color: "#8B8698", fontSize: 10 }}>Usuario: {c.usuario}{creador ? "" : ` · ve ${cuantos}`}</div>
+                  <div className="font-body" style={{ color: creador ? "#FF6B35" : "#7DD6C0", fontSize: 10.5, fontWeight: 600, marginTop: 2 }}>{resumen}</div>
+                </div>
+                {!creador && (
+                  <button onClick={() => setAccesoAbierto(accesoAbierto === c.id ? null : c.id)} className="font-body" style={{ background: accesoAbierto === c.id ? "#7DD6C0" : "transparent", border: "1px solid #7DD6C0", borderRadius: 999, color: accesoAbierto === c.id ? "#0B2A2E" : "#7DD6C0", fontWeight: 700, fontSize: 10.5, padding: "6px 11px", cursor: "pointer", whiteSpace: "nowrap" }}>{accesoAbierto === c.id ? "Listo" : "Qué alumnos ve"}</button>
+                )}
+                {!creador && (
+                  <button onClick={() => { if (window.confirm(`¿Sacarle el acceso a ${c.nombre}?`)) onRemoveCoach(c.id); }} className="font-body" style={{ background: "none", border: "none", color: "#E85D5D", cursor: "pointer", fontSize: 11 }}>Quitar</button>
+                )}
               </div>
-              {coaches.length > 1 && (
-                <button onClick={() => { if (window.confirm(`¿Sacarle el acceso a ${c.nombre}?`)) onRemoveCoach(c.id); }} className="font-body" style={{ background: "none", border: "none", color: "#E85D5D", cursor: "pointer", fontSize: 11 }}>Quitar</button>
-              )}
+              {accesoAbierto === c.id && <AccesoEntrenador coach={c} alumnos={alumnos.filter((a) => a.activo !== false)} plantelGrupos={plantelGrupos} onCambiar={(ve) => onSetAccesoCoach(c.id, ve)} />}
             </div>
-          ))}
+            );
+          })}
           {credencialesNuevoCoach && (
             <div style={{ background: "rgba(51,214,166,0.1)", border: "1px solid #33D6A6", borderRadius: 10, padding: 10, marginBottom: 8 }}>
               <div className="font-body" style={{ color: "#33D6A6", fontWeight: 700, fontSize: 11, marginBottom: 4 }}>✓ Creado — pasale estos datos:</div>
               <div className="font-body" style={{ color: "#F4F1EA", fontSize: 11 }}>Usuario: <b>{credencialesNuevoCoach.usuario}</b> · Contraseña: <b>{credencialesNuevoCoach.password}</b></div>
+              <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginTop: 4 }}>Arriba elegí qué alumnos va a ver. Hasta que no elijas, no ve a nadie.</div>
               <button onClick={() => setCredencialesNuevoCoach(null)} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 9, marginTop: 4, cursor: "pointer", padding: 0 }}>Cerrar</button>
             </div>
           )}
           {agregandoCoach ? (
             <div style={{ display: "flex", gap: 6 }}>
               <input value={nombreNuevoCoach} onChange={(e) => setNombreNuevoCoach(e.target.value)} placeholder="Nombre del nuevo entrenador" className="font-body" style={{ flex: 1, background: "#111114", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "8px 10px", fontSize: 12, boxSizing: "border-box" }} />
-              <button onClick={() => { if (!nombreNuevoCoach.trim()) return; const cred = onAddCoach({ nombre: nombreNuevoCoach }); setCredencialesNuevoCoach(cred); setNombreNuevoCoach(""); setAgregandoCoach(false); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Crear</button>
+              <button onClick={() => { if (!nombreNuevoCoach.trim()) return; const cred = onAddCoach({ nombre: nombreNuevoCoach }); setCredencialesNuevoCoach(cred); setAccesoAbierto(cred.id); setNombreNuevoCoach(""); setAgregandoCoach(false); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 700, padding: "0 14px", cursor: "pointer" }}>Crear</button>
             </div>
           ) : (
             <button onClick={() => setAgregandoCoach(true)} className="font-body" style={{ width: "100%", background: "rgba(125,214,192,0.1)", border: "1px dashed #7DD6C0", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 11, padding: 9, cursor: "pointer" }}>+ Agregar entrenador</button>
           )}
+          </>}
           <button
             onClick={() => {
               const backup = { exportado: new Date().toISOString(), coachNombre, coaches, alumnos };
@@ -4842,8 +4873,47 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
   );
 }
 
-function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
-  const [d, setD] = useState({ nombre: "", edad: "", peso: "", altura: "", objetivo: "", deportes: "", pruebasNatacion: "", nivel: "Intermedio", equipo: "" });
+// El creador elige qué ve otro entrenador: subgrupos enteros (los que se sumen después al subgrupo
+// también le aparecen) y/o alumnos sueltos.
+function AccesoEntrenador({ coach, alumnos, plantelGrupos, onCambiar }) {
+  const ve = coach.ve || { subgrupos: [], alumnos: alumnos.filter((a) => Array.isArray(a.coachIds) && a.coachIds.includes(coach.id)).map((a) => a.id) };
+  const [busca, setBusca] = useState("");
+  const togGrupo = (id) => onCambiar({ ...ve, subgrupos: ve.subgrupos.includes(id) ? ve.subgrupos.filter((x) => x !== id) : [...ve.subgrupos, id] });
+  const togAlumno = (id) => onCambiar({ ...ve, alumnos: ve.alumnos.includes(id) ? ve.alumnos.filter((x) => x !== id) : [...ve.alumnos, id] });
+  const lista = [...alumnos].sort((a, b) => a.nombre.localeCompare(b.nombre)).filter((a) => !busca.trim() || coincideNombre(a, busca));
+  return (
+    <div style={{ marginTop: 10, borderTop: "1px solid #26262C", paddingTop: 10 }}>
+      <div className="font-body" style={{ color: "#8B8698", fontSize: 10, fontWeight: 700, marginBottom: 6 }}>SUBGRUPOS ENTEROS</div>
+      {plantelGrupos.length === 0 && <div className="font-body" style={{ color: "#6B6678", fontSize: 10, marginBottom: 8 }}>Todavía no armaste subgrupos (se arman en Alumnos).</div>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {plantelGrupos.map((g) => {
+          const on = ve.subgrupos.includes(g.id);
+          const n = alumnos.filter((a) => a.plantelGrupoId === g.id).length;
+          return <button key={g.id} onClick={() => togGrupo(g.id)} className="font-body" style={{ background: on ? "#7DD6C0" : "transparent", border: `1px solid ${on ? "#7DD6C0" : "#3A3A42"}`, borderRadius: 999, color: on ? "#0B2A2E" : "#F4F1EA", fontWeight: 700, fontSize: 11.5, padding: "7px 12px", cursor: "pointer" }}>{on ? "✓ " : ""}{g.nombre} <span style={{ opacity: 0.6, fontWeight: 500 }}>({n})</span></button>;
+        })}
+      </div>
+      <div className="font-body" style={{ color: "#8B8698", fontSize: 10, fontWeight: 700, marginBottom: 6 }}>O ALUMNOS SUELTOS</div>
+      <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar alumno..." className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#F4F1EA", padding: "7px 10px", fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
+      <div style={{ maxHeight: 260, overflowY: "auto" }}>
+        {lista.map((a) => {
+          const porGrupo = ve.subgrupos.includes(a.plantelGrupoId);
+          const on = porGrupo || ve.alumnos.includes(a.id);
+          const grupo = plantelGrupos.find((g) => g.id === a.plantelGrupoId);
+          return (
+            <button key={a.id} disabled={porGrupo} onClick={() => togAlumno(a.id)} className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: on ? "rgba(125,214,192,0.10)" : "#0F0E13", border: `1px solid ${on ? "rgba(125,214,192,0.5)" : "#26262C"}`, borderRadius: 8, padding: "7px 9px", cursor: porGrupo ? "default" : "pointer", textAlign: "left", marginBottom: 4 }}>
+              <span style={{ width: 16, color: "#7DD6C0", fontSize: 13 }}>{on ? "✓" : ""}</span>
+              <span style={{ flex: 1, color: "#F4F1EA", fontSize: 12 }}>{a.nombre}</span>
+              {grupo && <span style={{ color: porGrupo ? "#7DD6C0" : "#6B6678", fontSize: 9.5 }}>{porGrupo ? `por ${grupo.nombre}` : grupo.nombre}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function NuevaAlumnaForm({ onCrear, onCancelar, alumnos, plantelGrupos = [], grupoInicial = "" }) {
+  const [d, setD] = useState({ nombre: "", edad: "", peso: "", altura: "", objetivo: "", deportes: "", pruebasNatacion: "", nivel: "Intermedio", equipo: "", plantelGrupoId: grupoInicial });
   const [planBaseId, setPlanBaseId] = useState("");
   const set = (k) => (v) => setD((p) => ({ ...p, [k]: v }));
   const crear = () => {
@@ -4864,6 +4934,15 @@ function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
         <MiniInput label="Estilos/pruebas que nada" placeholder='Ej: Espalda 200m / Medley 400m' value={d.pruebasNatacion} onChange={set("pruebasNatacion")} wide />
         <MiniInput label="Equipo" value={d.equipo} onChange={set("equipo")} wide />
       </div>
+      {plantelGrupos.length > 0 && (
+        <div style={{ marginBottom: 10 }}>
+          <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Subgrupo</div>
+          <select value={d.plantelGrupoId} onChange={(e) => setD((p) => ({ ...p, plantelGrupoId: e.target.value }))} className="font-body" style={{ width: "100%", background: "#1D1D22", border: "1px solid #26262C", borderRadius: 6, color: "#F4F1EA", padding: "7px 8px", fontSize: 11, boxSizing: "border-box" }}>
+            <option value="">Sin subgrupo</option>
+            {plantelGrupos.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
+          </select>
+        </div>
+      )}
       {alumnos && alumnos.length > 0 && (
         <div style={{ marginBottom: 10 }}>
           <div className="font-body" style={{ fontSize: 9, color: "#8B8698", marginBottom: 3 }}>Arranca con plan vacío, salvo que elijas usar el de otro/a como base:</div>
@@ -4881,7 +4960,7 @@ function NuevaAlumnaForm({ onCrear, onCancelar, alumnos }) {
   );
 }
 
-function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onAddAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onPasarExtraAPrincipal, onToggleFijoPlanSecundario, plantelGrupos, onCrearPlantelGrupo, onRenombrarPlantelGrupo, onEliminarPlantelGrupo, onAsignarPlantelGrupo }) {
+function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignarPlantilla, onCopiarPlan, onCopiarVersionAOtro, onCopiarSoloCalentamiento, onGuardarComoPlantilla, onUpdatePlan, onUpdateAlumno, onDeleteAlumno, onAddAlumno, onSendMsg, onGuardarVersion, onRestaurarVersion, onEliminarVersion, onGuardarHistorialRM, onAddToLibrary, version, coaches, coachIdActual, onCompartirAlumno, onDejarDeCompartir, rolesPersonalizados, onAgregarRolPersonalizado, grupos, onCompartirGrupo, onAgregarPlanSecundario, onQuitarPlanSecundario, onPasarExtraAPrincipal, onToggleFijoPlanSecundario, plantelGrupos, onCrearPlantelGrupo, onRenombrarPlantelGrupo, onEliminarPlantelGrupo, onAsignarPlantelGrupo, puedeEditarGrupos = true }) {
   const [creando, setCreando] = useState(false);
   const [credencialesNuevas, setCredencialesNuevas] = useState(null);
   const [verBajas, setVerBajas] = useState(false);
@@ -4894,6 +4973,8 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
   const [renombrandoId, setRenombrandoId] = useState(null);
   const [nombreRenombrar, setNombreRenombrar] = useState("");
   const alumno = alumnos.find((a) => a.id === selectedId);
+  // Un entrenador limitado solo ve los subgrupos donde tiene a alguien (y no los edita).
+  if (!puedeEditarGrupos) plantelGrupos = plantelGrupos.filter((g) => alumnos.some((a) => a.plantelGrupoId === g.id));
   if (!alumno) {
     const activosTodos = [...alumnos.filter((a) => a.activo !== false)].sort((a, b) => {
       if (a.ultimoAcceso && b.ultimoAcceso) return b.ultimoAcceso.localeCompare(a.ultimoAcceso);
@@ -4920,10 +5001,10 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
               <Pill active={filtroGrupo === "todos"} onClick={() => setFiltroGrupo("todos")}>Todos</Pill>
               {plantelGrupos.map((g) => <Pill key={g.id} active={filtroGrupo === g.id} onClick={() => setFiltroGrupo(g.id)} activeColor="#7DD6C0">{g.nombre}</Pill>)}
-              <Pill active={editandoGrupos} onClick={() => setEditandoGrupos(!editandoGrupos)}>👥 Editar subgrupos</Pill>
+              {puedeEditarGrupos && <Pill active={editandoGrupos} onClick={() => setEditandoGrupos(!editandoGrupos)}>Editar subgrupos</Pill>}
             </div>
           )}
-          {plantelGrupos.length === 0 && (
+          {plantelGrupos.length === 0 && puedeEditarGrupos && (
             <button onClick={() => setEditandoGrupos(!editandoGrupos)} className="font-body" style={{ background: "rgba(125,214,192,0.08)", border: "1px dashed #7DD6C0", borderRadius: 10, color: "#7DD6C0", fontWeight: 700, fontSize: 13, padding: 11, cursor: "pointer" }}>👥 Subgrupos: armar grupos (ej: Plantel A, Sub-18)</button>
           )}
           {editandoGrupos && (
@@ -4980,7 +5061,7 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             </div>
           )}
           {creando ? (
-            <NuevaAlumnaForm alumnos={alumnos} onCancelar={() => setCreando(false)} onCrear={(d) => { const cred = onAddAlumno(d); setCredencialesNuevas(cred); setCreando(false); }} />
+            <NuevaAlumnaForm alumnos={alumnos} plantelGrupos={plantelGrupos} grupoInicial={filtroGrupo !== "todos" && filtroGrupo !== "sin-grupo" ? filtroGrupo : ""} onCancelar={() => setCreando(false)} onCrear={(d) => { const cred = onAddAlumno(d); setCredencialesNuevas(cred); setCreando(false); }} />
           ) : (
             <button onClick={() => { setCreando(true); setCredencialesNuevas(null); }} className="font-body" style={{ background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 14, padding: 14, color: "#FF6B35", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>+ Agregar alumno/a</button>
           )}
@@ -4989,9 +5070,13 @@ function CoachAlumnos({ alumnos, selectedId, setSelectedId, templates, onAsignar
             return (
             <div key={sec.id}>
               {sec.nombre && (
-                <button onClick={() => setSeccionesExpandidas((prev) => { const next = new Set(prev); if (next.has(sec.id)) next.delete(sec.id); else next.add(sec.id); return next; })} className="font-body" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", background: "#111114", border: "1px solid #26262C", borderRadius: 12, cursor: "pointer", padding: 12, marginBottom: 8, textAlign: "left" }}>
-                  <span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 700 }}>{sec.nombre} <span style={{ color: "#8B8698", fontWeight: 400 }}>({sec.items.length})</span></span>
-                  <span style={{ color: "#8B8698", fontSize: 10 }}>{expandida ? "▲" : "▼"}</span>
+                <button onClick={() => setSeccionesExpandidas((prev) => { const next = new Set(prev); if (next.has(sec.id)) next.delete(sec.id); else next.add(sec.id); return next; })} className="font-body" style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", background: "#111114", border: `1px solid ${expandida ? "#7DD6C0" : "#26262C"}`, borderRadius: 14, cursor: "pointer", padding: "12px 14px", marginBottom: 8, textAlign: "left" }}>
+                  <span style={{ width: 38, height: 38, borderRadius: 10, background: sec.id === "sin-grupo" ? "#1D1D22" : "rgba(125,214,192,0.12)", color: sec.id === "sin-grupo" ? "#8B8698" : "#7DD6C0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icono n="alumnos" size={19} /></span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", color: "#F4F1EA", fontSize: 15, fontWeight: 700 }}>{sec.nombre}</span>
+                    <span style={{ display: "block", color: "#8B8698", fontSize: 11, marginTop: 1 }}>{sec.items.length} alumno{sec.items.length === 1 ? "" : "s"}</span>
+                  </span>
+                  <span style={{ color: "#8B8698", fontSize: 16, transform: expandida ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
                 </button>
               )}
               {(!sec.nombre || expandida) && sec.items.map((a) => (
@@ -10958,10 +11043,12 @@ export default function GymPlannerCoachApp() {
   const addCoach = (d) => {
     const usuario = slugify(d.nombre.trim()) || `coach${coaches.length + 1}`;
     const password = Math.random().toString().slice(2, 6);
-    const nuevo = { id: uid(), nombre: d.nombre.trim(), usuario, password };
+    const nuevo = { id: uid(), nombre: d.nombre.trim(), usuario, password, ve: { subgrupos: [], alumnos: [] } };
     setCoaches((prev) => [...prev, nuevo]);
-    return { usuario, password };
+    return { id: nuevo.id, usuario, password };
   };
+  // Solo el creador: qué alumnos ve otro entrenador (subgrupos enteros y/o alumnos sueltos).
+  const setAccesoCoach = (coachId, ve) => setCoaches((prev) => prev.map((co) => (co.id === coachId ? { ...co, ve } : co)));
   const removeCoach = (coachId) => setCoaches((prev) => (prev.length > 1 ? prev.filter((c) => c.id !== coachId) : prev));
   // Cambia la contraseña del coach que está usando la app en este momento (valida la actual antes).
   const cambiarPasswordCoach = (coachId, actual, nueva) => {
@@ -11252,7 +11339,7 @@ export default function GymPlannerCoachApp() {
     let cancelado = false;
     (async () => {
       const lista = session.role === "coach"
-        ? alumnosRef.current.filter((a) => a.activo !== false && (a.coachIds === null || a.coachIds.includes(session.coachId)))
+        ? alumnosRef.current.filter((a) => a.activo !== false && coachVeAlumno(coaches.find((c) => c.id === session.coachId), a, coaches))
         : alumnosRef.current.filter((a) => a.id === session.athleteId);
       for (const a of lista) {
         if (cancelado) return;
@@ -11276,7 +11363,7 @@ export default function GymPlannerCoachApp() {
   // Suma un torneo a las Competencias de todos los nadadores vinculados con SwimRecords.
   const agregarCompetenciaEquipo = (t) => setAlumnos((prev) => prev.map((a) => {
     if (!a.swimrecords?.ids?.length || a.activo === false) return a;
-    if (session?.role === "coach" && !(a.coachIds === null || a.coachIds.includes(session.coachId))) return a;
+    if (session?.role === "coach" && !coachVeAlumno(coaches.find((c) => c.id === session.coachId), a, coaches)) return a;
     const comps = a.competencias || [];
     if (comps.some((c) => c.id === `sr-${t.id}` || (normalizarTexto(c.nombre) === normalizarTexto(t.name) && c.fecha === t.start_date))) return a;
     return { ...a, competencias: [...comps, { id: `sr-${t.id}`, nombre: t.name, fecha: t.start_date }] };
@@ -11312,7 +11399,7 @@ export default function GymPlannerCoachApp() {
     // Pasa por sanearAlumno para que tenga TODOS los campos que espera el resto de la app (rutinas
     // extra, meses archivados, etc.) — así una alumna recién creada nunca le falta algo que rompa
     // la pantalla, ni ahora ni si se agregan más campos en el futuro.
-    const nuevo = sanearAlumno({ id: uid(), nombre: d.nombre.trim(), usuario, password, edad: d.edad || "", peso: d.peso || "", altura: d.altura || "", objetivo: d.objetivo || "", deportes: d.deportes || "", pruebasNatacion: d.pruebasNatacion || "", nivel: d.nivel || "Intermedio", lesiones: "Ninguna", inicio: "", equipo: d.equipo || "", cumplimiento: 0, foto: iniciales, sesionesCompletadas: 0, plan: planInicial, coachIds: session?.coachId ? [session.coachId] : null });
+    const nuevo = sanearAlumno({ id: uid(), nombre: d.nombre.trim(), usuario, password, edad: d.edad || "", peso: d.peso || "", altura: d.altura || "", objetivo: d.objetivo || "", deportes: d.deportes || "", pruebasNatacion: d.pruebasNatacion || "", nivel: d.nivel || "Intermedio", lesiones: "Ninguna", inicio: "", equipo: d.equipo || "", cumplimiento: 0, foto: iniciales, sesionesCompletadas: 0, plan: planInicial, coachIds: session?.coachId ? [session.coachId] : null, plantelGrupoId: d.plantelGrupoId || null });
     setAlumnos((prev) => [...prev, nuevo]);
     registrarActividad(`agregó a ${d.nombre.trim()}`);
     return { usuario, password };
@@ -11409,14 +11496,15 @@ export default function GymPlannerCoachApp() {
   } else if (session.role === "coach") {
     // Un alumno con coachIds = null es "de todos" (así quedan los que ya tenías antes de esta
     // función). Uno con coachIds = [...] solo lo ven los entrenadores que estén en esa lista.
-    const alumnosVisibles = alumnos.filter((a) => a.coachIds === null || a.coachIds.includes(session.coachId));
+    const coachActual = coaches.find((c) => c.id === session.coachId);
+    const alumnosVisibles = alumnos.filter((a) => coachVeAlumno(coachActual, a, coaches));
     // Igual que con los alumnos: una plantilla sin coachIds (las de base, o las viejas de antes de
     // esta función) es visible para todos; una plantilla con coachIds solo la ve quien la creó,
     // salvo que se comparta — así un entrenador nuevo (ej: le vendiste la app a otro) no ve tus
     // plantillas personalizadas, solo puede armar las suyas.
     const templatesVisibles = templates.filter((t) => t.coachIds == null || t.coachIds.includes(session.coachId));
-    if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={coachNombre} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} rmDescartados={avisosRMDescartados} onUsarRMAviso={usarRMDeAviso} onDescartarRMAviso={descartarAvisoRM} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} />;
-    else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onPasarExtraAPrincipal={pasarExtraAPrincipal} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} />;
+    if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={session.coachId === idCreador(coaches) ? coachNombre : (coachActual?.nombre || coachNombre)} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} rmDescartados={avisosRMDescartados} onUsarRMAviso={usarRMDeAviso} onDescartarRMAviso={descartarAvisoRM} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} esCreador={session.coachId === idCreador(coaches)} onSetAccesoCoach={setAccesoCoach} />;
+    else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onPasarExtraAPrincipal={pasarExtraAPrincipal} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} puedeEditarGrupos={session.coachId === idCreador(coaches)} />;
     else if (tab === "plantillas") body = <CoachPlantillas templates={templatesVisibles} alumnos={alumnosVisibles} onAsignar={asignarPlantilla} onAgregarPlanSecundario={agregarPlanSecundario} onCrearPlantilla={crearPlantilla} onEditarPlantilla={editarPlantilla} onEliminarPlantilla={eliminarPlantilla} onAddToLibrary={addCustomExercise} version={libVersion} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} coachIdActual={session.coachId} />;
     else if (tab === "biomecanica") body = null;
     else if (tab === "ejercicios") body = <CoachEjercicios onAddExercise={addCustomExercise} version={libVersion} onToggleFav={toggleFavorito} onEditVideo={editarVideoLibreria} onEliminarExercise={eliminarExercise} gruposMuscularesPersonalizados={gruposMuscularesPersonalizados} onAgregarGrupoMuscularPersonalizado={agregarGrupoMuscularPersonalizado} />;
@@ -11455,7 +11543,7 @@ export default function GymPlannerCoachApp() {
         <EncabezadoApp
           onBuscar={session.role === "coach" ? () => setTab("buscar") : null}
           onAvisos={() => setTab(session.role === "coach" ? "dashboard" : "chat")}
-          avisos={session.role === "coach" ? alumnos.filter((a) => a.coachIds === null || a.coachIds.includes(session.coachId)).filter((a) => a.activo !== false && Object.values(a.notasEjercicios || {}).some((n) => n && /dolor|molest/i.test(n.texto || "") && !n.respuesta)).length : 0}
+          avisos={session.role === "coach" ? alumnos.filter((a) => coachVeAlumno(coaches.find((c) => c.id === session.coachId), a, coaches)).filter((a) => a.activo !== false && Object.values(a.notasEjercicios || {}).some((n) => n && /dolor|molest/i.test(n.texto || "") && !n.respuesta)).length : 0}
           onMenu={() => setMenuAbierto(true)}
           estado={session.role === "coach" ? ((!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? { color: "#FF6B35", texto: "Sin conexión con la nube" } : { color: "#33D6A6", texto: "Guardado en la nube" }) : null}
           onEstado={session.role === "coach" ? verificarGuardado : undefined}
@@ -11463,7 +11551,7 @@ export default function GymPlannerCoachApp() {
       )}
       {session && menuAbierto && (
         <MenuLateral
-          nombre={session.role === "coach" ? coachNombre : athlete?.nombre}
+          nombre={session.role === "coach" ? (session.coachId === idCreador(coaches) ? coachNombre : (coaches.find((c) => c.id === session.coachId)?.nombre || coachNombre)) : athlete?.nombre}
           activo={tab}
           colorActivo={session.role === "coach" ? "#FF6B35" : "#7DD6C0"}
           onCerrar={() => setMenuAbierto(false)}
@@ -11493,7 +11581,7 @@ export default function GymPlannerCoachApp() {
         {session?.role === "coach" && bioMontada && (
           <div style={{ display: tab === "biomecanica" && body === null ? "block" : "none", height: "100%" }}>
             <BiomecanicaScreen
-              alumnos={alumnos.filter((a) => a.activo !== false && (a.coachIds === null || a.coachIds.includes(session.coachId)))}
+              alumnos={alumnos.filter((a) => a.activo !== false && coachVeAlumno(coaches.find((c) => c.id === session.coachId), a, coaches))}
               onGuardar={(alumnoId, ev) => setAlumnos((prev) => prev.map((a) => (a.id === alumnoId ? { ...a, biomecanica: [...(a.biomecanica || []).filter((x) => x.id !== ev.id), ev] } : a)))}
               onBorrar={(alumnoId, evId) => setAlumnos((prev) => prev.map((a) => (a.id === alumnoId ? { ...a, biomecanica: (a.biomecanica || []).filter((x) => x.id !== evId) } : a)))}
               completa={bioCompleta && tab === "biomecanica"}
