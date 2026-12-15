@@ -4327,6 +4327,25 @@ function CampoBuscarAlumno({ valor, onChange, placeholder = "Buscar alumno/a por
 }
 
 // Un panel que se puede achicar y que se acuerda (en este dispositivo) si lo dejaste achicado.
+// RM que cargó el/la alumno/a y el coach todavía tiene que mirar. No se muestran los que el coach
+// descartó (✕), los que ya están puestos en el plan con ese mismo valor (confirmados), los que ya no
+// son el último valor del historial (los borraron o cambiaron después) ni avisos repetidos del mismo ejercicio.
+function rmParaConfirmar(a, descartados) {
+  const desc = descartados || {};
+  const hist = a.historialRM || {};
+  const rm = (a.plan && a.plan.rm) || [];
+  const num = (v) => parseFloat(String(v ?? "").replace(",", "."));
+  const vistos = new Set();
+  return (a.avisosRM || []).filter((x) => x && x.por === "athlete" && !x.visto_coach && !desc[x.id]).reverse().filter((x) => {
+    const clave = normalizarTexto(x.ejercicio || "");
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    const h = hist[x.ejercicio];
+    if (!Array.isArray(h) || !h.length || num(h[h.length - 1]) !== num(x.a)) return false;
+    const enPlan = rm.find((r) => r.ejercicio && mismoEjercicio(r.ejercicio, x.ejercicio));
+    return !(enPlan && num(enPlan.valor) === num(x.a));
+  }).reverse();
+}
 function usePlegadoAgua(clave) {
   const [plegado, setPlegado] = useState(() => { try { return localStorage.getItem(`tb_plegado_${clave}`) === "1"; } catch { return false; } });
   const cambiar = () => setPlegado((v) => { try { localStorage.setItem(`tb_plegado_${clave}`, v ? "0" : "1"); } catch {} return !v; });
@@ -4334,7 +4353,9 @@ function usePlegadoAgua(clave) {
 }
 // «Hoy» en el Dashboard: quién entrenó, quién marcó dolor o molestia (últimos 2 días) y los RM
 // que cargaron los alumnos y todavía no viste. Tocás un nombre y te lleva a su ficha.
-function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
+function PanelHoy({ alumnos: todos, goAlumnos, onUsarPeso, onDescartarPeso, rmDescartados, onUsarRM, onDescartarRM }) {
+  // Los alumnos con el acceso a la app pausado no aparecen en los avisos.
+  const alumnos = todos.filter((a) => !(a.cuota && a.cuota.ingresoPausado));
   const hoy = todayISO();
   const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const hoyNombreDia = DIAS_SEMANA[(new Date().getDay() + 6) % 7];
@@ -4343,7 +4364,7 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
   const dolores = alumnos.flatMap((a) => Object.values(a.notasEjercicios || {})
     .filter((n) => n && (n.fecha === hoy || n.fecha === ayer) && /dolor|molest|lesi/i.test(n.texto || ""))
     .map((n) => ({ a, ej: n.exNombre, texto: n.texto, fecha: n.fecha })));
-  const rmNuevos = alumnos.flatMap((a) => (a.avisosRM || []).filter((x) => x.por === "athlete" && !x.visto_coach).map((x) => ({ a, x })));
+  const rmNuevos = alumnos.flatMap((a) => rmParaConfirmar(a, rmDescartados).map((x) => ({ a, x })));
   // Pesos que anotaron en las notas de los últimos 14 días y todavía no revisaste (y que no son ya su RM).
   const hace14 = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
   const pesosNotas = alumnos.flatMap((a) => Object.entries(a.notasEjercicios || {})
@@ -4380,10 +4401,15 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
           ))}</>}
         {rmNuevos.length > 0 && <>{titulo("🏋️ RM NUEVOS PARA CONFIRMAR", rmNuevos.length, "#7DD6C0")}
           {rmNuevos.map(({ a, x }) => (
-            <button key={x.id} onClick={() => goAlumnos(a.id)} className="font-body" style={fila}>
-              <span style={{ flex: 1, minWidth: 0 }}><span style={nombre}>{a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ejercicio}: {x.de != null ? `${String(x.de).replace(".", ",")} → ` : ""}</span><span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 800 }}>{String(x.a).replace(".", ",")} kg</span></span>
-              <span style={{ color: "#FF6B35", fontSize: 12, fontWeight: 700 }}>›</span>
-            </button>
+            <div key={x.id} className="font-body" style={{ ...fila, cursor: "default", flexWrap: "wrap" }}>
+              <button onClick={() => goAlumnos(a.id)} style={{ flex: 1, minWidth: 150, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}>
+                <span style={nombre}>{a.nombre}</span><span style={{ color: "#8B8698", fontSize: 11 }}> · {x.ejercicio}: {x.de != null ? `${String(x.de).replace(".", ",")} → ` : ""}</span><span style={{ color: "#7DD6C0", fontSize: 12, fontWeight: 800 }}>{String(x.a).replace(".", ",")} kg</span>
+              </button>
+              <span style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                <button onClick={() => onUsarRM && onUsarRM(a.id, x)} style={{ background: "#7DD6C0", border: "none", borderRadius: 8, color: "#0B2A2E", fontWeight: 800, fontSize: 11, padding: "7px 10px", cursor: "pointer" }}>✓ Confirmar</button>
+                <button onClick={() => onDescartarRM && onDescartarRM(x.id)} title="Descartar aviso" style={{ background: "#1D1D22", border: "1px solid #26262C", borderRadius: 8, color: "#8B8698", fontWeight: 800, fontSize: 11, padding: "7px 9px", cursor: "pointer" }}>✕</button>
+              </span>
+            </div>
           ))}</>}
         {pesosNotas.length > 0 && <>{titulo("📝 PESOS QUE ANOTARON", pesosNotas.length, "#FFC94A")}
           {pesosNotas.map((x) => (
@@ -4409,7 +4435,7 @@ function PanelHoy({ alumnos, goAlumnos, onUsarPeso, onDescartarPeso }) {
   );
 }
 
-function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada }) {
+function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coaches, onAddCoach, onRemoveCoach, mensajeRecordatorio, onUpdateMensajeRecordatorio, notificacionesActivas, onToggleNotificaciones, modoPausa, onToggleModoPausa, diasAvisoPlan, onSetDiasAvisoPlan, coachId, onCambiarPassword, onSetRecoveryPin, onSetTelefono, onReclamarAlumnos, logActividad, grupos, onCrearGrupo, onEliminarGrupo, onUsarPesoDeNota, onDescartarPesoDeNota, rmDescartados, onUsarRMAviso, onDescartarRMAviso, plantelGrupos, onGuardarPlanAgua, onBorrarPlanAgua, onGuardarPretemporada, onBorrarPretemporada }) {
   const [editando, setEditando] = useState(false);
   useEffect(() => {
     const abrir = () => { setEditando(true); setTimeout(() => { const el = document.getElementById("ajustes-coach"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
@@ -4485,7 +4511,7 @@ function CoachDashboard({ alumnos, goAlumnos, coachNombre, onUpdateCoach, coache
       </div>
       {onGuardarPlanAgua && <AccesoPlanAguaCoach alumnos={alumnos} plantelGrupos={plantelGrupos} onGuardar={onGuardarPlanAgua} onBorrar={onBorrarPlanAgua} />}
       {onGuardarPretemporada && <AccesoPretemporadaCoach alumnos={alumnos} plantelGrupos={plantelGrupos} onGuardar={onGuardarPretemporada} onBorrar={onBorrarPretemporada} />}
-      <PanelHoy alumnos={alumnosActivos} goAlumnos={goAlumnos} onUsarPeso={onUsarPesoDeNota} onDescartarPeso={onDescartarPesoDeNota} />
+      <PanelHoy alumnos={alumnosActivos} goAlumnos={goAlumnos} onUsarPeso={onUsarPesoDeNota} onDescartarPeso={onDescartarPesoDeNota} rmDescartados={rmDescartados} onUsarRM={onUsarRMAviso} onDescartarRM={onDescartarRMAviso} />
       {editando && (
         <div id="ajustes-coach" style={{ padding: "0 20px 14px", scrollMarginTop: "calc(56px + env(safe-area-inset-top, 0px))" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -10346,6 +10372,9 @@ export default function GymPlannerCoachApp() {
     setAlumnos((prev) => prev.map((a) => (a.plantelGrupoId === id ? { ...a, plantelGrupoId: null } : a)));
   };
   const asignarPlantelGrupo = (alumnoId, grupoId) => setAlumnos((prev) => prev.map((a) => (a.id === alumnoId ? { ...a, plantelGrupoId: grupoId } : a)));
+  // Avisos de «RM nuevos para confirmar» que el coach descartó ({ idDelAviso: fecha }). Va fuera de la
+  // ficha del alumno/a a propósito: así su celular, al guardar su ficha, no lo puede volver a traer.
+  const [avisosRMDescartados, setAvisosRMDescartados] = useState(guardado.avisosRMDescartados || {});
   const [videosGuardados, setVideosGuardados] = useState(guardado.videosGuardados || {});
   useEffect(() => { VIDEOS_GUARDADOS = videosGuardados; }, [videosGuardados]);
   useEffect(() => {
@@ -10406,7 +10435,7 @@ export default function GymPlannerCoachApp() {
   const verificarGuardado = async () => {
     if (verificando) return;
     setVerificando(true);
-    const data = { coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, _uidMax: _uid };
+    const data = { coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, avisosRMDescartados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, _uidMax: _uid };
     guardarTodo(data);
     if (remotoSincronizadoRef.current) {
       const r = await guardarTodoRemoto(data);
@@ -10453,6 +10482,7 @@ export default function GymPlannerCoachApp() {
     if (Array.isArray(d.grupos)) setGrupos(d.grupos);
     if (Array.isArray(d.plantelGrupos)) setPlantelGrupos(d.plantelGrupos);
     if (d.videosGuardados && typeof d.videosGuardados === "object") setVideosGuardados(d.videosGuardados);
+    if (d.avisosRMDescartados && typeof d.avisosRMDescartados === "object") setAvisosRMDescartados(d.avisosRMDescartados);
     if (Array.isArray(d.ejerciciosCustom)) mergeEjerciciosCustom(d.ejerciciosCustom);
     if (Array.isArray(d.logActividad)) setLogActividad(d.logActividad);
     if (d.coaches) setCoaches(d.coaches);
@@ -10477,6 +10507,7 @@ export default function GymPlannerCoachApp() {
       if (Array.isArray(remoto.grupos)) setGrupos(remoto.grupos);
       if (Array.isArray(remoto.plantelGrupos)) setPlantelGrupos(remoto.plantelGrupos);
       if (remoto.videosGuardados && typeof remoto.videosGuardados === "object") setVideosGuardados(remoto.videosGuardados);
+      if (remoto.avisosRMDescartados && typeof remoto.avisosRMDescartados === "object") setAvisosRMDescartados(remoto.avisosRMDescartados);
       if (Array.isArray(remoto.ejerciciosCustom)) mergeEjerciciosCustom(remoto.ejerciciosCustom);
       if (Array.isArray(remoto.logActividad)) setLogActividad(remoto.logActividad);
       if (remoto.coaches) setCoaches(remoto.coaches);
@@ -10629,7 +10660,7 @@ export default function GymPlannerCoachApp() {
 
   useEffect(() => {
     if (!remotoListo) return; // todavía no trajimos lo compartido: no guardamos para no pisarlo
-    const data = { coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, _uidMax: _uid };
+    const data = { coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, avisosRMDescartados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, _uidMax: _uid };
     guardarTodo(data); // copia local rápida (funciona siempre, con o sin internet)
     if (!datosArranqueRef.current) datosArranqueRef.current = data;
     // hay un cambio que todavía no confirmó la nube: la próxima vez se baja todo para estar seguros
@@ -10692,7 +10723,7 @@ export default function GymPlannerCoachApp() {
     }
     return () => { cancelado = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, remotoListo, remotoSincronizado]);
+  }, [coachNombre, coaches, alumnos, templates, mensajeRecordatorio, modoPausa, diasAvisoPlan, clubSwimRecords, rolesPersonalizados, gruposMuscularesPersonalizados, logActividad, grupos, plantelGrupos, videosGuardados, avisosRMDescartados, ejerciciosCustom, favoritosIds, ejerciciosOcultosIds, remotoListo, remotoSincronizado]);
 
   // Trae los cambios de otros celulares (el coach, los alumnos) cada 20 segundos y al volver a la
   // app, y los combina con los de este — así nadie trabaja sobre una copia vieja.
@@ -11094,6 +11125,30 @@ export default function GymPlannerCoachApp() {
   // Peso leído de una nota del alumno: «Usar como RM» lo pone en el RM del plan (y en el historial);
   // «Descartar» lo saca de la lista del Dashboard. Si el alumno cambia la nota, vuelve a aparecer.
   const marcarNotaRevisada = (alumnoId, clave) => setAlumnos((prev) => prev.map((a) => (a.id === alumnoId && a.notasEjercicios?.[clave] ? { ...a, notasEjercicios: { ...a.notasEjercicios, [clave]: { ...a.notasEjercicios[clave], rmRevisado: true } } } : a)));
+  // «✓ Confirmar» desde el panel Hoy: pone ese RM en el plan del alumno/a (recalcula los kg) y le avisa.
+  const usarRMDeAviso = (alumnoId, aviso) => {
+    const nombre = aviso.ejercicio;
+    const valor = aviso.a;
+    let de = null;
+    setAlumnos((prev) => prev.map((a) => {
+      if (a.id !== alumnoId) return a;
+      const rm = a.plan?.rm || [];
+      const ex = rm.find((r) => r.ejercicio && mismoEjercicio(r.ejercicio, nombre));
+      if (ex && ex.valor !== "") { const n = parseFloat(String(ex.valor).replace(",", ".")); de = isNaN(n) ? null : n; }
+      const nuevoRm = ex ? rm.map((r) => (r === ex ? { ...r, valor: String(valor) } : r)) : [...rm, { id: uid(), ejercicio: nombre, valor: String(valor) }];
+      const avisoCoach = { id: uid(), ejercicio: ex ? ex.ejercicio : nombre, de, a: valor, fecha: new Date().toISOString(), por: "coach", confirmado: true };
+      return { ...a, plan: { ...a.plan, rm: nuevoRm }, avisosRM: [...(a.avisosRM || []), avisoCoach].slice(-30) };
+    }));
+    descartarAvisoRM(aviso.id);
+  };
+  // «✕» desde el panel Hoy: el aviso no vuelve a aparecer (queda guardado en la nube).
+  const descartarAvisoRM = (avisoId) => setAvisosRMDescartados((prev) => {
+    const vivos = new Set(alumnosRef.current.flatMap((a) => (a.avisosRM || []).map((x) => x.id)));
+    const out = {};
+    Object.entries(prev || {}).forEach(([k, v]) => { if (vivos.has(k)) out[k] = v; }); // se limpian los que ya no existen
+    out[avisoId] = todayISO();
+    return out;
+  });
   const usarPesoDeNota = (alumnoId, clave, ejercicio, valor) => {
     const base = String(ejercicio || "").split(/\s[—–-]\s/)[0].trim();
     setAlumnos((prev) => prev.map((a) => {
@@ -11360,7 +11415,7 @@ export default function GymPlannerCoachApp() {
     // salvo que se comparta — así un entrenador nuevo (ej: le vendiste la app a otro) no ve tus
     // plantillas personalizadas, solo puede armar las suyas.
     const templatesVisibles = templates.filter((t) => t.coachIds == null || t.coachIds.includes(session.coachId));
-    if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={coachNombre} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} />;
+    if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={coachNombre} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} rmDescartados={avisosRMDescartados} onUsarRMAviso={usarRMDeAviso} onDescartarRMAviso={descartarAvisoRM} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} />;
     else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onPasarExtraAPrincipal={pasarExtraAPrincipal} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} />;
     else if (tab === "plantillas") body = <CoachPlantillas templates={templatesVisibles} alumnos={alumnosVisibles} onAsignar={asignarPlantilla} onAgregarPlanSecundario={agregarPlanSecundario} onCrearPlantilla={crearPlantilla} onEditarPlantilla={editarPlantilla} onEliminarPlantilla={eliminarPlantilla} onAddToLibrary={addCustomExercise} version={libVersion} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} coachIdActual={session.coachId} />;
     else if (tab === "biomecanica") body = null;
