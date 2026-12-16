@@ -10911,6 +10911,33 @@ export default function GymPlannerCoachApp() {
   // deja el teclado, queda clavada arriba y el casillero que tocaste se acomoda a la vista.
   const [altoVisible, setAltoVisible] = useState(null);
   const scrollerRef = useRef(null);
+  const raizRef = useRef(null);
+  // Error del iPhone con la app instalada: después de cerrar el teclado la pantalla queda más corta
+  // (franja negra abajo y la barra de pestañas flotando) hasta cerrar la app. Esconder y volver a
+  // mostrar la app un instante obliga al iPhone a medir de nuevo el alto real.
+  useEffect(() => {
+    let altoMax = window.innerHeight;
+    let t = null;
+    const curar = () => {
+      altoMax = Math.max(altoMax, window.innerHeight);
+      const el = raizRef.current;
+      const a = document.activeElement;
+      if (!el || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+      if (altoMax - window.innerHeight <= 4) return;
+      const sc = scrollerRef.current, st = sc ? sc.scrollTop : 0;
+      el.style.display = "none";
+      void el.offsetHeight;
+      el.style.display = "";
+      if (sc) sc.scrollTop = st;
+    };
+    const alSalir = () => { clearTimeout(t); t = setTimeout(curar, 150); };
+    const alCambiar = () => { altoMax = Math.max(altoMax, window.innerHeight); };
+    document.addEventListener("focusout", alSalir);
+    window.addEventListener("resize", alCambiar);
+    const alVolver = () => { if (document.visibilityState === "visible") alSalir(); };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => { clearTimeout(t); document.removeEventListener("focusout", alSalir); window.removeEventListener("resize", alCambiar); document.removeEventListener("visibilitychange", alVolver); };
+  }, []);
   useEffect(() => {
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
     if (!vv) return;
@@ -11761,7 +11788,7 @@ export default function GymPlannerCoachApp() {
   // el mismo tamaño completo en las dos — así en la compu también se ve entera, ocupando toda
   // la ventana, igual que en el celular.
   return (
-    <div style={{ position: "fixed", left: 0, top: 0, width: "100%", ...(altoVisible ? { height: altoVisible } : { bottom: 0 }), background: "#000000", overflow: "hidden" }}>
+    <div ref={raizRef} style={{ position: "fixed", left: 0, top: 0, width: "100%", ...(altoVisible ? { height: altoVisible } : { bottom: 0 }), background: "#000000", overflow: "hidden" }}>
       <style>{"@keyframes tbGirar{to{transform:rotate(360deg)}}"}</style>
       {FONTS}
       {appShell}
