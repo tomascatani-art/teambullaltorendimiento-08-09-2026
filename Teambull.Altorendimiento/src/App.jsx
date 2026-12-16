@@ -2765,9 +2765,12 @@ function EncabezadoApp({ onBuscar, onAvisos, avisos, onMenu, estado, onEstado })
       <span style={{ width: 34, height: 34, borderRadius: 10, background: "#111114", border: "1px solid #26262C", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <img src={LOGO_APP_CHICO} alt="" style={{ width: 24, height: 24, objectFit: "contain" }} />
       </span>
-      <button onClick={onEstado} className="font-body" style={{ ...btn, padding: 0, flex: 1, minWidth: 0, justifyContent: "flex-start", gap: 7 }}>
-        <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.01em" }}>Team Bull</span>
-        {estado && <span title={estado.texto} style={{ width: 7, height: 7, borderRadius: 4, background: estado.color, flexShrink: 0 }} />}
+      <button onClick={onEstado} className="font-body" style={{ ...btn, padding: 0, flex: 1, minWidth: 0, flexDirection: "column", alignItems: "flex-start", gap: 1 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.01em" }}>Team Bull</span>
+          {estado && <span style={{ width: 7, height: 7, borderRadius: 4, background: estado.color, flexShrink: 0 }} />}
+        </span>
+        {estado && <span style={{ fontSize: 10, fontWeight: 600, color: estado.colorTexto || "#6B6678", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{estado.texto}</span>}
       </button>
       {onBuscar && <button onClick={onBuscar} aria-label="Buscar" style={btn}><Icono n="buscar" size={21} /></button>}
       {onAvisos && <button onClick={onAvisos} aria-label="Avisos" style={btn}><Icono n="campana" size={21} />{avisos > 0 && <span className="font-body" style={{ position: "absolute", top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, background: "#FF6B35", color: "#000000", fontSize: 9.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{avisos}</span>}</button>}
@@ -5129,7 +5132,7 @@ function CarpetaMediciones({ alumno, onUpdateAlumno, onClose }) {
           <div className="font-body" style={{ color: "#F4F1EA", fontSize: 13, marginTop: 14, textAlign: "center" }}>{mostrarFecha(fotoAmpliada.fecha)}{fotoAmpliada.nota ? ` — ${fotoAmpliada.nota}` : ""}</div>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid #1D1D22", flexShrink: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "calc(16px + env(safe-area-inset-top, 0px)) 20px 16px", borderBottom: "1px solid #1D1D22", flexShrink: 0 }}>
         <div>
           <div className="font-display" style={{ color: "#F4F1EA", fontSize: 16, fontWeight: 700 }}>📁 Carpeta de mediciones</div>
           <div className="font-body" style={{ color: "#8B8698", fontSize: 11 }}>{alumno.nombre} · {fotos.length} foto{fotos.length === 1 ? "" : "s"}</div>
@@ -10835,6 +10838,109 @@ export default function GymPlannerCoachApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remotoSincronizado]);
 
+  // «Recargar» (tocar «Team Bull» arriba o tirar la pantalla hacia abajo): primero se asegura de que
+  // todo lo de este celular quedó en la nube (combinado con lo de los demás, sin pisar nada) y recién
+  // ahí vuelve a abrir la app, que trae lo último. Si no hay conexión, NO recarga: así no se pierde nada.
+  const [avisoRecarga, setAvisoRecarga] = useState(null); // { texto, error }
+  const recargandoRef = useRef(false);
+  const recargar = async () => {
+    if (recargandoRef.current) return;
+    recargandoRef.current = true;
+    setAvisoRecarga({ texto: "Guardando y actualizando…" });
+    const fallo = (texto) => { recargandoRef.current = false; setAvisoRecarga({ texto, error: true }); setTimeout(() => setAvisoRecarga(null), 5000); };
+    try {
+      if (datosActualesRef.current) { _pendienteLocal = datosActualesRef.current; escribirLocal(); }
+      if (!remotoSincronizadoRef.current) return fallo("Sin conexión con la nube: tus cambios quedaron guardados en este celular. Probá de nuevo en un ratito.");
+      const sincronizar = async () => {
+        const actual = datosActualesRef.current;
+        if (!actual) return { ok: true };
+        const nube = await cargarGuardadoRemoto();
+        if (!nube.ok) return { ok: false, detalle: nube.detalle };
+        let final = actual, r = { ok: true };
+        if (!nube.data || !baseRemotaRef.current) r = await guardarTodoRemoto(actual);
+        else {
+          const remotoNorm = normalizarDatos(nube.data);
+          final = fusionar3(baseRemotaRef.current, actual, remotoNorm);
+          final._uidMax = Math.max(_uid, Number(remotoNorm._uidMax) || 0, Number(actual._uidMax) || 0);
+          if (!igualesSalvoUid(final, remotoNorm)) r = await guardarTodoRemoto(final);
+        }
+        if (!r.ok) return r;
+        baseRemotaRef.current = final;
+        // la copia del celular queda igual a la nube: al volver a abrir entra al toque, sin bajar todo
+        _pendienteLocal = final;
+        if (escribirLocal() && MODO_SEGURO && VERSION_NUBE && PASE_QUIEN) anotarSincronizado(VERSION_NUBE, PASE_QUIEN);
+        return { ok: true };
+      };
+      const tarea = colaGuardadoRef.current.then(sincronizar, sincronizar);
+      colaGuardadoRef.current = tarea.catch(() => {});
+      const r = await tarea;
+      if (!r.ok) return fallo(`No se pudo guardar en la nube, así que no recargué (tus cambios siguen acá). ${r.detalle || ""}`.trim());
+      setAvisoRecarga({ texto: "✓ Guardado. Actualizando…" });
+      setTimeout(() => window.location.reload(), 150);
+    } catch (e) {
+      fallo(`No se pudo actualizar: ${e?.message || "error desconocido"}`);
+    }
+  };
+
+  // Teclado del iPhone: al tocar un casillero, iOS corría toda la app hacia arriba (se iba el
+  // encabezado) y la lista se iba sola para cualquier lado. Ahora la app se achica al espacio que
+  // deja el teclado, queda clavada arriba y el casillero que tocaste se acomoda a la vista.
+  const [altoVisible, setAltoVisible] = useState(null);
+  const scrollerRef = useRef(null);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!vv) return;
+    let t = null;
+    const ajustar = () => {
+      const tecladoAbierto = window.innerHeight - vv.height > 120;
+      setAltoVisible(tecladoAbierto ? Math.round(vv.height) : null);
+      if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+      clearTimeout(t);
+      if (tecladoAbierto) t = setTimeout(() => {
+        const el = document.activeElement;
+        const sc = scrollerRef.current;
+        if (!el || !sc || !sc.contains(el) || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+        const a = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+        if (a.top < b.top + 8 || a.bottom > b.bottom - 8) sc.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+      }, 60);
+    };
+    vv.addEventListener("resize", ajustar);
+    vv.addEventListener("scroll", ajustar);
+    return () => { clearTimeout(t); vv.removeEventListener("resize", ajustar); vv.removeEventListener("scroll", ajustar); };
+  }, []);
+
+  // Tirar hacia abajo para recargar (cuando la pantalla ya está arriba de todo).
+  const [tiron, setTiron] = useState(0);
+  const tironRef = useRef(null);
+  const TIRON_MIN = 70;
+  const alEmpezarTiron = (e) => {
+    tironRef.current = null;
+    const sc = scrollerRef.current;
+    if (!sc || sc.scrollTop > 0 || e.touches.length !== 1 || recargandoRef.current) return;
+    // si el dedo empieza adentro de una lista con su propio scroll que no está arriba, no es un tirón
+    for (let el = e.target; el && el !== sc; el = el.parentElement) { if (el.scrollTop > 0 || getComputedStyle(el).position === "fixed") return; }
+    tironRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, activo: false };
+  };
+  const alMoverTiron = (e) => {
+    const t = tironRef.current;
+    if (!t) return;
+    const dy = e.touches[0].clientY - t.y, dx = e.touches[0].clientX - t.x;
+    if (!t.activo) {
+      if (dy < 8) { if (dy < -4 || Math.abs(dx) > 10) tironRef.current = null; return; }
+      if (Math.abs(dx) > dy || (scrollerRef.current && scrollerRef.current.scrollTop > 0)) { tironRef.current = null; return; }
+      t.activo = true;
+    }
+    setTiron(Math.min(110, Math.max(0, (dy - 8) * 0.55)));
+  };
+  const alSoltarTiron = () => {
+    const t = tironRef.current;
+    tironRef.current = null;
+    if (!t || !t.activo) return;
+    const listo = tiron >= TIRON_MIN;
+    setTiron(0);
+    if (listo) recargar();
+  };
+
   // Le avisa al coach por notificación push apenas aparece una alerta nueva (ánimo bajo, cumplimiento
   // bajo, etc.). Guardamos cuáles ya se avisaron en este dispositivo (no solo en la memoria de esta
   // sesión) para que no te vuelva a mandar la misma notificación cada vez que abrís la app.
@@ -11545,8 +11651,8 @@ export default function GymPlannerCoachApp() {
           onAvisos={() => setTab(session.role === "coach" ? "dashboard" : "chat")}
           avisos={session.role === "coach" ? alumnos.filter((a) => coachVeAlumno(coaches.find((c) => c.id === session.coachId), a, coaches)).filter((a) => a.activo !== false && Object.values(a.notasEjercicios || {}).some((n) => n && /dolor|molest/i.test(n.texto || "") && !n.respuesta)).length : 0}
           onMenu={() => setMenuAbierto(true)}
-          estado={session.role === "coach" ? ((!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? { color: "#FF6B35", texto: "Sin conexión con la nube" } : { color: "#33D6A6", texto: "Guardado en la nube" }) : null}
-          onEstado={session.role === "coach" ? verificarGuardado : undefined}
+          estado={session.role === "coach" ? ((!remotoSincronizado && detalleErrorSync) || errorGuardadoRemoto ? { color: "#FF6B35", colorTexto: "#FF6B35", texto: "No se guardó · tocá para reintentar" } : !remotoSincronizado ? { color: "#8B8698", texto: "Conectando con la nube…" } : guardadoOk ? { color: "#33D6A6", colorTexto: "#33D6A6", texto: "✓ Guardado" } : { color: "#33D6A6", texto: "Guardado en la nube" }) : null}
+          onEstado={recargar}
         />
       )}
       {session && menuAbierto && (
@@ -11576,7 +11682,16 @@ export default function GymPlannerCoachApp() {
           {verificando ? "Comprobando..." : !remotoSincronizado ? (detalleErrorSync ? `⚠ Sin conexión con la nube · ${detalleErrorSync}` : "☁ Actualizando tus datos...") : errorGuardadoRemoto ? `⚠ No se guardó en la nube · ${errorGuardadoRemoto}` : guardadoOk ? "✓ Guardado" : "☁ Se guarda solo · tocá para comprobar"}
         </button>
       )}
-      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: session ? 0 : "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : 1 }}>
+      {session && (tiron > 0 || avisoRecarga) && (
+        <div className="font-body" style={{ position: "absolute", left: 0, right: 0, top: "calc(64px + env(safe-area-inset-top, 0px))", zIndex: 30, display: "flex", justifyContent: "center", pointerEvents: "none", transform: avisoRecarga ? "none" : `translateY(${Math.max(0, tiron - 40)}px)` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, maxWidth: "88%", background: "#111114", border: `1px solid ${avisoRecarga?.error ? "#E85D5D" : tiron >= TIRON_MIN || avisoRecarga ? "#FF6B35" : "#26262C"}`, borderRadius: 999, padding: "8px 14px", color: avisoRecarga?.error ? "#E85D5D" : "#F4F1EA", fontSize: 11, fontWeight: 700, boxShadow: "0 4px 16px rgba(0,0,0,0.5)", opacity: avisoRecarga ? 1 : Math.min(1, tiron / 40) }}>
+            {!avisoRecarga?.error && <span style={{ display: "inline-flex", color: "#FF6B35", transform: avisoRecarga ? "none" : `rotate(${tiron >= TIRON_MIN ? 180 : 0}deg)`, transition: "transform 0.15s", animation: avisoRecarga ? "tbGirar 0.8s linear infinite" : "none" }}>{avisoRecarga ? "⟳" : "↓"}</span>}
+            <span style={{ lineHeight: 1.3 }}>{avisoRecarga ? avisoRecarga.texto : tiron >= TIRON_MIN ? "Soltá para guardar y actualizar" : "Tirá para actualizar"}</span>
+          </div>
+        </div>
+      )}
+      <div ref={scrollerRef} onTouchStart={session ? alEmpezarTiron : undefined} onTouchMove={session ? alMoverTiron : undefined} onTouchEnd={session ? alSoltarTiron : undefined} onTouchCancel={session ? alSoltarTiron : undefined} style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: session ? 0 : "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : "auto", overscrollBehaviorY: "contain" }}>
+        {tiron > 0 && <div style={{ height: tiron }} />}
         <AccionesCtx.Provider value={accionesCtx}><SwimRecordsCtx.Provider value={swimRecordsCtx}>{body}</SwimRecordsCtx.Provider></AccionesCtx.Provider>
         {session?.role === "coach" && bioMontada && (
           <div style={{ display: tab === "biomecanica" && body === null ? "block" : "none", height: "100%" }}>
@@ -11598,7 +11713,7 @@ export default function GymPlannerCoachApp() {
         </div>
       )}
       {session && (
-        <div style={{ display: bioCompleta && tab === "biomecanica" ? "none" : "flex", borderTop: "1px solid #1D1D22", background: "#000000", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
+        <div style={{ display: (bioCompleta && tab === "biomecanica") || altoVisible ? "none" : "flex", borderTop: "1px solid #1D1D22", background: "#000000", padding: "8px 4px calc(8px + env(safe-area-inset-bottom, 0px))", position: "relative", zIndex: 1 }}>
           {tabs.map((t) => {
             const activo = tab === t.id;
             const colorActivo = session.role === "coach" ? "#FF6B35" : "#7DD6C0";
@@ -11622,7 +11737,8 @@ export default function GymPlannerCoachApp() {
   // el mismo tamaño completo en las dos — así en la compu también se ve entera, ocupando toda
   // la ventana, igual que en el celular.
   return (
-    <div style={{ width: "100vw", height: "100dvh", background: "#000000", overflow: "hidden" }}>
+    <div style={{ position: "fixed", left: 0, top: 0, width: "100%", ...(altoVisible ? { height: altoVisible } : { bottom: 0 }), background: "#000000", overflow: "hidden" }}>
+      <style>{"@keyframes tbGirar{to{transform:rotate(360deg)}}"}</style>
       {FONTS}
       {appShell}
       <VideoModal />
