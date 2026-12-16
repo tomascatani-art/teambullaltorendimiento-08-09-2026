@@ -9,7 +9,7 @@
 --       - los alumnos sueltos que le habilitó (coach.ve.alumnos),
 --       - los que creó él o le compartieron (alumno.coachIds),
 --       - y, si el creador nunca le configuró nada (entrenador viejo sin "ve"), los "de todos".
---     Las contraseñas de los demás entrenadores no le llegan. Al guardar, solo se toman sus
+--     Solo recibe sus propias plantillas. Las contraseñas de los demás entrenadores no le llegan. Al guardar, solo se toman sus
 --     cambios en esos alumnos (más los alumnos nuevos que cree); no puede cambiar a quién ve,
 --     los subgrupos, ni los entrenadores, ni restaurar copias.
 -- La app aplica la misma regla en pantalla (coachVeAlumno en src/App.jsx).
@@ -25,6 +25,11 @@ $$;
 create or replace function tb_priv.coach_limitado(data jsonb, p jsonb) returns jsonb language sql immutable as $$
   select case when p->>'r' = 'coach' and p->>'i' is distinct from tb_priv.creador(data) then
     (select c from jsonb_array_elements(coalesce(data->'coaches', '[]')) c where c->>'id' = p->>'i' limit 1) end
+$$;
+
+-- Una plantilla es de un entrenador si figura en sus coachIds (las viejas o de base son del creador).
+create or replace function tb_priv.plantilla_de(t jsonb, coach_id text) returns boolean language sql immutable as $$
+  select coalesce(jsonb_typeof(t->'coachIds') = 'array' and (t->'coachIds') ? coach_id, false)
 $$;
 
 create or replace function tb_priv.coach_ve(a jsonb, c jsonb) returns boolean language sql immutable as $$
@@ -52,7 +57,10 @@ begin
       'alumnos', coalesce((select jsonb_agg(a order by o)
         from jsonb_array_elements(coalesce(data->'alumnos', '[]')) with ordinality t(a, o) where tb_priv.coach_ve(a, c)), '[]'),
       'logActividad', coalesce((select jsonb_agg(l order by o)
-        from jsonb_array_elements(coalesce(data->'logActividad', '[]')) with ordinality t(l, o) where l->>'coachId' = p->>'i'), '[]'));
+        from jsonb_array_elements(coalesce(data->'logActividad', '[]')) with ordinality t(l, o) where l->>'coachId' = p->>'i'), '[]'),
+      'templates', coalesce((select jsonb_agg(x order by o)
+        from jsonb_array_elements(case when jsonb_typeof(data->'templates') = 'array' then data->'templates' else '[]' end) with ordinality t(x, o)
+        where tb_priv.plantilla_de(x, p->>'i')), '[]'));
   end if;
   return data || jsonb_build_object(
     'coaches', coalesce((select jsonb_agg(x - 'password' - 'recoveryPin') from jsonb_array_elements(coalesce(data->'coaches', '[]')) x), '[]'),
@@ -109,7 +117,17 @@ begin
   uid := greatest(coalesce((actual->>'_uidMax')::numeric, 0), coalesce((case when jsonb_typeof(nuevo->'_uidMax') = 'number' then (nuevo->>'_uidMax')::numeric end), 0));
   x := actual || jsonb_build_object('alumnos', res, 'coaches', coalesce(coaches, actual->'coaches'), 'logActividad', log, '_uidMax', uid);
   -- lo compartido de la biblioteca sí lo puede tocar
-  foreach k in array array['templates', 'ejerciciosCustom', 'videosGuardados', 'favoritosIds', 'ejerciciosOcultosIds', 'rolesPersonalizados', 'gruposMuscularesPersonalizados'] loop
+  -- plantillas: las suyas salen de lo que mandó (puede crear, cambiar y borrar); las demás quedan como están
+  x := x || jsonb_build_object('templates', coalesce((
+    select jsonb_agg(v order by o) from (
+      select v, o from jsonb_array_elements(case when jsonb_typeof(actual->'templates') = 'array' then actual->'templates' else '[]' end) with ordinality t(v, o)
+        where not tb_priv.plantilla_de(v, c->>'id')
+      union all
+      select v, 1000000 + o from jsonb_array_elements(case when jsonb_typeof(nuevo->'templates') = 'array' then nuevo->'templates' else '[]' end) with ordinality t(v, o)
+        where tb_priv.plantilla_de(v, c->>'id')
+          and not exists (select 1 from jsonb_array_elements(case when jsonb_typeof(actual->'templates') = 'array' then actual->'templates' else '[]' end) w
+                          where w->>'id' = v->>'id' and not tb_priv.plantilla_de(w, c->>'id'))) z), '[]'));
+  foreach k in array array['ejerciciosCustom', 'videosGuardados', 'favoritosIds', 'ejerciciosOcultosIds', 'rolesPersonalizados', 'gruposMuscularesPersonalizados'] loop
     if nuevo ? k then x := x || jsonb_build_object(k, nuevo->k); end if;
   end loop;
   return x;

@@ -5933,7 +5933,14 @@ function guardarBorrador(clave, datos) { try { window.localStorage.setItem(BORRA
 function borrarBorrador(clave) { try { window.localStorage.removeItem(BORRADOR_PREFIX + clave); } catch (e) { /* nada */ } }
 function planTieneContenido(p) { return !!p && (p.calentamiento.length > 0 || p.rm.length > 0 || p.dias.some((d) => d.bloques.some((b) => b.ejercicios.length > 0))); }
 
-function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundario, onCrearPlantilla, onEditarPlantilla, onEliminarPlantilla, onAddToLibrary, version, rolesPersonalizados, onAgregarRolPersonalizado, coachIdActual }) {
+function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundario, onCrearPlantilla, onEditarPlantilla, onEliminarPlantilla, onAddToLibrary, version, rolesPersonalizados, onAgregarRolPersonalizado, coachIdActual, coaches = [], esCreador = false }) {
+  // Cada plantilla es de quien la creó (coachIds[0]); las viejas o de base, del creador de la app.
+  // El creador ve todas, agrupadas por entrenador; los demás solo las suyas.
+  const yo = coachIdActual;
+  const duenoDe = (t) => (Array.isArray(t.coachIds) && t.coachIds.length ? t.coachIds[0] : idCreador(coaches));
+  const hayDeOtros = templates.some((t) => duenoDe(t) !== yo);
+  const ordenCoach = (id) => (id === yo ? -1 : coaches.findIndex((c) => c.id === id));
+  const ordenadas = esCreador ? [...templates].sort((a, b) => ordenCoach(duenoDe(a)) - ordenCoach(duenoDe(b))) : templates;
   const [targetOpen, setTargetOpen] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(null);
   const [editandoId, setEditandoId] = useState(null);
@@ -5998,7 +6005,14 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
           </div>
         )}
         <button onClick={() => setCreando(true)} className="font-body" style={{ background: "rgba(255,107,53,0.1)", border: "1px dashed #FF6B35", borderRadius: 14, padding: 14, color: "#FF6B35", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>+ Crear plantilla desde cero</button>
-        {templates.map((t) => (
+        {ordenadas.map((t, i) => (
+          <React.Fragment key={t.id}>
+          {esCreador && hayDeOtros && (i === 0 || duenoDe(ordenadas[i - 1]) !== duenoDe(t)) && (
+            <div className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, color: duenoDe(t) === yo ? "#FF6B35" : "#7DD6C0", fontSize: 11, fontWeight: 800, letterSpacing: 0.6, marginTop: i === 0 ? 0 : 10 }}>
+              <Icono n="alumnos" size={15} />{duenoDe(t) === yo ? "MIS PLANTILLAS" : `DE ${(coaches.find((c) => c.id === duenoDe(t))?.nombre || "otro entrenador").toUpperCase()}`}
+              <span style={{ color: "#6B6678", fontWeight: 600 }}>({ordenadas.filter((x) => duenoDe(x) === duenoDe(t)).length})</span>
+            </div>
+          )}
           <div key={t.id} style={{ background: "#111114", border: "1px solid #26262C", borderRadius: 14, padding: 14, position: "relative" }}>
             <button onClick={() => { if (window.confirm(`¿Eliminar la plantilla "${t.nombre}"? Esta acción no se puede deshacer.`)) onEliminarPlantilla(t.id); }} className="font-body" style={{ position: "absolute", top: 10, right: 10, background: "none", border: "none", color: "#E85D5D", fontSize: 15, cursor: "pointer", padding: 4, lineHeight: 1 }}>✕</button>
             <div className="font-display" style={{ color: "#F4F1EA", fontSize: 14, fontWeight: 600, paddingRight: 24 }}>{t.nombre}</div>
@@ -6063,6 +6077,7 @@ function CoachPlantillas({ templates, alumnos, onAsignar, onAgregarPlanSecundari
               </div>
             )}
           </div>
+        </React.Fragment>
         ))}
       </div>
     </div>
@@ -11617,10 +11632,10 @@ export default function GymPlannerCoachApp() {
     // esta función) es visible para todos; una plantilla con coachIds solo la ve quien la creó,
     // salvo que se comparta — así un entrenador nuevo (ej: le vendiste la app a otro) no ve tus
     // plantillas personalizadas, solo puede armar las suyas.
-    const templatesVisibles = templates.filter((t) => t.coachIds == null || t.coachIds.includes(session.coachId));
+    const templatesVisibles = session.coachId === idCreador(coaches) ? templates : templates.filter((t) => Array.isArray(t.coachIds) && t.coachIds.includes(session.coachId));
     if (tab === "dashboard") body = <CoachDashboard alumnos={alumnosVisibles} goAlumnos={(id) => { setTab("alumnos"); abrirAlumno(id); }} coachNombre={session.coachId === idCreador(coaches) ? coachNombre : (coachActual?.nombre || coachNombre)} onUpdateCoach={setCoachNombre} coaches={coaches} onAddCoach={addCoach} onRemoveCoach={removeCoach} mensajeRecordatorio={mensajeRecordatorio} onUpdateMensajeRecordatorio={setMensajeRecordatorio} notificacionesActivas={notificacionesActivas} onToggleNotificaciones={setNotificacionesActivas} modoPausa={modoPausa} onToggleModoPausa={setModoPausa} diasAvisoPlan={diasAvisoPlan} onSetDiasAvisoPlan={setDiasAvisoPlan} coachId={session?.coachId} onCambiarPassword={cambiarPasswordCoach} onSetRecoveryPin={setRecoveryPin} onSetTelefono={setTelefonoCoach} onReclamarAlumnos={reclamarAlumnosSinDueño} logActividad={logActividad} grupos={grupos} onCrearGrupo={crearGrupo} onEliminarGrupo={eliminarGrupo} onUsarPesoDeNota={usarPesoDeNota} onDescartarPesoDeNota={marcarNotaRevisada} rmDescartados={avisosRMDescartados} onUsarRMAviso={usarRMDeAviso} onDescartarRMAviso={descartarAvisoRM} plantelGrupos={plantelGrupos} onGuardarPlanAgua={guardarPlanAgua} onBorrarPlanAgua={borrarPlanAgua} onGuardarPretemporada={guardarPretemporada} onBorrarPretemporada={borrarPretemporada} esCreador={session.coachId === idCreador(coaches)} onSetAccesoCoach={setAccesoCoach} onSetPassOtroCoach={(id, pw) => setCoaches((prev) => prev.map((co) => (co.id === id ? { ...co, password: pw } : co)))} />;
     else if (tab === "alumnos") body = <CoachAlumnos alumnos={alumnosVisibles} selectedId={selectedCoachAlumno} setSelectedId={abrirAlumno} templates={templatesVisibles} onAsignarPlantilla={asignarPlantilla} onCopiarPlan={copiarPlan} onCopiarVersionAOtro={copiarVersionAOtro} onCopiarSoloCalentamiento={copiarSoloCalentamiento} onAgregarPlanSecundario={agregarPlanSecundario} onQuitarPlanSecundario={quitarPlanSecundario} onPasarExtraAPrincipal={pasarExtraAPrincipal} onToggleFijoPlanSecundario={toggleFijoPlanSecundario} onGuardarComoPlantilla={guardarComoPlantilla} onUpdatePlan={updatePlan} onUpdateAlumno={updateAlumno} onDeleteAlumno={deleteAlumno} onAddAlumno={addAlumno} onSendMsg={sendMsg} onGuardarVersion={guardarVersion} onRestaurarVersion={restaurarVersion} onEliminarVersion={eliminarVersion} onGuardarHistorialRM={agregarHistorialRM} onAddToLibrary={addCustomExercise} version={libVersion} coaches={coaches} coachIdActual={session.coachId} onCompartirAlumno={compartirAlumnoConCoach} onDejarDeCompartir={dejarDeCompartirAlumno} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} grupos={grupos} onCompartirGrupo={compartirAlumnoConGrupo} plantelGrupos={plantelGrupos} onCrearPlantelGrupo={crearPlantelGrupo} onRenombrarPlantelGrupo={renombrarPlantelGrupo} onEliminarPlantelGrupo={eliminarPlantelGrupo} onAsignarPlantelGrupo={asignarPlantelGrupo} puedeEditarGrupos={session.coachId === idCreador(coaches)} />;
-    else if (tab === "plantillas") body = <CoachPlantillas templates={templatesVisibles} alumnos={alumnosVisibles} onAsignar={asignarPlantilla} onAgregarPlanSecundario={agregarPlanSecundario} onCrearPlantilla={crearPlantilla} onEditarPlantilla={editarPlantilla} onEliminarPlantilla={eliminarPlantilla} onAddToLibrary={addCustomExercise} version={libVersion} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} coachIdActual={session.coachId} />;
+    else if (tab === "plantillas") body = <CoachPlantillas templates={templatesVisibles} alumnos={alumnosVisibles} onAsignar={asignarPlantilla} onAgregarPlanSecundario={agregarPlanSecundario} onCrearPlantilla={crearPlantilla} onEditarPlantilla={editarPlantilla} onEliminarPlantilla={eliminarPlantilla} onAddToLibrary={addCustomExercise} version={libVersion} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={agregarRolPersonalizado} coachIdActual={session.coachId} coaches={coaches} esCreador={session.coachId === idCreador(coaches)} />;
     else if (tab === "biomecanica") body = null;
     else if (tab === "ejercicios") body = <CoachEjercicios onAddExercise={addCustomExercise} version={libVersion} onToggleFav={toggleFavorito} onEditVideo={editarVideoLibreria} onEliminarExercise={eliminarExercise} gruposMuscularesPersonalizados={gruposMuscularesPersonalizados} onAgregarGrupoMuscularPersonalizado={agregarGrupoMuscularPersonalizado} />;
     else body = <BuscarGlobal alumnos={alumnosVisibles} templates={templatesVisibles} version={libVersion} onGoAlumno={(id) => { setTab("alumnos"); abrirAlumno(id); }} onGoPlantillas={() => setTab("plantillas")} />;
