@@ -1777,11 +1777,11 @@ const newAnalysisFor = (a) => { show('upload'); refreshSelect(a.id).then(() => {
 initAthletes({
   show, download, newAnalysisFor, localStore, cloud,
   // reabre una medición de Gym (barra o saltos) con su video
-  openGym: async (ev, file) => {
+  openGym: async (ev, file, opts) => {
     const m = await import('./gym-ui.js');
     m.initGym({ notify: (msg) => notify(msg, 'gy-msg') });
     show('gym');
-    try { await m.openSaved(ev, file); } catch (err) { notify('No se pudo abrir: ' + (err.message || err), 'gy-msg'); }
+    try { await m.openSaved(ev, file, opts); } catch (err) { notify('No se pudo abrir: ' + (err.message || err), 'gy-msg'); }
   },
   // reabre una evaluación con su video guardado en la nube
   openWithVideo: async (athlete, ev, file) => {

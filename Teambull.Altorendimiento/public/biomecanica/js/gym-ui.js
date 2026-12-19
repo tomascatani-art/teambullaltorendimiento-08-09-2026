@@ -12,6 +12,7 @@ import { filmGuide } from './filmguide.js';
 // la pantalla del deportista se carga junto con el resto (no aparte al tocar el botón): si la app se
 // actualiza mientras está abierta, así nunca se mezcla un archivo nuevo con los viejos ya cargados
 import { openScreen, closeScreen } from './gym-screen.js';
+import { abrirVideoDatos, pathParaGuardar, pathDeGuardado } from './gym-video.js';
 import { EXERCISES, ZONES, PRACTICE, DEFICIT_LIMIT, zoneOf, practiceOf, faseVivo, seriesDeficit, effectiveSet, PLATE_MM, CORTES, corteSerie, barScale, barPath, analyzeBar, barSaved, jumpHeight, dropJump, fvProfile, loadVelocity } from './gym.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1066,7 +1067,7 @@ async function guardarGrabacion() {
 function serieActual() {
   const ex = $('gy-ex').value, load = num($('gy-load').value);
   const meta = { fileName: S.file?.name || 'en vivo', fps: +(1 / S.frameDur).toFixed(2), width: S.W, height: S.Hh };
-  const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null });
+  const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango) });
   return { ex, load: Number.isFinite(load) ? load : null, data, file: S.file instanceof Blob ? S.file : null };
 }
 const serieValida = () => S.mode === 'bar' && S.scale && S.res && !S.res.error && S.res.reps?.length > 0;
@@ -1225,6 +1226,7 @@ function barPanel() {
     ${r.reps.map(x => `<tr><th scope="row"><button class="linkish" type="button" data-gyrep="${x.n}">${x.n}</button></th><td class="mono">${f(x.mv)}<span class="ci">±${f(1.96 * x.se)}</span></td><td class="mono">${f(x.pv)}</td><td class="mono">${f(100 * x.rom, 0)}</td><td class="mono">${f(x.dur)}</td><td class="mono">${x.ecc != null ? f(x.ecc) : '–'}</td><td class="mono">${f(100 * x.dx, 1)}</td><td>${esc(zoneName(x.mv))}</td></tr>`).join('')}</table></div>
     <p class="fine">Velocidad media: lo que sube la barra dividido por lo que dura la subida (de velocidad cero a velocidad cero). Pérdida de velocidad: de la repetición más rápida a la última. El número chico con ± (más o menos) es el margen de error: el valor real está entre el número menos ese margen y el número más ese margen. Sale del ruido del seguimiento medido en este video (${f(1000 * r.sigmaX, 1)} mm), escala (±${f(100 * r.scaleRel, 1)} %) y hasta un cuadro en cada punta de la subida. Vale solo si la cámara estuvo quieta y perpendicular al recorrido: si el disco se acerca o se aleja de la cámara, la escala cambia.${r.cut ? ' La última subida quedó cortada por el final del video y no se cuenta.' : ''}</p>
     ${finVivo() ? '<p class="fine">¿Otra serie? Cambiá la carga arriba si hace falta y tocá <b>Siguiente serie ▶</b>: sigue la misma cámara, el mismo código y la misma medida del disco. Al final guardás todas juntas.</p>' : ''}
+    ${S.file instanceof Blob ? `<div class="gy-compartir"><button class="btn primary" id="gy-video-datos" type="button">Video con datos para compartir</button><span class="fine">El video de la serie con la velocidad, el recorrido de la barra, los ángulos y tus datos adentro. Elegís qué mostrar.</span></div>` : ''}
     ${sesionHtml()}
     ${saveRow(S.sesion.length ? `Guardar las ${S.sesion.length + (S.evId ? 0 : 1)} series en la ficha` : 'Guardar la serie en la ficha', S.sesion.length ? '' : `${esc(ex)}${Number.isFinite(load) ? ` · ${f(load, 1)} kg` : ' · sin carga anotada'}`)}`;
   }
@@ -1354,7 +1356,7 @@ function saveRow(txt, extra = '') {
 }
 
 // Reabre una medición guardada con su video, con las marcas y los datos como quedaron.
-export async function openSaved(ev, file) {
+export async function openSaved(ev, file, opts = {}) {
   const d = ev.data || {};
   setMode(d.type === 'jump' ? 'jump' : 'bar');
   await refreshAthletes(ev.athleteId);
@@ -1373,9 +1375,12 @@ export async function openSaved(ev, file) {
   } else {
     if (d.scale?.p1 && d.scale?.p2 && d.scale.D) { S.scalePts = [d.scale.p1, d.scale.p2]; S.scale = barScale(d.scale.p1, d.scale.p2, d.scale.D); S.tool = 'center'; }
     if (d.rango) S.rango = { a: d.rango.a ?? null, b: d.rango.b ?? null };
-    S.hint = 'Medición guardada: tocá el centro del disco en el primer cuadro para volver a seguirlo y corregir la serie.';
+    const guardado = pathDeGuardado(d.path);
+    if (guardado && S.scale) { S.pts = guardado; S.tool = null; compute(); }
+    S.hint = guardado ? 'Medición guardada, con el recorrido de la barra. Si querés corregirla, tocá el centro del disco en el primer cuadro para volver a seguirlo.' : opts.compartir ? 'Para armar el video con datos, primero tocá el centro del disco en el primer cuadro: lo sigo de nuevo y después tocá «Video con datos para compartir».' : 'Medición guardada: tocá el centro del disco en el primer cuadro para volver a seguirlo y corregir la serie.';
   }
   panel(); draw();
+  if (opts.compartir && S.res && !S.res.error) videoDatos();
 }
 
 // Potencia, fuerza y velocidad media del empuje de un salto (Samozino y col., 2008).
@@ -1477,8 +1482,17 @@ function bindPanel() {
   on('gy-jauto-stop', () => S.auto?.abort?.abort());
   document.querySelectorAll('[data-gygo]').forEach(b => b.onclick = () => { const t = S.marks[b.dataset.gygo]; if (t != null) { video().pause(); seekFrame(frameAt(t)); } });
   on('gy-save', save);
+  on('gy-video-datos', videoDatos);
   on('gy-grabado', guardarGrabacion);
   on('gy-otra-serie', siguienteSerie);
+}
+
+// Video para compartir con los datos adentro (gym-video.js)
+function videoDatos() {
+  if (!(S.file instanceof Blob) || !S.res || S.res.error) return;
+  video().pause();
+  const sel = $('gy-athlete'), load = num($('gy-load').value);
+  abrirVideoDatos({ file: S.file, pts: S.pts, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, rango: S.rango, exercise: $('gy-ex').value, load: Number.isFinite(load) ? load : null, nombre: sel?.value ? sel.selectedOptions[0]?.textContent?.trim() : '', fecha: $('gy-date')?.value || S.date || today(), corte: corteId(), times: S.times, frameDur: S.frameDur });
 }
 
 async function save() {
@@ -1519,7 +1533,7 @@ async function save() {
     let ev;
     if (S.mode === 'bar') {
       const ex = $('gy-ex').value, load = num($('gy-load').value);
-      const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null });
+      const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango) });
       ev = { athleteId: aid, kind: 'gym', date, title: `Gym · ${EXERCISES[ex].label}`, event: Number.isFinite(load) ? `${f(load, 1)} kg` : '', summary: { mv: data.best.mv }, data };
     } else {
       const fv = fvProfile(num(S.mass), num(S.hpo), S.jumps.filter(j => j.type === 'loaded').map(j => ({ h: j.h, load: j.load || 0 })));

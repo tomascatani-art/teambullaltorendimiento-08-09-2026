@@ -487,9 +487,11 @@ async function openEval(id, evs) {
   } else if (e.kind === 'gym') {
     h += gymSummary(e.data);
     // reabrir en Gym con el video para corregir marcas, datos o fecha
-    if (!readOnly() && H.openGym && e.data) h += `<div class="gy-row">${e.videoLocal ? '<button class="btn primary" id="ev-gym" type="button">Abrir con el video y corregir</button>' : ''}<label class="btn ${e.videoLocal ? 'ghost ' : ''}file-btn">${e.videoLocal ? 'Abrir con otro video' : 'Cargar el video para corregir'}<input type="file" id="ev-gym-file" accept="video/*"></label></div>${e.videoLocal ? '' : '<p class="fine">El video de esta medición no está guardado en este aparato. Si lo tenés, cargalo y se abre con las marcas y los datos guardados.</p>'}`;
+    if (H.openGym && e.data?.type === 'bar' && e.videoLocal) h += `<div class="gy-compartir"><button class="btn primary" id="ev-gym-video" type="button">Video con datos para compartir</button><span class="fine">El video con la velocidad, el recorrido de la barra, los ángulos y los datos adentro. Elegís qué mostrar.</span></div>`;
+    if (!readOnly() && H.openGym && e.data) h += `<div class="gy-row">${e.videoLocal ? '<button class="btn ghost" id="ev-gym" type="button">Abrir con el video y corregir</button>' : ''}<label class="btn ${e.videoLocal ? 'ghost ' : ''}file-btn">${e.videoLocal ? 'Abrir con otro video' : 'Cargar el video para corregir'}<input type="file" id="ev-gym-file" accept="video/*"></label></div>${e.videoLocal ? '' : '<p class="fine">El video de esta medición no está guardado en este aparato. Si lo tenés, cargalo y se abre con las marcas y los datos guardados.</p>'}`;
     box.innerHTML = h;
     if ($('ev-gym')) $('ev-gym').onclick = () => H.openGym(e, e.videoLocal);
+    if ($('ev-gym-video')) $('ev-gym-video').onclick = () => H.openGym(e, e.videoLocal, { compartir: true });
     if ($('ev-gym-file')) $('ev-gym-file').onchange = (x) => { const file = x.target.files[0]; x.target.value = ''; if (file) H.openGym(e, file); };
 } else {
     h += techSummary(e.data);
