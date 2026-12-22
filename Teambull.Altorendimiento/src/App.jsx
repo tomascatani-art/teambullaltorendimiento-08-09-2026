@@ -712,12 +712,12 @@ function quitarDemixRepetido(nombre) {
   for (let i = EXERCISES.length - 1; i >= 0; i--) if (EXERCISES[i].demix && limpiarNombreEjercicio(EXERCISES[i].nombre) === k) EXERCISES.splice(i, 1);
 }
 // Para que las pantallas de la biblioteca se actualicen cuando terminan de llegar.
-function useBibliotecaAmpliada() {
+function useBibliotecaAmpliada(cargarYa = true) {
   const [v, setV] = useState(0);
   useEffect(() => {
     const h = () => setV((x) => x + 1);
     window.addEventListener("teambull-biblioteca-ampliada", h);
-    cargarBibliotecaDemix();
+    if (cargarYa) cargarBibliotecaDemix();
     return () => window.removeEventListener("teambull-biblioteca-ampliada", h);
   }, []);
   return v;
@@ -923,7 +923,7 @@ function videoConocido(nombre) {
   if (g) return g;
   const limpio = limpiarNombreEjercicio(nombre);
   const ex = EXERCISES.find((e) => limpiarNombreEjercicio(e.nombre) === limpio);
-  const v = ex ? videoEfectivo(ex) : null;
+  const v = (ex ? videoEfectivo(ex) : null) || VIDEOS_DEMIX_POR_NOMBRE[claveDemix(nombre)] || null;
   return esLinkDeVideo(v) ? v : null;
 }
 let RECORDAR_VIDEO = null; // lo conecta la app: (nombre, video) => guarda en videosGuardados
@@ -10717,10 +10717,13 @@ export default function GymPlannerCoachApp() {
   // Biblioteca ampliada (DEMIX): se baja en segundo plano un rato después de entrar, solo para el
   // coach y cuando la app ya terminó de sincronizar, así no compite con la carga de tus datos.
   useEffect(() => {
-    if (session?.role !== "coach" || !remotoSincronizado) return;
-    const t = setTimeout(() => { (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => cargarBibliotecaDemix()); }, 4000);
+    if (!session || !remotoSincronizado) return;
+    // También para el/la alumno/a: así los ejercicios de su plan que coinciden con la biblioteca
+    // abren su video directo, aunque se hayan cargado antes en la planificación.
+    const t = setTimeout(() => { (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => cargarBibliotecaDemix()); }, session.role === "coach" ? 4000 : 6000);
     return () => clearTimeout(t);
   }, [session, remotoSincronizado]);
+  useBibliotecaAmpliada(false); // cuando llega la biblioteca, se vuelve a dibujar (aparecen los ▶ de video)
   // Lo último que sabemos que quedó en la nube (para combinar sin pisar) y los datos actuales.
   const baseRemotaRef = useRef(null);
   const datosActualesRef = useRef(null);
