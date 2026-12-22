@@ -645,6 +645,11 @@ EJERCICIOS_REALES_TOMAS.forEach((it, i) => {
 // Se calcula recién acá (no antes) para que incluya también las categorías que solo existen
 // en EJERCICIOS_REALES_TOMAS (como "Complejos"), no solo las de CATALOGO.
 const CATEGORIAS = ["Todos", ...new Set(EXERCISES.map((e) => e.categoria))];
+// «HIT» (intervalos, carreras, bici, remo): categoría que pidió Diego para los de la hoja HIT del
+// Excel DEMIX. Se agrega al final, así las categorías que ya tenías quedan en el mismo orden.
+CATEGORIAS.push("HIT");
+CATEGORIA_COLOR.HIT = "#C9A227";
+CATEGORIA_EMOJI.HIT = "⏱️";
 const findEx = (nombre) => EXERCISES.find((e) => e.nombre === nombre);
 
 /* ---------- Biblioteca ampliada DEMIX (Excel «Base de Datos DEMIX», diciembre 2026) ----------
