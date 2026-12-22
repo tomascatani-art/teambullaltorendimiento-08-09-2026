@@ -6325,7 +6325,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
           const esBusqueda = !videoEf;
           const editando = editandoId === e.id;
           return (
-            <div key={e.id} style={{ background: "#111114", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%" }}>
+            <div key={e.id} style={{ background: "#111114", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%", boxSizing: "border-box" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <button onClick={() => openVideo(videoParaVer(e))} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", gap: 10, alignItems: "center", flex: 1, textAlign: "left" }}>
                   <div style={{ width: 34, height: 34, borderRadius: 8, background: `${e.color}22`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{e.emoji}</div>
