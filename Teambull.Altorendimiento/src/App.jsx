@@ -646,6 +646,100 @@ EJERCICIOS_REALES_TOMAS.forEach((it, i) => {
 // en EJERCICIOS_REALES_TOMAS (como "Complejos"), no solo las de CATALOGO.
 const CATEGORIAS = ["Todos", ...new Set(EXERCISES.map((e) => e.categoria))];
 const findEx = (nombre) => EXERCISES.find((e) => e.nombre === nombre);
+
+/* ---------- Biblioteca ampliada DEMIX (Excel «Base de Datos DEMIX», diciembre 2026) ----------
+   ~3.250 ejercicios más, con su video. No van dentro del código de la app (así no pesa más ni tarda
+   más en abrir): están en /biblioteca/demix-v1.json y se bajan una sola vez, en segundo plano, solo
+   cuando entra un coach o abre la biblioteca. Reglas: los ejercicios que ya tenías ganan siempre
+   (si hay uno con el mismo nombre, el de DEMIX no se agrega), se usan solo las categorías y grupos
+   musculares que ya existen, y no se guarda nada en la nube: si el archivo no carga, la app sigue
+   exactamente igual que antes. */
+const DEMIX_URL = "/biblioteca/demix-v1.json";
+let _demixPromesa = null;
+const _demixPalabras = []; // diccionario de palabras (para buscar rápido entre miles de ejercicios)
+const _demixVideo = (c) => (!c ? null : c.startsWith("y:") ? `https://www.youtube.com/watch?v=${c.slice(2)}` : c.startsWith("v:") ? `https://vimeo.com/${c.slice(2)}` : c);
+// Videos del Excel para ejercicios que ya tenías: solo se usan si ese ejercicio no tiene uno tuyo.
+const VIDEOS_DEMIX_POR_NOMBRE = {};
+const claveDemix = (nombre) => limpiarNombreEjercicio(String(nombre || "").replace(/&/g, " and ").split(/\s[—–]\s/)[0]);
+function cargarBibliotecaDemix() {
+  if (_demixPromesa) return _demixPromesa;
+  _demixPromesa = fetch(DEMIX_URL)
+    .then((r) => { if (!r.ok) throw new Error("biblioteca " + r.status); return r.json(); })
+    .then((d) => new Promise((listo) => {
+      const ids = new Set(EXERCISES.map((e) => e.id));
+      const nombres = new Set();
+      EXERCISES.forEach((e) => { nombres.add(limpiarNombreEjercicio(e.nombre)); nombres.add(claveDemix(e.nombre)); });
+      const dic = new Map();
+      const nuevos = [];
+      const filas = d.e || [];
+      // Se procesa de a tandas (lotes) con pausas cortas, así nunca traba la pantalla mientras usás la app.
+      const LOTE = 250;
+      const procesar = (desde) => {
+      filas.slice(desde, desde + LOTE).forEach(([id, nombre, categoria, grupo, material, video, etiquetas]) => {
+        if (!id || !nombre || ids.has(id) || !CATEGORIA_COLOR[categoria]) return;
+        const k = limpiarNombreEjercicio(nombre);
+        if (nombres.has(k)) return; // ya lo tenías: gana el tuyo
+        const w = [...new Set(normalizarTexto(`${nombre} ${grupo || ""} ${etiquetas || ""} de del con en a al la el las los`).split(/\s+/).flatMap((p) => [p, ...p.split(/[/,()+-]+/)]).filter(Boolean))]
+          .map((p) => { if (!dic.has(p)) { dic.set(p, _demixPalabras.length); _demixPalabras.push(p); } return dic.get(p); });
+        nuevos.push({ id, nombre, categoria, grupoMuscular: grupo || "", emoji: CATEGORIA_EMOJI[categoria], color: CATEGORIA_COLOR[categoria], material: material || "Sin especificar", dificultad: "DEMIX", video: _demixVideo(video), demix: true, _w: w });
+        ids.add(id); nombres.add(k);
+      });
+      if (desde + LOTE < filas.length) { setTimeout(() => procesar(desde + LOTE), 16); return; }
+      // Recién al final se suman todos juntos: la biblioteca nunca queda «a medias».
+      Object.entries(d.vx || {}).forEach(([n, v]) => { VIDEOS_DEMIX_POR_NOMBRE[claveDemix(n)] = _demixVideo(v); });
+      nuevos.forEach((e) => EXERCISES.push(e));
+      window.dispatchEvent(new Event("teambull-biblioteca-ampliada"));
+      listo();
+      };
+      procesar(0);
+    }))
+    .catch(() => { _demixPromesa = null; }); // sin conexión: se vuelve a intentar la próxima vez
+  return _demixPromesa;
+}
+// Si después creás (o llega de la nube) un ejercicio tuyo con el mismo nombre que uno de DEMIX,
+// el de DEMIX se saca de la lista para que no quede repetido: el tuyo tiene prioridad.
+function quitarDemixRepetido(nombre) {
+  const k = limpiarNombreEjercicio(nombre);
+  for (let i = EXERCISES.length - 1; i >= 0; i--) if (EXERCISES[i].demix && limpiarNombreEjercicio(EXERCISES[i].nombre) === k) EXERCISES.splice(i, 1);
+}
+// Para que las pantallas de la biblioteca se actualicen cuando terminan de llegar.
+function useBibliotecaAmpliada() {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const h = () => setV((x) => x + 1);
+    window.addEventListener("teambull-biblioteca-ampliada", h);
+    cargarBibliotecaDemix();
+    return () => window.removeEventListener("teambull-biblioteca-ampliada", h);
+  }, []);
+  return v;
+}
+// Búsqueda para los de DEMIX (nombres en inglés): encuentra también por palabras en castellano
+// («sentadilla búlgara», «isquios», «remo con mancuerna»), con la misma tolerancia a errores de
+// tipeo que el buscador de siempre. Cada palabra se compara una sola vez contra el diccionario.
+let _demixUltima = { q: null, marcas: null };
+const _demixMarcasPorPalabra = new Map(); // palabra buscada -> qué palabras del diccionario coinciden
+function coincideDemix(e, busqueda) {
+  if (_demixUltima.q !== busqueda || _demixUltima.n !== _demixPalabras.length) {
+    if (_demixUltima.n !== _demixPalabras.length) _demixMarcasPorPalabra.clear();
+    const pbs = normalizarTexto(busqueda).split(/\s+/).filter(Boolean);
+    const marcas = pbs.map((pb) => {
+      if (_demixMarcasPorPalabra.has(pb)) return _demixMarcasPorPalabra.get(pb);
+      const tol = Math.max(1, Math.floor(pb.length / 4));
+      const ok = new Uint8Array(_demixPalabras.length);
+      _demixPalabras.forEach((pn, i) => { if (pn.startsWith(pb) || pn.includes(pb) || distanciaEdicion(pb, pn) <= tol) ok[i] = 1; });
+      if (_demixMarcasPorPalabra.size > 300) _demixMarcasPorPalabra.clear();
+      _demixMarcasPorPalabra.set(pb, ok);
+      return ok;
+    });
+    _demixUltima = { q: busqueda, n: _demixPalabras.length, marcas };
+  }
+  return _demixUltima.marcas.every((ok) => e._w.some((i) => ok[i]));
+}
+// Igual que siempre para tus ejercicios; para los de DEMIX usa la búsqueda de arriba.
+function coincideEjercicio(e, busqueda) {
+  if (e.demix) return coincideDemix(e, busqueda);
+  return coincideBusqueda(e.nombre, busqueda) || (e.grupoMuscular && coincideBusqueda(e.grupoMuscular, busqueda));
+}
 // Extrae el ID de un video de YouTube de cualquier formato de link (watch, youtu.be, shorts).
 // Si es un link de búsqueda (con varios resultados, sin un video puntual), devuelve null.
 function extraerYoutubeId(url) {
@@ -691,6 +785,8 @@ function VideoModal() {
   }, []);
   if (!url) return null;
   const videoId = extraerYoutubeId(url);
+  // Videos de Vimeo (muchos de la biblioteca DEMIX vienen de ahí): se ven adentro de la app igual.
+  const vimeoId = !videoId ? (String(url).match(/vimeo\.com\/(?:video\/)?(\d+)/) || [])[1] : null;
   const esBusqueda = !videoId && url.includes("youtube.com/results");
   return (
     <div onClick={() => setUrl(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 16 }}>
@@ -724,6 +820,19 @@ function VideoModal() {
           <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-body" style={{ display: "block", textAlign: "center", padding: "12px 10px", color: "#7DD6C0", fontSize: 12.5, fontWeight: 700, textDecoration: "none", borderTop: "1px solid #1D1D22" }}>
             ¿No se ve? Abrir en YouTube ↗
           </a>
+        ) : vimeoId ? (
+          <>
+            <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, background: "#000" }}>
+              <iframe
+                src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&playsinline=1&title=0&byline=0&portrait=0`}
+                style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none", background: "#000" }}
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                title="Video del ejercicio"
+              />
+            </div>
+            <a href={`https://vimeo.com/${vimeoId}`} target="_blank" rel="noopener" className="font-body" style={{ display: "block", textAlign: "center", padding: "12px 10px", color: "#7DD6C0", fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>¿No se ve? Abrir en Vimeo ↗</a>
+          </>
         ) : esBusqueda ? (
           <div style={{ padding: 30, textAlign: "center" }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}>🔍</div>
@@ -753,7 +862,7 @@ const EJERCICIOS_OCULTOS_SET = new Set();
 let VIDEOS_GUARDADOS = {}; // { [exerciseId]: video }
 // Ejercicios "propios" del coach: los que creó él, o los que tienen un video cargado por él.
 // Se muestran primero en las bibliotecas; los de fábrica de la app quedan después.
-function esEjercicioPropio(ex) { return !!ex.custom || !!VIDEOS_GUARDADOS[ex.id] || !!ex.video; }
+function esEjercicioPropio(ex) { return !!ex.custom || !!VIDEOS_GUARDADOS[ex.id] || (!!ex.video && !ex.demix); }
 function propiosPrimero(lista) { return [...lista.filter(esEjercicioPropio), ...lista.filter((e) => !esEjercicioPropio(e))]; }
 // Agrupa los ejercicios de un bloque: los marcados como "circuito con el siguiente" quedan en el
 // mismo grupo que el ejercicio que sigue; el resto va cada uno solo.
@@ -770,7 +879,7 @@ function agruparCircuitos(lista) {
 // cuentan como link: así un ejercicio sin link no tapa el que cargaste en otra planificación.
 function videoEfectivo(ex) {
   if (!ex) return null;
-  return VIDEOS_GUARDADOS[ex.id] || VIDEOS_GUARDADOS[claveVideoNombre(ex.nombre)] || (esLinkDeVideo(ex.video) ? ex.video : null);
+  return VIDEOS_GUARDADOS[ex.id] || VIDEOS_GUARDADOS[claveVideoNombre(ex.nombre)] || (esLinkDeVideo(ex.video) ? ex.video : null) || (!ex.demix && VIDEOS_DEMIX_POR_NOMBRE[claveDemix(ex.nombre)]) || null;
 }
 // Para abrir: el link cargado, o si no hay, el video por defecto / búsqueda de YouTube.
 const videoParaVer = (ex) => videoEfectivo(ex) || videoDe({ nombre: ex.nombre });
@@ -2981,12 +3090,13 @@ function ExercisePicker({ onPick, onClose, version, onAddNew }) {
   const [filtro, setFiltro] = useState("Todos");
   const [limite, setLimite] = useState(60);
   useEffect(() => { setLimite(60); }, [busqueda, filtro]);
+  const ampliada = useBibliotecaAmpliada();
   const listaCompleta = useMemo(() => {
     let l = filtro === "Todos" ? EXERCISES : EXERCISES.filter((e) => e.categoria === filtro);
     l = l.filter((e) => !EJERCICIOS_OCULTOS_SET.has(e.id));
-    if (busqueda.trim()) { l = l.filter((e) => coincideBusqueda(e.nombre, busqueda) || (e.grupoMuscular && coincideBusqueda(e.grupoMuscular, busqueda))); }
+    if (busqueda.trim()) { l = l.filter((e) => coincideEjercicio(e, busqueda)); }
     return propiosPrimero(l);
-  }, [busqueda, filtro, version]);
+  }, [busqueda, filtro, version, ampliada]);
   const lista = listaCompleta.slice(0, limite);
   return (
     <div style={{ background: "#111114", border: "1px solid #FF6B35", borderRadius: 12, padding: 10, marginBottom: 8 }}>
@@ -6172,14 +6282,15 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
   const [editandoId, setEditandoId] = useState(null);
   const [valorEdicion, setValorEdicion] = useState("");
   useEffect(() => { setLimite(60); }, [filtro, filtroGrupo, busqueda]);
+  const ampliada = useBibliotecaAmpliada();
   const listaCompleta = useMemo(() => {
     let l = filtro === "★ Favoritos" ? EXERCISES.filter((e) => FAVORITOS_SET.has(e.id))
       : filtro === "Todos" ? EXERCISES : EXERCISES.filter((e) => e.categoria === filtro);
     l = l.filter((e) => !EJERCICIOS_OCULTOS_SET.has(e.id));
     if (filtroGrupo !== "Todos") l = l.filter((e) => e.grupoMuscular === filtroGrupo);
-    if (busqueda.trim()) { l = l.filter((e) => coincideBusqueda(e.nombre, busqueda) || (e.grupoMuscular && coincideBusqueda(e.grupoMuscular, busqueda))); }
+    if (busqueda.trim()) { l = l.filter((e) => coincideEjercicio(e, busqueda)); }
     return propiosPrimero(l);
-  }, [filtro, filtroGrupo, busqueda, version]);
+  }, [filtro, filtroGrupo, busqueda, version, ampliada]);
   const lista = listaCompleta.slice(0, limite);
   return (
     <div>
@@ -9784,7 +9895,8 @@ function BuscarGlobal({ alumnos, templates, version, onGoAlumno, onGoPlantillas 
   const query = q.trim().toLowerCase();
 
   const alumnosMatch = useMemo(() => (query ? alumnos.filter((a) => coincideBusqueda(a.nombre, query)) : []), [query, alumnos]);
-  const ejerciciosMatch = useMemo(() => (query ? EXERCISES.filter((e) => coincideBusqueda(e.nombre, query)).slice(0, 25) : []), [query, version]);
+  const ampliada = useBibliotecaAmpliada();
+  const ejerciciosMatch = useMemo(() => (query ? EXERCISES.filter((e) => (e.demix ? coincideDemix(e, query) : coincideBusqueda(e.nombre, query))).slice(0, 25) : []), [query, version, ampliada]);
   const plantillasMatch = useMemo(() => (query ? templates.filter((t) => coincideBusqueda(t.nombre, query)) : []), [query, templates]);
 
   const sinResultados = query && alumnosMatch.length === 0 && ejerciciosMatch.length === 0 && plantillasMatch.length === 0;
@@ -10570,6 +10682,13 @@ export default function GymPlannerCoachApp() {
   // Biomecánica se carga sola en segundo plano, así al tocar la pestaña ya está lista. Espera a que
   // la app termine de sincronizar, para no competir con la entrada.
   useEffect(() => { if (session?.role !== "coach" || bioMontada || !remotoSincronizado) return; const t = setTimeout(() => setBioMontada(true), 5000); return () => clearTimeout(t); }, [session, bioMontada, remotoSincronizado]);
+  // Biblioteca ampliada (DEMIX): se baja en segundo plano un rato después de entrar, solo para el
+  // coach y cuando la app ya terminó de sincronizar, así no compite con la carga de tus datos.
+  useEffect(() => {
+    if (session?.role !== "coach" || !remotoSincronizado) return;
+    const t = setTimeout(() => { (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => cargarBibliotecaDemix()); }, 4000);
+    return () => clearTimeout(t);
+  }, [session, remotoSincronizado]);
   // Lo último que sabemos que quedó en la nube (para combinar sin pisar) y los datos actuales.
   const baseRemotaRef = useRef(null);
   const datosActualesRef = useRef(null);
@@ -11032,6 +11151,7 @@ export default function GymPlannerCoachApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remotoListo, remotoSincronizado]);
   const addCustomExercise = (ex) => {
+    quitarDemixRepetido(ex.nombre);
     EXERCISES.push(ex);
     setLibVersion((v) => v + 1);
     setEjerciciosCustom((prev) => [...prev, ex]);
@@ -11049,7 +11169,7 @@ export default function GymPlannerCoachApp() {
       const nuevosDeLaNube = lista.filter((ex) => ex && ex.id && !idsPrev.has(ex.id));
       if (nuevosDeLaNube.length === 0) return prev;
       const idsEnExercises = new Set(EXERCISES.map((e) => e.id));
-      nuevosDeLaNube.forEach((ex) => { if (!idsEnExercises.has(ex.id)) { EXERCISES.push(ex); idsEnExercises.add(ex.id); } });
+      nuevosDeLaNube.forEach((ex) => { if (!idsEnExercises.has(ex.id)) { quitarDemixRepetido(ex.nombre); EXERCISES.push(ex); idsEnExercises.add(ex.id); } });
       setLibVersion((v) => v + 1);
       return [...prev, ...nuevosDeLaNube];
     });
