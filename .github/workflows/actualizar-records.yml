@@ -1,0 +1,34 @@
+# Revisa todos los lunes si hay récords mundiales de natación nuevos y, si hay, los sube solo.
+# Vercel publica el cambio en un minuto. También se puede correr a mano desde la pestaña Actions.
+name: Actualizar récords mundiales
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'   # lunes 9:00 de Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Teambull.Altorendimiento
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buscar récords nuevos
+        run: node scripts/actualizar-records.mjs
+      - name: Subir si cambió algo
+        run: |
+          if [ -z "$(git status --porcelain public/biomecanica)" ]; then echo "Sin cambios"; exit 0; fi
+          git config user.name "tomascatani-art"
+          git config user.email "317130671+tomascatani-art@users.noreply.github.com"
+          git add public/biomecanica/js/records-data.js public/biomecanica/sw.js
+          { echo "Récords mundiales actualizados solos"; echo; cat .records-cambios.txt; } > /tmp/mensaje.txt
+          git commit -F /tmp/mensaje.txt
+          git push

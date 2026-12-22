@@ -1,7 +1,7 @@
-// Generado por tools/build_records.py. No editar a mano.
-// Récords mundiales vigentes al 2026-10-21 (World Aquatics), con parciales cada 50 m donde la fuente los da y suman el tiempo final.
-export const RECORDS_ASOF = "2026-10-21";
-export const RECORDS_SOURCES = ["Lista de récords mundiales de World Aquatics, contrastada con Wikipedia (List of world records in swimming) y MySwimSplits (myswimsplits.com), octubre 2026", "Parciales: MySwimSplits, páginas de cada prueba"];
+// Generado por scripts/actualizar-records.mjs (revisión semanal). Se puede corregir a mano: solo se reemplaza una prueba cuando aparece un tiempo más rápido.
+// Récords mundiales vigentes al 2026-12-22 (World Aquatics), con parciales cada 50 m donde la fuente los da y suman el tiempo final.
+export const RECORDS_ASOF = "2026-12-22";
+export const RECORDS_SOURCES = ["Lista de récords mundiales de World Aquatics, contrastada con Wikipedia (List of world records in swimming) y MySwimSplits (myswimsplits.com), octubre 2026", "Desde diciembre 2026 se revisa sola todas las semanas contra Wikipedia (List of world records in swimming) y entra cada récord nuevo", "Parciales: MySwimSplits, páginas de cada prueba (los récords nuevos entran sin parciales)"];
 export const RECORDS = [
 {
 "course": "LC",
@@ -37,7 +37,7 @@ export const RECORDS = [
 "sex": "M",
 "distance": 200,
 "style": "crol",
-"time": 102.0,
+"time": 102,
 "name": "Paul Biedermann",
 "nation": "GER",
 "date": "2009-07-28",
@@ -231,7 +231,7 @@ export const RECORDS = [
 "meet": "Juegos Olímpicos",
 "place": "Tokio, Japón",
 "splits50": [
-23.0,
+23,
 26.45
 ]
 },
@@ -381,7 +381,7 @@ export const RECORDS = [
 30.67,
 31.03,
 30.7,
-31.0,
+31,
 30.47,
 30.74,
 30.5,
@@ -645,30 +645,25 @@ export const RECORDS = [
 "sex": "M",
 "distance": 200,
 "style": "crol",
-"time": 98.61,
-"name": "Luke Hobson",
-"nation": "USA",
-"date": "2024-12-15",
+"time": 98.42,
+"name": "Léon Marchand",
+"nation": "FRA",
+"date": "2026-12-04",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría",
-"splits50": [
-23.18,
-24.69,
-25.09,
-25.65
-]
+"place": "Pekín, China",
+"note": "Primera posta de un relevo"
 },
 {
 "course": "SC",
 "sex": "M",
 "distance": 400,
 "style": "crol",
-"time": 212.25,
-"name": "Yannick Agnel",
-"nation": "FRA",
-"date": "2012-11-15",
-"meet": "Campeonato francés",
-"place": "Angers, Francia"
+"time": 211.81,
+"name": "Zhang Zhanshuo",
+"nation": "CHN",
+"date": "2026-12-03",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -731,36 +726,36 @@ export const RECORDS = [
 "sex": "M",
 "distance": 50,
 "style": "espalda",
-"time": 22.09,
+"time": 22.02,
 "name": "Pieter Coetze",
 "nation": "RSA",
-"date": "2026-10-09",
-"meet": "Copa del Mundo",
-"place": "Taskent, Uzbekistán"
+"date": "2026-12-04",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "M",
 "distance": 100,
 "style": "espalda",
-"time": 48.16,
-"name": "Hubert Kós",
-"nation": "HUN",
-"date": "2025-10-25",
-"meet": "Copa del Mundo",
-"place": "Toronto, Canadá"
+"time": 47.89,
+"name": "Pieter Coetze",
+"nation": "RSA",
+"date": "2026-12-02",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "M",
 "distance": 200,
 "style": "espalda",
-"time": 105.12,
+"time": 104.4,
 "name": "Hubert Kós",
 "nation": "HUN",
-"date": "2025-10-23",
-"meet": "Copa del Mundo",
-"place": "Toronto, Canadá"
+"date": "2026-12-06",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -779,12 +774,13 @@ export const RECORDS = [
 "sex": "M",
 "distance": 100,
 "style": "pecho",
-"time": 55.28,
-"name": "Ilya Shymanovich",
-"nation": "BLR",
-"date": "2021-11-26",
-"meet": "International Swimming League",
-"place": "Eindhoven, Países Bajos"
+"time": 54.78,
+"name": "Van Mathias",
+"nation": "USA",
+"date": "2026-12-02",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China",
+"note": "Semifinal"
 },
 {
 "course": "SC",
@@ -833,18 +829,12 @@ export const RECORDS = [
 "sex": "M",
 "distance": 200,
 "style": "mariposa",
-"time": 106.85,
-"name": "Tomoru Honda",
-"nation": "JPN",
-"date": "2022-10-22",
-"meet": "Campeonato japonés",
-"place": "Tokio, Japón",
-"splits50": [
-24.29,
-27.1,
-27.44,
-28.02
-]
+"time": 106.3,
+"name": "Léon Marchand",
+"nation": "FRA",
+"date": "2026-12-03",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -863,50 +853,48 @@ export const RECORDS = [
 "sex": "M",
 "distance": 200,
 "style": "medley",
-"time": 108.88,
+"time": 106.98,
 "name": "Léon Marchand",
 "nation": "FRA",
-"date": "2024-11-01",
-"meet": "Copa del Mundo",
-"place": "Singapur"
+"date": "2026-12-01",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "M",
 "distance": 400,
 "style": "medley",
-"time": 234.33,
-"name": "Tomoyuki Matsushita",
-"nation": "JPN",
-"date": "2026-10-11",
-"meet": "Campeonato japonés (25 m)",
-"place": "Saga, Japón",
-"note": "Pendiente de ratificación (el récord ratificado es 3:54.81 de Daiya Seto, 2019)"
+"time": 232.23,
+"name": "Léon Marchand",
+"nation": "FRA",
+"date": "2026-12-05",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "F",
 "distance": 50,
 "style": "crol",
-"time": 22.75,
-"name": "Gretchen Walsh",
+"time": 22.57,
+"name": "Kate Douglass",
 "nation": "USA",
-"date": "2026-10-16",
-"meet": "UVA Pro Elite SCM",
-"place": "Charlottesville, Estados Unidos",
-"note": "Pendiente de ratificación (el récord ratificado es 22.83, de ella misma, 2024)"
+"date": "2026-12-06",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "F",
 "distance": 100,
 "style": "crol",
-"time": 49.93,
+"time": 49.47,
 "name": "Kate Douglass",
 "nation": "USA",
-"date": "2025-10-25",
-"meet": "Copa del Mundo",
-"place": "Toronto, Canadá"
+"date": "2026-12-03",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -931,24 +919,24 @@ export const RECORDS = [
 "sex": "F",
 "distance": 400,
 "style": "crol",
-"time": 230.25,
-"name": "Summer McIntosh",
-"nation": "CAN",
-"date": "2024-12-10",
+"time": 229.35,
+"name": "Lani Pallister",
+"nation": "AUS",
+"date": "2026-12-01",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "F",
 "distance": 800,
 "style": "crol",
-"time": 474.0,
+"time": 471.7,
 "name": "Lani Pallister",
 "nation": "AUS",
-"date": "2025-10-25",
-"meet": "Copa del Mundo",
-"place": "Toronto, Canadá"
+"date": "2026-12-02",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -967,47 +955,37 @@ export const RECORDS = [
 "sex": "F",
 "distance": 50,
 "style": "espalda",
-"time": 25.23,
-"name": "Regan Smith",
+"time": 25.03,
+"name": "Claire Curzan",
 "nation": "USA",
-"date": "2024-12-13",
+"date": "2026-12-03",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China",
+"note": "Semifinal"
 },
 {
 "course": "SC",
 "sex": "F",
 "distance": 100,
 "style": "espalda",
-"time": 54.02,
-"name": "Regan Smith",
+"time": 53.63,
+"name": "Claire Curzan",
 "nation": "USA",
-"date": "2024-12-15",
+"date": "2026-12-02",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría",
-"note": "Lo igualó ella misma el 2025-10-18 (Copa del Mundo, Westmont)",
-"splits50": [
-26.25,
-27.77
-]
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "F",
 "distance": 200,
 "style": "espalda",
-"time": 117.33,
-"name": "Kaylee McKeown",
-"nation": "AUS",
-"date": "2025-10-25",
-"meet": "Copa del Mundo",
-"place": "Toronto, Canadá",
-"splits50": [
-27.86,
-29.7,
-30.0,
-29.77
-]
+"time": 116.85,
+"name": "Claire Curzan",
+"nation": "USA",
+"date": "2026-12-06",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -1027,13 +1005,13 @@ export const RECORDS = [
 "sex": "F",
 "distance": 100,
 "style": "pecho",
-"time": 62.36,
-"name": "Rūta Meilutytė / Alia Atkinson",
-"nation": "LTU / JAM",
-"date": "2013-10-12",
-"meet": "Copa del Mundo",
-"place": "Moscú, Rusia",
-"note": "Récord compartido: Atkinson lo igualó en 2014 (Mundial, Doha) y 2016 (Copa del Mundo, Chartres)"
+"time": 62.17,
+"name": "Tang Qianting",
+"nation": "CHN",
+"date": "2026-12-02",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China",
+"note": "Semifinal"
 },
 {
 "course": "SC",
@@ -1052,12 +1030,13 @@ export const RECORDS = [
 "sex": "F",
 "distance": 50,
 "style": "mariposa",
-"time": 23.72,
+"time": 23.62,
 "name": "Gretchen Walsh",
 "nation": "USA",
-"date": "2025-10-11",
-"meet": "Copa del Mundo",
-"place": "Carmel, Estados Unidos"
+"date": "2026-12-01",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China",
+"note": "Semifinal"
 },
 {
 "course": "SC",
@@ -1104,18 +1083,12 @@ export const RECORDS = [
 "sex": "F",
 "distance": 200,
 "style": "medley",
-"time": 121.63,
+"time": 120.55,
 "name": "Kate Douglass",
 "nation": "USA",
-"date": "2024-12-10",
+"date": "2026-12-01",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría",
-"splits50": [
-26.04,
-31.57,
-35.3,
-28.72
-]
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -1361,85 +1334,85 @@ export const RELAY_RECORDS = [
 "course": "SC",
 "sex": "M",
 "event": "4x50 libre",
-"time": 81.8,
+"time": 81.14,
 "team": "USA",
 "legs": [
 {
 "name": "Caeleb Dressel",
-"split": 20.43
+"split": 20.4
 },
 {
-"name": "Ryan Held",
-"split": 20.25
+"name": "Jack Alexy",
+"split": 20.42
 },
 {
-"name": "Jack Conger",
-"split": 20.59
+"name": "Chris Guiliano",
+"split": 20.4
 },
 {
-"name": "Michael Chadwick",
-"split": 20.53
+"name": "Van Mathias",
+"split": 19.92
 }
 ],
-"date": "2018-12-14",
-"meet": "Campeonato Mundial (25 m)",
-"place": "Hangzhou, China"
+"date": "2026-12-19",
+"meet": "International Swimming League",
+"place": "Londres, Reino Unido"
 },
 {
 "course": "SC",
 "sex": "M",
 "event": "4x100 libre",
-"time": 181.66,
+"time": 181.33,
 "team": "USA",
 "legs": [
 {
-"name": "Jack Alexy",
-"split": 45.05
-},
-{
-"name": "Luke Hobson",
-"split": 45.18
-},
-{
-"name": "Kieran Smith",
-"split": 46.01
+"name": "Caeleb Dressel",
+"split": 45.51
 },
 {
 "name": "Chris Guiliano",
-"split": 45.42
+"split": 44.82
+},
+{
+"name": "Luke Hobson",
+"split": 46.14
+},
+{
+"name": "Jack Alexy",
+"split": 44.86
 }
 ],
-"date": "2024-12-10",
+"date": "2026-12-01",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "M",
 "event": "4x200 libre",
-"time": 400.51,
+"time": 398.39,
 "team": "USA",
 "legs": [
 {
 "name": "Luke Hobson",
-"split": 98.91
+"split": 99.59
 },
 {
-"name": "Carson Foster",
-"split": 100.77
+"name": "Jack Alexy",
+"split": 100.22
 },
 {
-"name": "Shaine Casas",
-"split": 100.34
+"name": "Maximus Williamson",
+"split": 99.61
 },
 {
-"name": "Kieran Smith",
-"split": 100.49
+"name": "Chris Guiliano",
+"split": 98.97
 }
 ],
-"date": "2024-12-13",
+"date": "2026-12-04",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -1473,29 +1446,29 @@ export const RELAY_RECORDS = [
 "course": "SC",
 "sex": "M",
 "event": "4x100 combinada",
-"time": 198.68,
-"team": "Atletas neutrales (RUS)",
+"time": 194.79,
+"team": "USA",
 "legs": [
 {
-"name": "Miron Lifintsev",
-"split": 49.31
+"name": "Adam Chaney",
+"split": 49.49
 },
 {
-"name": "Kirill Prigoda",
-"split": 55.15
+"name": "Van Mathias",
+"split": 54.07
 },
 {
-"name": "Andrei Minakov",
-"split": 48.8
+"name": "Ilya Kharun",
+"split": 47.26
 },
 {
-"name": "Egor Kornev",
-"split": 45.42
+"name": "Jack Alexy",
+"split": 43.97
 }
 ],
-"date": "2024-12-15",
+"date": "2026-12-06",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -1530,57 +1503,57 @@ export const RELAY_RECORDS = [
 "course": "SC",
 "sex": "F",
 "event": "4x100 libre",
-"time": 205.01,
+"time": 201.14,
 "team": "USA",
 "legs": [
 {
-"name": "Kate Douglass",
-"split": 50.95
+"name": "Camille Spink",
+"split": 51.55
 },
 {
-"name": "Katharine Berkoff",
-"split": 51.38
-},
-{
-"name": "Alex Shackell",
-"split": 52.01
+"name": "Liberty Clark",
+"split": 50.11
 },
 {
 "name": "Gretchen Walsh",
-"split": 50.67
+"split": 50.09
+},
+{
+"name": "Kate Douglass",
+"split": 49.39
 }
 ],
-"date": "2024-12-10",
+"date": "2026-12-01",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "F",
 "event": "4x200 libre",
-"time": 450.13,
+"time": 447.66,
 "team": "USA",
 "legs": [
 {
-"name": "Alex Walsh",
-"split": 113.25
+"name": "Liberty Clark",
+"split": 110.89
 },
 {
-"name": "Paige Madden",
-"split": 113.18
+"name": "Anna Peplowski",
+"split": 112.08
 },
 {
-"name": "Katie Grimes",
-"split": 113.39
+"name": "Rylee Erisman",
+"split": 111.45
 },
 {
-"name": "Claire Weinstein",
-"split": 110.31
+"name": "Simone Manuel",
+"split": 113.24
 }
 ],
-"date": "2024-12-12",
+"date": "2026-12-03",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
@@ -1614,84 +1587,112 @@ export const RELAY_RECORDS = [
 "course": "SC",
 "sex": "F",
 "event": "4x100 combinada",
-"time": 220.41,
+"time": 217.97,
 "team": "USA",
 "legs": [
 {
-"name": "Regan Smith",
-"split": 54.02
-},
-{
-"name": "Lilly King",
-"split": 63.02
-},
-{
-"name": "Gretchen Walsh",
-"split": 52.84
+"name": "Claire Curzan",
+"split": 54.43
 },
 {
 "name": "Kate Douglass",
-"split": 50.53
+"split": 61.57
+},
+{
+"name": "Gretchen Walsh",
+"split": 52.18
+},
+{
+"name": "Liberty Clark",
+"split": 49.79
 }
 ],
-"date": "2024-12-15",
+"date": "2026-12-06",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Budapest, Hungría"
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "X",
 "event": "4x50 libre",
-"time": 87.26,
-"team": "ITA",
+"time": 86.03,
+"team": "USA",
 "legs": [
 {
-"name": "Leonardo Deplano",
-"split": 20.97
+"name": "Caeleb Dressel",
+"split": 20.45
 },
 {
-"name": "Lorenzo Zazzeri",
-"split": 20.51
+"name": "Jack Alexy",
+"split": 19.99
 },
 {
-"name": "Silvia Di Pietro",
-"split": 23.07
-},
-{
-"name": "Sara Curtis",
+"name": "Camille Spink",
 "split": 22.71
+},
+{
+"name": "Liberty Clark",
+"split": 22.88
 }
 ],
-"date": "2025-12-04",
-"meet": "Campeonato Europeo (25 m)",
-"place": "Lublin, Polonia"
+"date": "2026-12-04",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 },
 {
 "course": "SC",
 "sex": "X",
 "event": "4x50 combinada",
-"time": 95.15,
+"time": 93.2,
 "team": "USA",
 "legs": [
 {
-"name": "Ryan Murphy",
-"split": 22.37
+"name": "Adam Chaney",
+"split": 22.89
 },
 {
-"name": "Nic Fink",
-"split": 24.96
+"name": "Van Mathias",
+"split": 24.71
+},
+{
+"name": "Gretchen Walsh",
+"split": 23.57
 },
 {
 "name": "Kate Douglass",
-"split": 24.09
-},
-{
-"name": "Torri Huske",
-"split": 23.73
+"split": 22.03
 }
 ],
-"date": "2022-12-14",
+"date": "2026-12-02",
 "meet": "Campeonato Mundial (25 m)",
-"place": "Melbourne, Australia"
+"place": "Pekín, China"
+},
+{
+"course": "SC",
+"sex": "X",
+"event": "4x100 combinada",
+"time": 204.88,
+"team": "USA",
+"legs": [
+{
+"name": "Claire Curzan",
+"split": 53.87
+},
+{
+"name": "Van Mathias",
+"split": 53.82
+},
+{
+"name": "Ilya Kharun",
+"split": 47.66
+},
+{
+"name": "Kate Douglass",
+"split": 49.53
+}
+],
+"date": "2026-12-05",
+"meet": "Campeonato Mundial (25 m)",
+"place": "Pekín, China"
 }
 ];
