@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Bull</title>
+<meta name="claude:search" content="Página de presentación de Team Bull para el link de Instagram: cuenta cómo trabaja el equipo de entrenamiento de fuerza, muestra la app y dos videos de biomecánica (cargada y peso muerto rumano) con la barra y las articulaciones medidas. Fondo negro, naranja y fotos de gimnasio, con tarjetas que se abren, animaciones al bajar y un botón para escribir por mensaje directo de Instagram.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0e0e11;--line:#202027;--ink:#F4F1EA;--mut:#8f8a9c;--suave:#c6c1cd;--iron:#FF6B35;--volt:#7DD6C0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+
+/* encabezado */
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 16px}
+.top img{width:44px;height:44px;border-radius:12px}
+.top b{display:block;font-size:17px;font-weight:800;letter-spacing:.01em}
+.top span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.top .entrar{margin-left:auto;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+
+/* portada */
+.hero{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line);background:#111}
+.hero .bg{position:absolute;inset:0;background:url(img/portada.jpg) center 30%/cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.14) translateY(-14px)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.93))}
+.hero .in{position:absolute;inset:auto 0 0 0;padding:22px;z-index:1}
+.hero h1{font-size:clamp(32px,9vw,42px);line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0}
+.hero p{color:var(--suave);font-size:16px;margin:12px 0 18px;max-width:34ch}
+.hero h1,.hero p,.hero .fila{opacity:0;transform:translateY(16px);animation:sube .9s cubic-bezier(.2,.7,.2,1) forwards}
+.hero p{animation-delay:.15s}.hero .fila{animation-delay:.3s}
+@keyframes sube{to{opacity:1;transform:none}}
+.fila{display:flex;gap:10px;flex-wrap:wrap}
+
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn svg{width:19px;height:19px;flex:none}
+.prim{background:var(--iron);color:#000;animation:late 2.4s 1.6s infinite}
+@keyframes late{0%{box-shadow:0 0 0 0 rgba(255,107,53,.55)}70%,100%{box-shadow:0 0 0 14px rgba(255,107,53,0)}}
+.vidrio{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brillo::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:brilla 3.4s 1.8s infinite}
+@keyframes brilla{0%{left:-60%}35%,100%{left:130%}}
+.ig{background:linear-gradient(90deg,#833AB4,#E1306C,#F77737);color:#fff}
+.ancho{display:flex;width:100%;border-radius:16px;min-height:54px;font-size:16px}
+
+/* cifras de la portada */
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.datos div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.datos b{display:block;font-size:22px;font-weight:800;color:var(--iron);line-height:1.1}
+.datos span{font-size:12.5px;color:var(--suave);line-height:1.3;display:block;margin-top:4px}
+
+/* títulos de sección */
+h2{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin:40px 2px 6px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--iron),transparent);opacity:.6}
+.bajada{color:var(--mut);font-size:14.5px;margin:0 2px 16px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+
+/* qué trabajamos: filas con foto */
+.item{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:10px;width:100%;text-align:left;transition:border-color .3s,background .3s}
+.item img{width:74px;height:74px;border-radius:14px;object-fit:cover;flex:none}
+.item .tx{flex:1}
+.item .et{font-size:11.5px;font-weight:700;color:var(--iron);display:flex;align-items:center;gap:6px}
+.item .et i{display:inline-flex;gap:2px}.item .et i s{width:3px;height:9px;border-radius:1px;background:var(--iron);text-decoration:none}.item .et i s.off{opacity:.25}
+.item .t{font-weight:700;font-size:16px;line-height:1.25;margin-top:2px}
+.item .x{color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:3px}
+.flecha{width:34px;height:34px;border-radius:50%;background:var(--iron);color:#000;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .35s}
+.flecha svg{width:16px;height:16px}
+.item .mas{grid-column:1/-1}
+.item.abierto{border-color:rgba(255,107,53,.5);background:linear-gradient(90deg,rgba(255,107,53,.08),var(--card) 70%)}
+.item.abierto .flecha{transform:rotate(90deg)}
+.det{max-height:0;overflow:hidden;opacity:0;transition:max-height .45s ease,opacity .35s,margin .35s;margin:-10px 0 0}
+.det.abierto{max-height:260px;opacity:1;margin:-4px 0 12px}
+.det ul{margin:0;padding:14px 16px 14px 34px;color:var(--suave);font-size:14.5px;line-height:1.6;border:1px solid var(--line);border-radius:16px;background:#09090b}
+
+/* cómo trabajamos */
+.linea{position:relative}
+.linea::before,.linea .llena{content:"";position:absolute;left:27px;top:26px;width:2px;border-radius:2px}
+.linea::before{bottom:26px;background:var(--line)}
+.linea .llena{height:0;background:linear-gradient(var(--iron),#ffa27c);transition:height .15s linear}
+.paso{position:relative;display:flex;gap:14px;padding:14px;margin-bottom:10px;transition:border-color .3s,background .3s}
+.paso .n{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;background:#1a1a1f;border:2px solid var(--line);transition:all .35s}
+.paso.on .n{background:var(--iron);border-color:var(--iron);box-shadow:0 0 0 5px rgba(255,107,53,.18)}
+.paso.on{border-color:rgba(255,107,53,.35)}
+.paso .t{font-weight:700;font-size:16px}
+.paso .x{color:var(--suave);font-size:14.5px;margin-top:3px}
+
+/* videos de biomecánica */
+.vcard{position:relative;display:block;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;aspect-ratio:4/5;background:#111;text-align:left}
+.vcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.vcard.vis img{transform:scale(1.04)}
+.vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88))}
+.vcard .in{position:absolute;left:0;right:0;bottom:0;padding:20px;z-index:1;display:flex;align-items:flex-end;gap:12px}
+.vcard .t{font-size:24px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.vcard .x{color:var(--suave);font-size:14px;margin-top:5px}
+.vcard .ver{margin-left:auto;flex:none;background:#fff;color:#000;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;display:flex;align-items:center;gap:6px}
+.vcard .play{position:absolute;top:50%;left:50%;width:70px;height:70px;margin:-60px 0 0 -35px;border-radius:50%;background:rgba(255,107,53,.95);z-index:1;display:flex;align-items:center;justify-content:center;animation:late 2.4s infinite}
+.vcard .play svg{width:26px;height:26px;margin-left:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;margin:0 -2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips span{scroll-snap-align:start;flex:none;font-size:13px;color:var(--suave);border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--card)}
+
+/* la app */
+.app{padding:18px 18px 0;overflow:hidden}
+.app .t{font-weight:800;font-size:18px}
+.app .x{color:var(--suave);font-size:14.5px;margin-top:4px}
+.tel{margin:16px auto 0;width:min(78%,300px);height:420px;border-radius:30px 30px 0 0;border:6px solid #1c1c22;border-bottom:0;overflow:hidden;background:#000}
+.tel img{width:100%;display:block;animation:desliza 13s ease-in-out infinite}
+@keyframes desliza{0%,12%{transform:translateY(0)}50%,62%{transform:translateY(calc(-100% + 414px))}100%{transform:translateY(0)}}
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.lista div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13.5px;color:var(--suave);line-height:1.4}
+.lista b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+
+/* contacto */
+.cierre{position:relative;overflow:hidden;text-align:center;padding:28px 20px}
+.cierre::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 68%,rgba(255,107,53,.45) 80%,transparent 92%);animation:gira 6s linear infinite}
+.cierre::after{content:"";position:absolute;inset:1px;border-radius:17px;background:radial-gradient(120% 90% at 50% 0%,#26150d,#0e0e11 62%)}
+.cierre>*{position:relative;z-index:1}
+@keyframes gira{to{transform:rotate(360deg)}}
+.cierre .t{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.cierre .x{color:var(--suave);margin:8px 0 18px}
+.cierre .btn+.btn{margin-top:10px}
+.app-btn{background:#fff;color:#000}
+.nota{font-size:13px;color:var(--mut);margin-top:12px}
+footer{text-align:center;color:#55515e;font-size:13px;margin-top:30px}
+
+/* barra fija */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(0,0,0,.9) 40%);transform:translateY(130%);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.barra.vis{transform:none}
+.barra .fila{max-width:488px;margin:0 auto;flex-wrap:nowrap;opacity:1;transform:none;animation:none}
+.barra .btn{flex:1;min-height:50px;border-radius:14px;font-size:15px;padding:12px}
+.barra .btn.app-btn{flex:none;padding:12px 16px}
+
+/* visor de video */
+.visor{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .3s}
+.visor.abierto{opacity:1;pointer-events:auto}
+.visor .caja{width:100%;max-width:440px;transform:translateY(24px) scale(.97);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.visor.abierto .caja{transform:none}
+.visor video{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:18px;background:#000;border:1px solid var(--line)}
+.visor .cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.visor .cab b{font-size:18px}
+.cerrar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.cerrar svg{width:20px;height:20px}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.cifras div{text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px 6px;background:var(--card)}
+.cifras b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.cifras span{font-size:12px;color:var(--mut);line-height:1.25;display:block}
+.aviso{font-size:12.5px;color:var(--mut);text-align:center;margin-top:10px}
+
+/* aparecer al bajar */
+.rev{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.rev.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.rev,.hero h1,.hero p,.hero .fila{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <img src="img/logo.png" alt="Logo de Team Bull">
+    <div><b>Team Bull</b><span>Fuerza con datos</span></div>
+  </header>
+
+  <section class="hero">
+    <div class="bg"></div>
+    <div class="in">
+      <h1>Entrenás con un plan. Lo medimos con datos.</h1>
+      <p>Planificamos cada etapa, seguimos cada sesión en la app y analizamos tu técnica en video.</p>
+      <div class="fila">
+        <a class="btn prim brillo" href="#contacto">Quiero saber más
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+        <a class="btn vidrio" href="#biomecanica">Ver biomecánica</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="datos rev">
+    <div><b>Plan</b><span>armado para vos, semana a semana</span></div>
+    <div><b>App</b><span>tu rutina y tu progreso en el celular</span></div>
+    <div><b>Video</b><span>medimos la barra en cada repetición</span></div>
+  </div>
+
+  <h2 class="rev">Qué trabajamos</h2>
+  <p class="bajada rev">Tocá cada uno para ver qué incluye.</p>
+  <div id="items"></div>
+
+  <h2 class="rev">Cómo trabajamos</h2>
+  <p class="bajada rev">Así es el camino desde el primer día.</p>
+  <div class="linea" id="linea"><div class="llena" id="llena"></div><div id="pasos"></div></div>
+
+  <h2 class="rev" id="biomecanica">Biomecánica en video</h2>
+  <p class="bajada rev">Filmamos el levantamiento y la app sigue el disco, la barra y tus articulaciones cuadro por cuadro.</p>
+  <div class="chips rev"><span>Velocidad de la barra</span><span>Recorrido en color</span><span>Ángulos de rodilla y cadera</span><span>Fases del movimiento</span><span>Resumen de la serie</span></div>
+  <div id="videos"></div>
+
+  <h2 class="rev">La app</h2>
+  <div class="card app rev">
+    <div class="t">Todo tu plan en el celular</div>
+    <div class="x">Entrás con tu usuario y ves el entrenamiento del día, cómo venís cumpliendo y cómo te sentís.</div>
+    <div class="tel"><img src="img/app-inicio.jpg" alt="Pantalla de inicio de la app de Team Bull" loading="lazy"></div>
+  </div>
+  <div class="lista rev">
+    <div><b>Rutina del día</b>Series, repeticiones y kilos según tu máximo.</div>
+    <div><b>Registro</b>Marcás lo que hacés y cómo te sentiste.</div>
+    <div><b>Progreso</b>Tus máximos y tu cumplimiento siempre a mano.</div>
+    <div><b>Chat</b>Hablás directo con tu entrenador.</div>
+  </div>
+
+  <h2 class="rev" id="contacto">Contacto</h2>
+  <div class="card cierre rev">
+    <div class="t">¿Querés entrenar con nosotros?</div>
+    <div class="x">Mandanos un mensaje directo y te contamos cómo arrancar.</div>
+    <a class="btn ig ancho brillo js-ig" href="https://www.instagram.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+      Mensaje directo por Instagram</a>
+  </div>
+
+  <footer>Team Bull · <span id="anio"></span></footer>
+</div>
+
+<div class="barra" id="barra"><div class="fila">
+  <a class="btn ig js-ig" href="https://www.instagram.com/" target="_blank" rel="noopener">Mensaje directo por Instagram</a>
+</div></div>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Video de biomecánica">
+  <div class="caja">
+    <div class="cab"><b id="vTit"></b><button class="cerrar" id="vCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <video id="vVid" muted loop playsinline preload="none"></video>
+    <div class="cifras" id="vCif"></div>
+    <div class="aviso">Video de ejemplo, medido con la biomecánica de la app.</div>
+  </div>
+</div>
+
+<script>
+{
+  // Tu usuario de Instagram (sin @). Vacío: el botón abre Instagram.
+  const INSTAGRAM = "pf.tomicatani";
+  if (INSTAGRAM) document.querySelectorAll(".js-ig").forEach(a => a.href = "https://ig.me/m/" + encodeURIComponent(INSTAGRAM));
+  document.getElementById("anio").textContent = new Date().getFullYear();
+
+  const flecha = '<span class="flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+  const items = [
+    { img: "img/fuerza.jpg", et: "Fuerza", nivel: 3, t: "Fuerza y sentadilla", x: "La base de todo: piernas, tronco y empuje.", det: ["Sentadilla, empujes y tirones con barra", "Cargas calculadas según tu máximo", "Progresión semana a semana"] },
+    { img: "img/olimpico.jpg", et: "Potencia", nivel: 3, t: "Levantamiento olímpico", x: "Cargada y sus variantes para ganar potencia.", det: ["Técnica de cargada paso a paso", "Velocidad de barra en cada repetición", "Trabajo de recepción y movilidad"] },
+    { img: "img/tecnica.jpg", et: "Técnica", nivel: 2, t: "Bisagra de cadera", x: "Peso muerto y variantes, con la espalda bien firme.", det: ["Peso muerto convencional y rumano", "Control del recorrido de la barra", "Ángulos de cadera y rodilla en video"] }
+  ];
+  document.getElementById("items").innerHTML = items.map((it, i) =>
+    `<button class="card item rev" data-i="${i}"><img src="${it.img}" alt="" loading="lazy"><span class="tx"><span class="et"><i>${[1,2,3].map(n => `<s class="${n > it.nivel ? "off" : ""}"></s>`).join("")}</i>${it.et}</span><span class="t" style="display:block">${it.t}</span><span class="x" style="display:block">${it.x}</span></span>${flecha}</button>
+     <div class="det" id="det${i}"><ul>${it.det.map(d => `<li>${d}</li>`).join("")}</ul></div>`).join("");
+  document.querySelectorAll(".item").forEach(b => b.addEventListener("click", () => {
+    const d = document.getElementById("det" + b.dataset.i), ab = b.classList.contains("abierto");
+    document.querySelectorAll(".item,.det").forEach(e => e.classList.remove("abierto"));
+    if (!ab) { b.classList.add("abierto"); d.classList.add("abierto"); }
+  }));
+
+  const pasos = [
+    ["Evaluación inicial", "Medimos tu fuerza, tu movilidad y tu técnica en video para saber desde dónde arrancamos."],
+    ["Plan a tu medida", "Armamos tu plan por etapas y semanas, con cargas calculadas según tu máximo y tus objetivos."],
+    ["Seguimiento en la app", "Cada día ves qué te toca y registrás lo que hiciste. Tu entrenador lo ve al instante y ajusta."],
+    ["Medición constante", "Con biomecánica medimos la velocidad de cada repetición para entrenar con la carga justa."]
+  ];
+  document.getElementById("pasos").innerHTML = pasos.map(([t, x]) => `<div class="card paso rev"><span class="n"></span><div><div class="t">${t}</div><div class="x">${x}</div></div></div>`).join("");
+
+  const videos = [
+    { src: "video/cargada.mp4", poster: "video/cargada.jpg", t: "Cargada de potencia", x: "Cámara lenta en el tirón y resumen al final.", cif: [["1.97", "m/s velocidad pico"], ["1.21", "m que sube la barra"], ["1.20", "s de tirón"]] },
+    { src: "video/peso-muerto.mp4", poster: "video/peso-muerto.jpg", t: "Peso muerto rumano", x: "Dos repeticiones medidas de punta a punta.", cif: [["0.35", "m/s al subir"], ["0.71", "m de recorrido"], ["69", "° de cadera abajo"]] }
+  ];
+  document.getElementById("videos").innerHTML = videos.map((v, i) =>
+    `<button class="vcard rev" data-v="${i}"><img src="${v.poster}" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="in"><span><span class="t" style="display:block">${v.t}</span><span class="x" style="display:block">${v.x}</span></span><span class="ver">Ver análisis</span></span></button>`).join("");
+
+  const visor = document.getElementById("visor"), vid = document.getElementById("vVid");
+  function contar(el, fin, dec) {
+    let t0 = null;
+    const paso = ts => { if (!t0) t0 = ts; const k = Math.min(1, (ts - t0) / 1300), v = fin * (1 - (1 - k) ** 3); el.textContent = v.toFixed(dec).replace(".", ","); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+  function abrir(i) {
+    const v = videos[i];
+    document.getElementById("vTit").textContent = v.t;
+    vid.poster = v.poster; vid.src = v.src; vid.currentTime = 0;
+    document.getElementById("vCif").innerHTML = v.cif.map(c => `<div><b>0</b><span>${c[1]}</span></div>`).join("");
+    document.querySelectorAll("#vCif b").forEach((b, k) => { const s = v.cif[k][0]; contar(b, parseFloat(s), s.includes(".") ? 2 : 0); });
+    visor.classList.add("abierto");
+    const p = vid.play(); if (p && p.catch) p.catch(() => { vid.controls = true; });
+  }
+  function cerrar() { visor.classList.remove("abierto"); vid.pause(); }
+  document.querySelectorAll(".vcard").forEach(b => b.addEventListener("click", () => abrir(+b.dataset.v)));
+  document.getElementById("vCerrar").addEventListener("click", cerrar);
+  visor.addEventListener("click", e => { if (e.target === visor) cerrar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll(".rev").forEach(el => io.observe(el));
+
+  const linea = document.getElementById("linea"), llena = document.getElementById("llena"), barra = document.getElementById("barra"), contacto = document.getElementById("contacto");
+  const pasosEl = [...document.querySelectorAll(".paso")];
+  function alBajar() {
+    const r = linea.getBoundingClientRect(), mitad = innerHeight * 0.62;
+    llena.style.height = Math.max(0, Math.min(r.height - 52, mitad - r.top - 26)) + "px";
+    pasosEl.forEach(p => p.classList.toggle("on", p.getBoundingClientRect().top + 26 < mitad));
+    barra.classList.toggle("vis", scrollY > innerHeight * 0.75 && contacto.getBoundingClientRect().top > innerHeight * 0.9);
+  }
+  addEventListener("scroll", alBajar, { passive: true }); alBajar();
+}
+</script>
+</body>
+</html>
