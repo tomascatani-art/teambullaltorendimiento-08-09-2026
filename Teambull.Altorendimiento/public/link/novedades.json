@@ -1,15 +1,7 @@
 {
-  "_ayuda": "Lo que se ve en la página del link de Instagram (/link). Cambiá el texto, guardá y en un minuto se actualiza.",
-  "lema": "Entrenamiento de alto rendimiento",
-  "presentacion": "Planificamos, medimos y acompañamos cada entrenamiento. Todo queda en una app hecha para nuestros deportistas.",
-  "whatsapp": "",
-  "mensajeWhatsapp": "¡Hola! Vi Team Bull en Instagram y quería saber más.",
+  "_ayuda": "Textos de la página del link de Instagram (/link). instagram = tu usuario (sin @) para el botón de mensaje directo. novedades = lista vacía [] para no mostrar esa parte.",
+  "lema": "Entrenamiento de fuerza con datos",
+  "presentacion": "Planificamos cada etapa, seguimos cada sesión en la app y analizamos tu técnica en video.",
   "instagram": "",
-  "novedades": [
-    {
-      "fecha": "2026-12-26",
-      "titulo": "Ejemplo: horarios de enero",
-      "texto": "Ejemplo de novedad. Acá va lo último que quieras contar: horarios, inscripciones, resultados o eventos."
-    }
-  ]
+  "novedades": []
 }

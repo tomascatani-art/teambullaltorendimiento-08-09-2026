@@ -4,136 +4,163 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#000000" />
-<title>Team Bull — Entrenamiento de alto rendimiento</title>
-<meta name="description" content="Novedades, próximos torneos y acceso a la app de Team Bull." />
+<title>Team Bull — Entrenamiento de fuerza con datos</title>
+<meta name="description" content="Cómo trabajamos en Team Bull: planificación, seguimiento en la app y biomecánica con video." />
 <meta property="og:title" content="Team Bull" />
-<meta property="og:description" content="Novedades, próximos torneos y acceso a la app." />
-<meta property="og:image" content="/icon-512.png" />
+<meta property="og:description" content="Entrenamiento de fuerza con datos: planificación, app y biomecánica con video." />
+<meta property="og:image" content="/link/img/portada.jpg" />
 <meta property="og:type" content="website" />
 <link rel="icon" type="image/png" href="/api/icono?t=192" />
 <link rel="apple-touch-icon" href="/api/icono?t=apple" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-  :root { --bg:#000; --card:#0f0f12; --line:#222228; --txt:#F4F1EA; --mut:#8B8698; --iron:#FF6B35; --volt:#7DD6C0; }
+  :root { --bg:#000; --card:#0d0d10; --line:#1f1f25; --txt:#F4F1EA; --mut:#8B8698; --suave:#c4c0cb; --iron:#FF6B35; --volt:#7DD6C0; }
   * { box-sizing:border-box; }
   html,body { margin:0; background:var(--bg); color:var(--txt); font-family:Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
   a { color:inherit; text-decoration:none; }
-  .wrap { max-width:480px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom)); }
-  header { text-align:center; margin-bottom:22px; }
-  header img { width:96px; height:96px; border-radius:24px; display:block; margin:0 auto 14px; box-shadow:0 8px 30px rgba(255,107,53,.18); }
-  h1 { font-size:26px; font-weight:800; letter-spacing:-.02em; margin:0; text-transform:uppercase; }
-  .lema { color:var(--mut); font-size:14px; margin-top:6px; }
-  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:16px; border-radius:14px; font-weight:700; font-size:16px; border:1px solid var(--line); background:var(--card); margin-top:10px; cursor:pointer; color:var(--txt); font-family:inherit; }
-  .btn.prim { background:var(--iron); border-color:var(--iron); color:#000; font-size:17px; }
-  .btn svg { width:20px; height:20px; flex:none; }
-  section { margin-top:28px; }
-  h2 { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--mut); margin:0 0 10px 2px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
-  .card .f { font-size:12px; color:var(--volt); font-weight:600; }
-  .card .t { font-weight:700; font-size:15px; margin-top:3px; }
-  .card .x { color:#c9c5cf; font-size:14px; line-height:1.45; margin-top:5px; white-space:pre-line; }
-  .torneo { display:flex; gap:12px; align-items:center; }
-  .dia { flex:none; width:50px; text-align:center; border-right:1px solid var(--line); padding-right:12px; }
-  .dia b { display:block; font-size:20px; font-weight:800; }
-  .dia span { font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.06em; }
-  .torneo .t { margin:0; font-size:14px; }
-  .torneo .x { margin-top:2px; font-size:12px; color:var(--mut); }
-  .vacio { color:var(--mut); font-size:14px; text-align:center; padding:6px 0; }
-  details.card summary { list-style:none; cursor:pointer; font-weight:700; font-size:15px; display:flex; justify-content:space-between; }
-  details.card summary::-webkit-details-marker { display:none; }
-  details.card summary::after { content:"+"; color:var(--mut); font-weight:400; }
-  details[open].card summary::after { content:"–"; }
-  details ol { margin:10px 0 0; padding-left:20px; color:#c9c5cf; font-size:14px; line-height:1.55; }
-  .aviso { font-size:12px; color:var(--mut); margin-top:8px; line-height:1.45; }
-  footer { text-align:center; color:#55525c; font-size:12px; margin-top:34px; }
-  .hero-sub { color:#c9c5cf; font-size:15px; line-height:1.5; margin:14px auto 0; max-width:380px; }
-  .pasos { counter-reset:p; }
-  .paso { display:flex; gap:14px; }
-  .paso .n { flex:none; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--iron); color:var(--iron); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
-  .paso .t { margin-top:0; }
+  .wrap { max-width:480px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom)); }
+
+  .marca { display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 20px; }
+  .marca img { width:64px; height:64px; border-radius:16px; }
+  .marca .n { font-size:20px; font-weight:800; letter-spacing:.02em; margin-top:10px; text-transform:uppercase; }
+  .marca .l { font-size:13px; color:var(--mut); margin-top:3px; }
+
+  .hero { position:relative; border-radius:20px; overflow:hidden; border:1px solid var(--line); aspect-ratio:10/11; background:#111 center/cover no-repeat; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.92) 100%); }
+  .hero .in { position:absolute; left:0; right:0; bottom:0; padding:20px; z-index:1; }
+  .hero h1 { font-size:30px; line-height:1.08; letter-spacing:-.02em; font-weight:800; margin:0; }
+  .hero p { color:var(--suave); font-size:14.5px; line-height:1.45; margin:10px 0 16px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:14px 18px; border-radius:999px; font-weight:700; font-size:15px; border:0; cursor:pointer; font-family:inherit; }
+  .btn svg { width:19px; height:19px; flex:none; }
+  .btn.prim { background:var(--iron); color:#000; }
+  .btn.ancho { display:flex; width:100%; border-radius:14px; padding:16px; font-size:16px; }
+
+  .tit { display:flex; align-items:center; gap:12px; margin:34px 2px 14px; }
+  .tit span { font-size:11.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mut); white-space:nowrap; }
+  .tit::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--iron),rgba(255,107,53,0)); opacity:.7; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:10px; }
+  .t { font-weight:700; font-size:15.5px; }
+  .x { color:var(--suave); font-size:14px; line-height:1.5; margin-top:5px; }
+
+  .paso { display:flex; gap:14px; align-items:flex-start; }
+  .paso .n { flex:none; width:30px; height:30px; border-radius:9px; background:rgba(255,107,53,.12); color:var(--iron); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+
   .func { padding:0; overflow:hidden; }
-  .func .txt { padding:16px 16px 14px; }
-  .func .tag { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--iron); }
-  .func .tag.v { color:var(--volt); }
-  .func img { display:block; width:100%; height:300px; object-fit:cover; object-position:top; border-top:1px solid var(--line); }
-  .cierre { text-align:center; padding:22px 16px; }
-  .cierre .t { font-size:19px; font-weight:800; margin:0; }
-  .cierre .x { margin-top:6px; }
-  .btn.wa { background:#25D366; border-color:#25D366; color:#04170b; }
-  .btn.ig { background:linear-gradient(90deg,#833AB4,#E1306C,#F77737); border:0; color:#fff; }
-  .chico { display:block; text-align:center; color:var(--mut); font-size:14px; margin-top:16px; }
-  .chico b { color:var(--txt); }
+  .func .txt { padding:16px; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--iron); }
+  .tag.v { color:var(--volt); }
+  .func img.cap { display:block; width:100%; height:340px; object-fit:cover; object-position:top; border-top:1px solid var(--line); }
+
+  .bio summary { list-style:none; cursor:pointer; display:block; padding:0; }
+  .bio summary::-webkit-details-marker { display:none; }
+  .bio .prev { position:relative; display:block; border-top:1px solid var(--line); }
+  .bio .prev img { display:block; width:100%; height:220px; object-fit:cover; object-position:center 35%; filter:brightness(.7); }
+  .bio .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; font-weight:700; font-size:14px; }
+  .bio .play i { width:62px; height:62px; border-radius:50%; background:var(--iron); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 30px rgba(255,107,53,.45); }
+  .bio .play i svg { width:24px; height:24px; margin-left:3px; }
+  .bio[open] .prev { display:none; }
+  .bio .vid { display:none; border-top:1px solid var(--line); background:#000; }
+  .bio[open] .vid { display:block; }
+  .bio video { display:block; width:100%; aspect-ratio:4/5; background:#000; }
+  .bio .mide { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 16px 16px; }
+  .bio .mide div { font-size:13px; color:var(--suave); padding:10px 12px; border:1px solid var(--line); border-radius:12px; }
+  .bio .mide b { display:block; color:var(--txt); font-size:13.5px; margin-bottom:2px; }
+
+  .nov .f { font-size:12px; color:var(--volt); font-weight:600; }
+  .nov .t { margin-top:3px; }
+  .nov .x { white-space:pre-line; }
+
+  .cierre { text-align:center; padding:24px 18px; background:radial-gradient(120% 90% at 50% 0%,rgba(255,107,53,.14),rgba(13,13,16,1) 60%); }
+  .cierre .t { font-size:21px; font-weight:800; letter-spacing:-.01em; }
+  .cierre .x { margin:8px 0 18px; }
+  .btn.ig { background:linear-gradient(90deg,#833AB4,#E1306C,#F77737); color:#fff; }
+
+  details.inst summary { list-style:none; cursor:pointer; font-weight:600; font-size:14.5px; display:flex; justify-content:space-between; }
+  details.inst summary::-webkit-details-marker { display:none; }
+  details.inst summary::after { content:"+"; color:var(--mut); font-weight:400; }
+  details.inst[open] summary::after { content:"–"; }
+  details.inst ol { margin:10px 0 0; padding-left:20px; color:var(--suave); font-size:14px; line-height:1.55; }
+  .aviso { font-size:12.5px; color:var(--mut); margin-top:8px; line-height:1.45; }
+  .entrar { display:block; text-align:center; color:var(--mut); font-size:14px; margin-top:14px; }
+  .entrar b { color:var(--txt); }
+  footer { text-align:center; color:#4d4a55; font-size:12px; margin-top:30px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <img id="logo" src="/api/icono?t=512" alt="Team Bull" />
-    <h1>Team Bull</h1>
-    <div class="lema" id="lema">Entrenamiento de alto rendimiento</div>
-  </header>
+  <div class="marca">
+    <img src="/icon-192.png" alt="Team Bull" />
+    <div class="n">Team Bull</div>
+    <div class="l" id="lema">Entrenamiento de fuerza con datos</div>
+  </div>
 
-  <div class="hero-sub" id="heroSub" style="text-align:center;margin-top:-8px;margin-bottom:18px">Planificamos, medimos y acompañamos cada entrenamiento. Todo queda en una app hecha para nuestros deportistas.</div>
-
-  <a class="btn prim" href="#contacto">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
-    Quiero saber más
-  </a>
-  <a class="btn" href="/">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-    Ya entreno acá: entrar a la app
-  </a>
-
-  <section>
-    <h2>Cómo trabajamos</h2>
-    <div class="card paso"><div class="n">1</div><div><div class="t">Te evaluamos</div><div class="x">Arrancamos midiendo dónde estás: fuerza, técnica en video y tus marcas.</div></div></div>
-    <div class="card paso"><div class="n">2</div><div><div class="t">Armamos tu plan</div><div class="x">Un plan pensado para vos y para tus competencias, por etapas y semanas. Gimnasio y pileta, todo coordinado.</div></div></div>
-    <div class="card paso"><div class="n">3</div><div><div class="t">Entrenás con la app</div><div class="x">Cada día ves qué te toca, registrás lo que hiciste y cómo te sentiste. Tu entrenador lo ve al instante.</div></div></div>
-    <div class="card paso"><div class="n">4</div><div><div class="t">Medimos y ajustamos</div><div class="x">Seguimos tu progreso con datos reales y corregimos el plan sobre la marcha.</div></div></div>
-  </section>
-
-  <section>
-    <h2>La app por dentro</h2>
-    <div class="card func"><div class="txt"><div class="tag">Tu día</div><div class="t">Todo lo de hoy, en un toque</div><div class="x">Entrás y ves tu entrenamiento del día, cómo venís cumpliendo y tus próximas competencias.</div></div><img src="/link/img/app-inicio.jpg" alt="Inicio de la app" loading="lazy" /></div>
-    <div class="card func"><div class="txt"><div class="tag">Gimnasio</div><div class="t">Tu rutina, ejercicio por ejercicio</div><div class="x">Series, repeticiones y kilos calculados según tu máximo. Marcás cada ejercicio a medida que lo hacés.</div></div><img src="/link/img/app-entrenar.jpg" alt="Rutina del día" loading="lazy" /></div>
-    <div class="card func"><div class="txt"><div class="tag v">Biomecánica</div><div class="t">Medimos con video</div><div class="x">Filmamos tus series y la app mide la velocidad de la barra, los ángulos y cuándo conviene cortar. Así entrenás con datos, no a ojo.</div></div><img style="object-position:center 70%" src="/link/img/app-biomecanica.jpg" alt="Video con datos de la serie" loading="lazy" /></div>
-    <div class="card func"><div class="txt"><div class="tag v">Natación</div><div class="t">Tus sesiones de pileta</div><div class="x">Cada semana ves las sesiones de agua, los metros y marcás las que ya hiciste.</div></div><img src="/link/img/app-agua.jpg" alt="Sesiones de natación" loading="lazy" /></div>
-  </section>
-
-  <section>
-    <h2>Novedades</h2>
-    <div id="novedades"><div class="vacio">Cargando…</div></div>
-  </section>
-
-  <section>
-    <h2>Próximos torneos</h2>
-    <div id="torneos"><div class="vacio">Cargando…</div></div>
-  </section>
-
-  <section id="contacto">
-    <div class="card cierre">
-      <div class="t">¿Querés entrenar con nosotros?</div>
-      <div class="x">Escribinos y te contamos cómo arrancar.</div>
-      <a class="btn wa" id="btnWa" href="#" style="display:none" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
-        Escribinos por WhatsApp
-      </a>
-      <a class="btn ig" id="btnIg" href="#" style="display:none" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
-        Mensaje por Instagram
+  <div class="hero" style="background-image:url('/link/img/portada.jpg')">
+    <div class="in">
+      <h1>Entrenás con un plan.<br>Lo medimos con datos.</h1>
+      <p id="presentacion">Planificamos cada etapa, seguimos cada sesión en la app y analizamos tu técnica en video.</p>
+      <a class="btn prim" href="#contacto">Quiero saber más
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
       </a>
     </div>
-    <details class="card">
-      <summary>¿Ya entrenás acá? Instalá la app</summary>
+  </div>
+
+  <div class="tit"><span>Cómo trabajamos</span></div>
+  <div class="card paso"><div class="n">01</div><div><div class="t">Evaluación inicial</div><div class="x">Medimos tu fuerza, tu movilidad y tu técnica en video para saber desde dónde arrancamos.</div></div></div>
+  <div class="card paso"><div class="n">02</div><div><div class="t">Plan a tu medida</div><div class="x">Armamos tu plan por etapas y semanas, con cargas calculadas según tu máximo y tus objetivos.</div></div></div>
+  <div class="card paso"><div class="n">03</div><div><div class="t">Seguimiento en la app</div><div class="x">Cada día ves qué te toca y registrás lo que hiciste. Tu entrenador lo ve al instante y ajusta.</div></div></div>
+  <div class="card paso"><div class="n">04</div><div><div class="t">Medición constante</div><div class="x">Con biomecánica medimos la velocidad de cada repetición para entrenar con la carga justa.</div></div></div>
+
+  <div class="tit"><span>La app</span></div>
+  <div class="card func">
+    <div class="txt"><div class="tag">Tu entrenamiento</div><div class="t" style="margin-top:4px">Todo tu plan en el celular</div><div class="x">Tu rutina del día, cómo venís cumpliendo y cómo te sentís, en una sola pantalla.</div></div>
+    <img class="cap" src="/link/img/app-inicio.jpg" alt="Pantalla de inicio de la app" loading="lazy" />
+  </div>
+
+  <details class="card func bio" id="bio">
+    <summary>
+      <div class="txt"><div class="tag v">Biomecánica</div><div class="t" style="margin-top:4px">Tu técnica, medida en video</div><div class="x">Filmamos la serie y la app marca el disco, el recorrido de la barra y tus articulaciones.</div></div>
+      <span class="prev"><img src="/link/biomecanica.jpg" alt="" loading="lazy" /><span class="play"><i><svg viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l13-7.5z"/></svg></i>Ver el análisis</span></span>
+    </summary>
+    <div class="vid">
+      <video id="bioVideo" src="/link/biomecanica.mp4" poster="/link/biomecanica.jpg" muted loop playsinline preload="none"></video>
+      <div class="mide">
+        <div><b>Velocidad de barra</b>En cada repetición, en m/s.</div>
+        <div><b>Recorrido</b>Verde rápido, rojo lento.</div>
+        <div><b>Ángulos</b>Rodilla y cadera en todo el movimiento.</div>
+        <div><b>Pérdida de velocidad</b>Para saber cuándo cortar la serie.</div>
+      </div>
+    </div>
+  </details>
+
+  <div id="novWrap" style="display:none">
+    <div class="tit"><span>Novedades</span></div>
+    <div id="novedades"></div>
+  </div>
+
+  <div class="tit" id="contacto"><span>Contacto</span></div>
+  <div class="card cierre">
+    <div class="t">¿Querés entrenar con nosotros?</div>
+    <div class="x">Mandanos un mensaje directo y te contamos cómo arrancar.</div>
+    <a class="btn ig ancho" id="btnIg" href="https://www.instagram.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+      Mensaje directo por Instagram
+    </a>
+  </div>
+
+  <div class="card">
+    <details class="inst">
+      <summary>¿Ya entrenás con nosotros? Instalá la app</summary>
       <ol>
-        <li><b>iPhone:</b> abrí este link en Safari (en Instagram: tres puntos → «Abrir en el navegador»), tocá «Entrar a la app», después compartir → «Agregar a inicio».</li>
-        <li><b>Android:</b> abrilo en Chrome (en Instagram: tres puntos → «Abrir en Chrome»), tocá «Entrar a la app», después los tres puntos → «Instalar app».</li>
+        <li><b>iPhone:</b> abrí este link en Safari (en Instagram: tres puntos → «Abrir en el navegador»). Tocá «Entrar a la app» y después compartir → «Agregar a inicio».</li>
+        <li><b>Android:</b> abrilo en Chrome (en Instagram: tres puntos → «Abrir en Chrome»). Tocá «Entrar a la app» y después los tres puntos → «Instalar app».</li>
       </ol>
       <div class="aviso">Para entrar necesitás el usuario y la contraseña que te da tu entrenador.</div>
     </details>
-    <a class="chico" href="/">¿Ya tenés cuenta? <b>Entrar a la app</b></a>
-  </section>
+  </div>
+  <a class="entrar" href="/">¿Ya tenés cuenta? <b>Entrar a la app</b></a>
 
   <footer>Team Bull · <span id="anio"></span></footer>
 </div>
@@ -141,34 +168,28 @@
 (function () {
   var MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
-  function fecha(iso) { var p = String(iso || "").slice(0, 10).split("-"); return p.length === 3 ? { d: +p[2], m: MESES[+p[1] - 1] || "", y: +p[0] } : null; }
-  function bonito(s) { s = String(s || "").replace(/^NATACI[OÓ]N\s*[–-]\s*/i, ""); return s.toLowerCase().replace(/(^|[\s(.])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); }).replace(/ (Y|De|Del|La|El|En) /g, function (m) { return m.toLowerCase(); }); }
   document.getElementById("anio").textContent = new Date().getFullYear();
+
+  var bio = document.getElementById("bio"), vid = document.getElementById("bioVideo");
+  bio.addEventListener("toggle", function () {
+    if (bio.open) { vid.currentTime = 0; var p = vid.play(); if (p && p.catch) p.catch(function () { vid.controls = true; }); }
+    else vid.pause();
+  });
 
   fetch("/link/novedades.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (d.lema) document.getElementById("lema").textContent = d.lema;
-    var num = String(d.whatsapp || "").replace(/\D/g, "");
-    if (num) { var b = document.getElementById("btnWa"); b.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(d.mensajeWhatsapp || "¡Hola! Vi Team Bull en Instagram y quería saber más."); b.style.display = "flex"; }
+    if (d.presentacion) document.getElementById("presentacion").textContent = d.presentacion;
     var ig = String(d.instagram || "").replace(/^@/, "").trim();
-    if (ig) { var g = document.getElementById("btnIg"); g.href = "https://ig.me/m/" + encodeURIComponent(ig); g.style.display = "flex"; }
-    if (d.presentacion) document.getElementById("heroSub").textContent = d.presentacion;
+    if (ig) document.getElementById("btnIg").href = "https://ig.me/m/" + encodeURIComponent(ig);
     var lista = (d.novedades || []).filter(function (n) { return n && (n.titulo || n.texto); });
-    document.getElementById("novedades").innerHTML = lista.length ? lista.map(function (n) {
-      var f = fecha(n.fecha);
-      return '<div class="card">' + (f ? '<div class="f">' + f.d + ' ' + f.m + '</div>' : '') + (n.titulo ? '<div class="t">' + esc(n.titulo) + '</div>' : '') + (n.texto ? '<div class="x">' + esc(n.texto) + '</div>' : '') + '</div>';
-    }).join("") : '<div class="vacio">Pronto vas a ver novedades acá.</div>';
-  }).catch(function () { document.getElementById("novedades").innerHTML = '<div class="vacio">Pronto vas a ver novedades acá.</div>'; });
-
-  fetch("/api/exterior?cadda=1").then(function (r) { return r.json(); }).then(function (d) {
-    var hoy = new Date().toISOString().slice(0, 10);
-    var ev = (d.eventos || []).filter(function (e) { return (e.end_date || e.start_date) >= hoy; }).slice(0, 4);
-    document.getElementById("torneos").innerHTML = ev.length ? ev.map(function (e) {
-      var f = fecha(e.start_date), h = fecha(e.end_date), rango = f ? (h && (h.d !== f.d || h.m !== f.m) ? "Hasta el " + h.d + " " + h.m : "") : "";
-      var lugar = e.location || "";
-      var extra = [rango, lugar].filter(Boolean).join(" · ");
-      return '<a class="card torneo" href="' + esc(e.url) + '" target="_blank" rel="noopener"><div class="dia"><b>' + (f ? f.d : "") + '</b><span>' + (f ? f.m : "") + '</span></div><div><div class="t">' + esc(bonito(e.name)) + '</div>' + (extra ? '<div class="x">' + esc(extra) + '</div>' : '') + '</div></a>';
-    }).join("") + '<div class="aviso">Calendario oficial de CADDA, se actualiza solo.</div>' : '<div class="vacio">No hay torneos cargados por ahora.</div>';
-  }).catch(function () { document.getElementById("torneos").innerHTML = '<div class="vacio">No se pudo cargar el calendario.</div>'; });
+    if (!lista.length) return;
+    document.getElementById("novedades").innerHTML = lista.map(function (n) {
+      var p = String(n.fecha || "").slice(0, 10).split("-");
+      var f = p.length === 3 ? (+p[2]) + " " + (MESES[+p[1] - 1] || "") : "";
+      return '<div class="card nov">' + (f ? '<div class="f">' + f + '</div>' : '') + (n.titulo ? '<div class="t">' + esc(n.titulo) + '</div>' : '') + (n.texto ? '<div class="x">' + esc(n.texto) + '</div>' : '') + '</div>';
+    }).join("");
+    document.getElementById("novWrap").style.display = "";
+  }).catch(function () {});
 })();
 </script>
 </body>
