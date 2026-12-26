@@ -98,11 +98,12 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ir
 
 /* videos de biomecánica */
 .vcard{position:relative;display:block;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;aspect-ratio:4/5;background:#111;text-align:left}
-.vcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.vcard.vis img{transform:scale(1.04)}
-.vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.88))}
-.vcard .in{position:absolute;left:0;right:0;bottom:0;padding:20px;z-index:1;display:flex;align-items:flex-end;gap:12px}
-.vcard .t{font-size:24px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#000}
+.vbloque{margin-bottom:22px}.vbloque .vcard{margin-bottom:0}.vbloque .cifras{margin-top:10px}
+.vcard .ver svg{width:15px;height:15px}
+.vcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 72%,rgba(0,0,0,.85));pointer-events:none}
+.vcard .in{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;z-index:1;display:flex;align-items:flex-end;gap:12px}
+.vcard .t{font-size:19px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
 .vcard .x{color:var(--suave);font-size:14px;margin-top:5px}
 .vcard .ver{margin-left:auto;flex:none;background:#fff;color:#000;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px;display:flex;align-items:center;gap:6px}
 .vcard .play{position:absolute;top:50%;left:50%;width:70px;height:70px;margin:-60px 0 0 -35px;border-radius:50%;background:rgba(255,107,53,.95);z-index:1;display:flex;align-items:center;justify-content:center;animation:late 2.4s infinite}
@@ -111,6 +112,12 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ir
 .chips::-webkit-scrollbar{display:none}
 .chips span{scroll-snap-align:start;flex:none;font-size:13px;color:var(--suave);border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--card)}
 
+.vtit{display:flex;align-items:flex-end;gap:12px;margin:0 2px 10px}
+.vtit .t{font-size:19px;font-weight:800;line-height:1.15}
+.vtit .x{color:var(--mut);font-size:14px;margin-top:2px}
+.vtit .ver{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:13.5px}
+.vtit .ver svg{width:15px;height:15px}
+.vcard::after{display:none}
 /* la app */
 .app{padding:18px 18px 0;overflow:hidden}
 .app .t{font-weight:800;font-size:18px}
@@ -192,7 +199,7 @@ footer{text-align:center;color:#55515e;font-size:13px;margin-top:30px}
   </div>
 
   <h2 class="rev">Qué trabajamos</h2>
-  <p class="bajada rev">Tocá cada uno para ver qué incluye.</p>
+  <p class="bajada rev">Todo lo que entrenamos en el gimnasio. Tocá cada uno para ver qué incluye.</p>
   <div id="items"></div>
 
   <h2 class="rev">Cómo trabajamos</h2>
@@ -251,9 +258,12 @@ footer{text-align:center;color:#55515e;font-size:13px;margin-top:30px}
 
   const flecha = '<span class="flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
   const items = [
-    { img: "/link/img/fuerza.jpg", et: "Fuerza", nivel: 3, t: "Fuerza y sentadilla", x: "La base de todo: piernas, tronco y empuje.", det: ["Sentadilla, empujes y tirones con barra", "Cargas calculadas según tu máximo", "Progresión semana a semana"] },
-    { img: "/link/img/olimpico.jpg", et: "Potencia", nivel: 3, t: "Levantamiento olímpico", x: "Cargada y sus variantes para ganar potencia.", det: ["Técnica de cargada paso a paso", "Velocidad de barra en cada repetición", "Trabajo de recepción y movilidad"] },
-    { img: "/link/img/tecnica.jpg", et: "Técnica", nivel: 2, t: "Bisagra de cadera", x: "Peso muerto y variantes, con la espalda bien firme.", det: ["Peso muerto convencional y rumano", "Control del recorrido de la barra", "Ángulos de cadera y rodilla en video"] }
+    { img: "/link/img/fuerza.jpg", et: "Fuerza", nivel: 3, t: "Fuerza máxima", x: "Sentadilla, press y tirones con barra para ganar fuerza de base.", det: ["Sentadilla trasera y frontal, press de banca y militar", "Cargas calculadas según tu máximo (RM)", "Progresión por semanas y etapas", "Control de la velocidad de la barra para elegir el peso justo"] },
+    { img: "/link/img/olimpico.jpg", et: "Potencia", nivel: 3, t: "Levantamiento olímpico", x: "Cargada, arranque y envión, y sus variantes desde colgado.", det: ["Técnica paso a paso: primer tirón, segundo tirón y recepción", "Variantes de potencia, desde colgado y desde bloques", "Análisis en video de cada repetición", "Trabajo de movilidad para la recepción"] },
+    { img: "/link/img/tecnica.jpg", et: "Fuerza", nivel: 2, t: "Peso muerto y bisagra de cadera", x: "Cadena posterior fuerte y espalda firme.", det: ["Peso muerto convencional, sumo y rumano", "Hip thrust y puente de glúteos", "Recorrido de la barra controlado en video", "Ángulos de cadera y rodilla en cada repetición"] },
+    { img: "/link/img/potencia.jpg", et: "Potencia", nivel: 2, t: "Potencia y pliometría", x: "Saltos y lanzamientos para ser más explosivo.", det: ["Saltos al cajón, horizontales y con contramovimiento", "Lanzamientos de pelota medicinal", "Medición de la altura de salto", "Transferencia a tu deporte"] },
+    { img: "/link/img/resistencia.jpg", et: "Resistencia", nivel: 2, t: "Resistencia aeróbica y acondicionamiento", x: "Capacidad para sostener el esfuerzo y recuperarte mejor.", det: ["Circuitos y trabajos por intervalos", "Bloques aeróbicos dosificados en el plan", "Control de cómo te sentís después de cada sesión", "Combinado con la fuerza sin pisarse"] },
+    { img: "/link/img/movilidad.jpg", et: "Base", nivel: 1, t: "Movilidad y prevención de lesiones", x: "Moverte bien antes de cargar más peso.", det: ["Entrada en calor específica para cada día", "Movilidad de cadera, tobillo y hombros", "Trabajo de zona media y estabilidad", "Ejercicios unilaterales para compensar"] }
   ];
   document.getElementById("items").innerHTML = items.map((it, i) =>
     `<button class="card item rev" data-i="${i}"><img src="${it.img}" alt="" loading="lazy"><span class="tx"><span class="et"><i>${[1,2,3].map(n => `<s class="${n > it.nivel ? "off" : ""}"></s>`).join("")}</i>${it.et}</span><span class="t" style="display:block">${it.t}</span><span class="x" style="display:block">${it.x}</span></span>${flecha}</button>
@@ -272,30 +282,42 @@ footer{text-align:center;color:#55515e;font-size:13px;margin-top:30px}
   ];
   document.getElementById("pasos").innerHTML = pasos.map(([t, x]) => `<div class="card paso rev"><span class="n"></span><div><div class="t">${t}</div><div class="x">${x}</div></div></div>`).join("");
 
-  const videos = [
-    { src: "/link/video/cargada.mp4", poster: "/link/video/cargada.jpg", t: "Cargada de potencia", x: "Cámara lenta en el tirón y resumen al final.", cif: [["1.97", "m/s velocidad pico"], ["1.21", "m que sube la barra"], ["1.20", "s de tirón"]] },
-    { src: "/link/video/peso-muerto.mp4", poster: "/link/video/peso-muerto.jpg", t: "Peso muerto rumano", x: "Dos repeticiones medidas de punta a punta.", cif: [["0.35", "m/s al subir"], ["0.71", "m de recorrido"], ["69", "° de cadera abajo"]] }
-  ];
-  document.getElementById("videos").innerHTML = videos.map((v, i) =>
-    `<button class="vcard rev" data-v="${i}"><img src="${v.poster}" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="in"><span><span class="t" style="display:block">${v.t}</span><span class="x" style="display:block">${v.x}</span></span><span class="ver">Ver análisis</span></span></button>`).join("");
-
-  const visor = document.getElementById("visor"), vid = document.getElementById("vVid");
   function contar(el, fin, dec) {
     let t0 = null;
     const paso = ts => { if (!t0) t0 = ts; const k = Math.min(1, (ts - t0) / 1300), v = fin * (1 - (1 - k) ** 3); el.textContent = v.toFixed(dec).replace(".", ","); if (k < 1) requestAnimationFrame(paso); };
     requestAnimationFrame(paso);
   }
+  const videos = [
+    { src: "/link/video/cargada.mp4", poster: "/link/video/cargada.jpg", ar: "4/5", t: "Cargada de potencia", x: "Cámara lenta en el tirón y resumen al final.", cif: [["1.97", "m/s velocidad pico"], ["1.21", "m que sube la barra"], ["1.20", "s de tirón"]] },
+    { src: "/link/video/peso-muerto.mp4", poster: "/link/video/peso-muerto.jpg", ar: "720/1050", t: "Peso muerto rumano", x: "Dos repeticiones medidas de punta a punta.", cif: [["0.35", "m/s al subir"], ["0.71", "m de recorrido"], ["69", "° de cadera abajo"]] }
+  ];
+  document.getElementById("videos").innerHTML = videos.map((v, i) =>
+    `<div class="vbloque rev"><div class="vtit"><div><div class="t">${v.t}</div><div class="x">${v.x}</div></div><button class="ver" data-v="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ampliar</button></div>
+     <button class="vcard" data-v="${i}" style="aspect-ratio:${v.ar}" aria-label="Ampliar ${v.t}"><video class="auto" src="${v.src}" poster="${v.poster}" muted loop playsinline preload="metadata"></video></button>
+     <div class="cifras">${v.cif.map(c => `<div><b data-fin="${c[0]}">0</b><span>${c[1]}</span></div>`).join("")}</div></div>`).join("");
+  // se reproducen solos al llegar y se pausan al salir
+  const ioV = new IntersectionObserver(es => es.forEach(e => {
+    const vv = e.target.querySelector("video.auto");
+    if (e.isIntersecting && e.intersectionRatio > 0.55) {
+      const p = vv.play(); if (p && p.catch) p.catch(() => {});
+      e.target.querySelectorAll("b[data-fin]").forEach(b => { if (!b.dataset.ok) { b.dataset.ok = 1; const s = b.dataset.fin; contar(b, parseFloat(s), s.includes(".") ? 2 : 0); } });
+    } else vv.pause();
+  }), { threshold: [0, 0.55, 0.8] });
+  document.querySelectorAll(".vbloque").forEach(el => ioV.observe(el));
+
+  const visor = document.getElementById("visor"), vid = document.getElementById("vVid");
   function abrir(i) {
     const v = videos[i];
     document.getElementById("vTit").textContent = v.t;
     vid.poster = v.poster; vid.src = v.src; vid.currentTime = 0;
     document.getElementById("vCif").innerHTML = v.cif.map(c => `<div><b>0</b><span>${c[1]}</span></div>`).join("");
     document.querySelectorAll("#vCif b").forEach((b, k) => { const s = v.cif[k][0]; contar(b, parseFloat(s), s.includes(".") ? 2 : 0); });
+    document.querySelectorAll("video.auto").forEach(x => x.pause());
     visor.classList.add("abierto");
     const p = vid.play(); if (p && p.catch) p.catch(() => { vid.controls = true; });
   }
   function cerrar() { visor.classList.remove("abierto"); vid.pause(); }
-  document.querySelectorAll(".vcard").forEach(b => b.addEventListener("click", () => abrir(+b.dataset.v)));
+  document.querySelectorAll(".vcard,.vtit .ver").forEach(b => b.addEventListener("click", () => abrir(+b.dataset.v)));
   document.getElementById("vCerrar").addEventListener("click", cerrar);
   visor.addEventListener("click", e => { if (e.target === visor) cerrar(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
