@@ -122,7 +122,10 @@ function render(st) {
   const z = last ? zoneOf(last.mv) : null;
   // en qué fase está trabajando según la velocidad (tabla de Prilepin y su adaptación a la práctica)
   const fz = last ? faseVivo(last.mv) : null;
-  zone.innerHTML = fz ? `<span class="gy-show-fase" style="color:${fz.color}">${fz.fase}</span><span class="gy-show-calidad">${fz.calidad}${fz.pct ? ` · ${fz.pct}` : ''}</span>` : '';
+  // repeticiones que le quedan antes del fallo (las manda el celular desde la 3.ª repetición)
+  const q = st?.rir && !st.done ? st.rir : null;
+  const quedan = q ? `<span class="gy-show-calidad gy-show-rir">Le quedan ${q.n === 0 ? '0 (al fallo)' : q.hi > q.lo ? `${q.lo} a ${q.hi}` : q.n} reps</span>` : '';
+  zone.innerHTML = (fz ? `<span class="gy-show-fase" style="color:${fz.color}">${fz.fase}</span><span class="gy-show-calidad">${fz.calidad}${fz.pct ? ` · ${fz.pct}` : ''}</span>` : '') + quedan;
   $('gy-show-stage').dataset.zone = z?.zone?.id || '';
   const d = st?.deficit;
   // corte elegido en el celular que filma (las versiones anteriores mandaban solo el déficit)

@@ -13,7 +13,7 @@ import { filmGuide } from './filmguide.js';
 // actualiza mientras está abierta, así nunca se mezcla un archivo nuevo con los viejos ya cargados
 import { openScreen, closeScreen } from './gym-screen.js';
 import { abrirVideoDatos, pathParaGuardar, pathDeGuardado } from './gym-video.js';
-import { EXERCISES, ZONES, PRACTICE, DEFICIT_LIMIT, zoneOf, practiceOf, faseVivo, seriesDeficit, effectiveSet, PLATE_MM, CORTES, corteSerie, barScale, barPath, analyzeBar, barSaved, jumpHeight, dropJump, fvProfile, loadVelocity } from './gym.js';
+import { EXERCISES, ZONES, PRACTICE, DEFICIT_LIMIT, zoneOf, practiceOf, faseVivo, seriesDeficit, effectiveSet, PLATE_MM, CORTES, corteSerie, barScale, barPath, analyzeBar, barSaved, jumpHeight, dropJump, fvProfile, loadVelocity, velocidadDelMaximo, repsEnReserva, rmPorDia, tendenciaRM } from './gym.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,7 +117,8 @@ export function initGym(helpers) {
   document.addEventListener('fullscreenchange', () => setTimeout(draw, 50));
   $('gy-screen').onclick = () => { stopLive(); openScreen(); };
   cajaCodigo();
-  $('gy-athlete').addEventListener('change', () => { cargarDatos().then(() => { if (S.mode === 'jump') panel(); }); });
+  $('gy-athlete').addEventListener('change', () => { cargarDatos().then(() => { if (S.mode === 'jump' || S.res) panel(); }); });
+  cargarDatos();
   setMode('bar');
 }
 
@@ -133,11 +134,13 @@ function guardarDatos() {
 }
 async function cargarDatos() {
   const aid = $('gy-athlete')?.value;
+  S.evsAlumno = [];
   if (!aid) return;
   const g = leerDatos()[aid] || {};
   let ult = null, ath = null;
   try {
     const evs = await store.listEvaluations(aid);
+    S.evsAlumno = (evs || []).filter(e => e.kind === 'gym' && e.data?.type === 'bar');
     ult = (evs || []).filter(e => e.kind === 'gym' && e.data?.type === 'jump' && (e.data.mass || e.data.hpo)).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]?.data || null;
   } catch { /* sin evaluaciones */ }
   try { ath = await store.getAthlete(aid); } catch { /* sin ficha */ }
@@ -264,7 +267,7 @@ function cerrarVideo() {
   v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load();
   if (S.url) URL.revokeObjectURL(S.url);
   S.file = null; S.url = null; S.times = null; marcarFin();
-  S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.jumps = []; S.marks = {}; S.tool = null; S.hint = ''; S.auto = null; S.lupaPt = null; S.zoom = 1; S.zv = S.zm = S.disco = null; S.recorte = null; recortar(null); S.evId = null; S.date = ''; S.rango = { a: null, b: null }; hist.length = 0;
+  S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.jumps = []; S.marks = {}; S.tool = null; S.hint = ''; S.auto = null; S.lupaPt = null; S.zoom = 1; S.zv = S.zm = S.disco = null; S.recorte = null; recortar(null); S.evId = null; S.date = ''; S.rango = { a: null, b: null }; S.maximo = false; hist.length = 0;
   aplicarZoom(0);
   $('gy-work').hidden = true;
   if ($('gy-calidad')) $('gy-calidad').hidden = true;
@@ -279,7 +282,7 @@ async function load(file) {
   $('gy-show').hidden = true;
   if (S.url) URL.revokeObjectURL(S.url);
   S.file = file; S.url = URL.createObjectURL(file);
-  S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.jumps = []; S.marks = {}; S.tool = null; S.hint = ''; S.auto = null; S.lupaPt = null; S.zoom = 1; S.zv = S.zm = S.disco = null; S.recorte = null; recortar(null); S.evId = null; S.date = ''; S.rango = { a: null, b: null }; hist.length = 0;
+  S.scale = null; S.scalePts = []; S.pts = []; S.res = null; S.jumps = []; S.marks = {}; S.tool = null; S.hint = ''; S.auto = null; S.lupaPt = null; S.zoom = 1; S.zv = S.zm = S.disco = null; S.recorte = null; recortar(null); S.evId = null; S.date = ''; S.rango = { a: null, b: null }; S.maximo = false; hist.length = 0;
   const v = video();
   await new Promise((resolve, reject) => { v.onloadeddata = resolve; v.onerror = () => reject(new Error('Este navegador no puede leer el video.')); v.src = S.url; v.load(); }).catch(err => { H?.notify?.(err.message); throw err; });
   S.W = v.videoWidth; S.Hh = v.videoHeight;
@@ -796,7 +799,7 @@ function hudVivo() {
   const reps = S.res?.reps || [], u = reps[reps.length - 1];
   el.hidden = false;
   const fc = fpsCamara(), cuadros = Number.isFinite(fc) ? `<span class="gy-vivo-code${fc < 50 ? ' bajo' : ''}">${f(fc, 0)} cuadros/s${fc < 50 ? ' · poné más luz' : ''}</span>` : '';
-  el.innerHTML = `<span class="gy-vivo-code">Código <b class="mono">${S.live.code}</b></span>${cuadros}${u ? `<span class="gy-vivo-rep"><small>Rep ${u.n}</small><b class="mono">${f(u.mv)}</b><small>m/s</small></span>` : ''}${(() => { const fz = u && faseVivo(u.mv); return fz ? `<span class="gy-vivo-fase" style="--fz:${fz.color}"><small>Fase</small><b>${esc(fz.fase)}</b><small>${esc(fz.calidad)}${fz.pct ? ` · ${esc(fz.pct)}` : ''}</small></span>` : ''; })()}${S.hint ? `<span class="gy-vivo-hint">${esc(S.hint)}</span>` : ''}`;
+  el.innerHTML = `<span class="gy-vivo-code">Código <b class="mono">${S.live.code}</b></span>${cuadros}${u ? `<span class="gy-vivo-rep"><small>Rep ${u.n}</small><b class="mono">${f(u.mv)}</b><small>m/s</small></span>` : ''}${(() => { const q = rirActual(); return q && !q.lejos ? `<span class="gy-vivo-rep gy-vivo-rir"><small>Le quedan</small><b class="mono">${esc(q.n === 0 ? '0' : q.hi > q.lo ? `${q.lo}-${q.hi}` : String(q.n))}</b><small>reps</small></span>` : ''; })()}${(() => { const fz = u && faseVivo(u.mv); return fz ? `<span class="gy-vivo-fase" style="--fz:${fz.color}"><small>Fase</small><b>${esc(fz.fase)}</b><small>${esc(fz.calidad)}${fz.pct ? ` · ${esc(fz.pct)}` : ''}</small></span>` : ''; })()}${S.hint ? `<span class="gy-vivo-hint">${esc(S.hint)}</span>` : ''}`;
 }
 
 // Cuadros por segundo fijos: la cámara baja sola a 30 (o menos) cuando hay poca luz, y entonces la
@@ -927,11 +930,12 @@ function sendState(force = false) {
   const L = S.live;
   if (!L?.link) return;
   const reps = (S.res?.reps || []).map(r => ({ n: r.n, mv: +r.mv.toFixed(3), se: +r.se.toFixed(3) }));
-  const key = reps.map(r => r.mv).join(',') + (L.done ? '|fin' : '') + '|' + corteId();
+  const key = reps.map(r => r.mv).join(',') + (L.done ? '|fin' : '') + '|' + corteId() + '|' + (vMaximo()?.v ?? '');
   if (!force && key === L.sentKey) return;
   L.sentKey = key;
   const d = seriesDeficit(reps), c = corteSerie(reps, corteId());
-  L.link.send({ type: 'state', reps, deficit: d ? +d.v.toFixed(2) : null, stop: !!c?.stop, corte: c?.corto || '', serie: S.sesion.length + 1, ex: $('gy-ex').value, load: num($('gy-load').value) || null, done: L.done, tracking: !!S.abort });
+  const q = rirActual();
+  L.link.send({ type: 'state', reps, rir: q && !q.lejos ? { n: q.n, lo: q.lo, hi: q.hi } : null, deficit: d ? +d.v.toFixed(2) : null, stop: !!c?.stop, corte: c?.corto || '', serie: S.sesion.length + 1, ex: $('gy-ex').value, load: num($('gy-load').value) || null, done: L.done, tracking: !!S.abort });
 }
 
 // Siguiente cuadro de la cámara, con su hora (s). requestVideoFrameCallback da la hora de captura.
@@ -1067,15 +1071,20 @@ async function guardarGrabacion() {
 function serieActual() {
   const ex = $('gy-ex').value, load = num($('gy-load').value);
   const meta = { fileName: S.file?.name || 'en vivo', fps: +(1 / S.frameDur).toFixed(2), width: S.W, height: S.Hh };
-  const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango) });
+  const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango), ...(S.maximo && S.res.reps.length === 1 ? { maximo: true } : {}) });
   return { ex, load: Number.isFinite(load) ? load : null, data, file: S.file instanceof Blob ? S.file : null };
 }
+// Velocidad del 1RM para este deportista y ejercicio (la propia si tiene un máximo marcado; si no, la típica)
+const vMaximo = (ex = $('gy-ex').value) => velocidadDelMaximo(ex, S.evsAlumno || []);
+const rirActual = () => { const v = vMaximo(); return v && S.res?.reps ? repsEnReserva(S.res.reps, v.v) : null; };
+const rirTexto = (r) => (!r ? '' : r.lejos ? 'todavía lejos del fallo' : r.n === 0 ? 'cerca del fallo' : r.hi > r.lo ? `${r.lo} a ${r.hi}` : `${r.n}`);
 const serieValida = () => S.mode === 'bar' && S.scale && S.res && !S.res.error && S.res.reps?.length > 0;
 const finVivo = () => S.liveFin || (S.live?.done ? S.live : null);
 async function siguienteSerie() {
   const L = finVivo();
   if (!L) return;
   if (serieValida() && !S.evId) S.sesion.push(serieActual());
+  S.maximo = false;
   const seguir = { code: L.code, link: L.link, kind: L.kind, quiereVideo: L.quiereVideo, scale: S.scale, scalePts: S.scalePts };
   L.link = null; // el enlace pasa a la serie nueva (no se cierra)
   S.liveFin = null; S.live = null;
@@ -1091,10 +1100,10 @@ function sesionHtml() {
   if (!filas.length) return `<div class="gy-sesion"><p class="fine">Quitaste la serie ${S.serieQuitada.i + 1}. <button class="linkish" type="button" id="gy-serie-volver">Deshacer</button></p></div>`;
   let rm = '';
   const variosEj = new Set(filas.map(x => x.ex)).size > 1;
-  const ex = filas[filas.length - 1].ex, v1 = EXERCISES[ex]?.v1rm, mismas = filas.filter(x => x.ex === ex && Number.isFinite(x.load));
+  const ex = filas[filas.length - 1].ex, vm = vMaximo(ex), v1 = vm?.v, mismas = filas.filter(x => x.ex === ex && Number.isFinite(x.load));
   if (v1 && new Set(mismas.map(x => x.load)).size >= 2) {
     const r = loadVelocity(mismas.map(x => ({ load: x.load, v: x.data.best.mv }))).loadAt?.(v1);
-    if (r?.load > 0) rm = `<p class="fine ok-line">RM del día en ${esc(EXERCISES[ex].label.toLowerCase())}, con estas series: <b class="mono">${f(r.load, 1)} kg</b>. Al guardar, el plan del alumno/a en Team Bull usa este RM para los pesos con % de hoy.</p>`;
+    if (r?.load > 0) rm = `<p class="fine ok-line">RM del día en ${esc(EXERCISES[ex].label.toLowerCase())}, con estas series: <b class="mono">${f(r.load, 1)} kg</b>${vm.propia ? ' (con su velocidad del máximo)' : ''}. Al guardar, el plan del alumno/a en Team Bull usa este RM para los pesos con % de hoy.</p>`;
   }
   return `<div class="gy-sesion"><span class="fine-label">Series de esta sesión</span>
     <div class="table-wrap"><table class="data sheet"><tr><th>Serie</th>${variosEj ? '<th>Ejercicio</th>' : ''}<th>Carga</th><th>Reps</th><th>Mejor vel.</th><th>Corte</th><th></th></tr>
@@ -1219,7 +1228,9 @@ function barPanel() {
       <div class="kpi"><span class="fine-label">Mejor velocidad media</span><b class="mono">${f(r.best.mv)} <small>m/s</small></b><small>±${f(1.96 * r.best.se)} · rep ${r.best.n}</small></div>
       <div class="kpi"><span class="fine-label">Pérdida de velocidad</span><b class="mono">${r.vl ? `${f(r.vl.v, 1)} <small>%</small>` : '–'}</b><small>${r.vl ? `±${f(1.96 * r.vl.se, 1)} · rep ${r.vl.from} a ${r.vl.to}` : 'hace falta más de una'}</small></div>
       ${deficitKpi(seriesDeficit(r.reps))}
+      ${rirKpi()}
     </div>
+    ${maximoHtml(r)}
     ${zoneHtml(r.reps, $('gy-ex').value, corteId())}
     ${velChart(r)}
     <div class="table-wrap"><table class="data sheet"><tr><th>Rep</th><th>Vel. media <small>(m/s)</small></th><th>Pico <small>(m/s)</small></th><th>Recorrido <small>(cm)</small></th><th>Subida <small>(s)</small></th><th>Bajada <small>(s)</small></th><th>Desvío horiz. <small>(cm)</small></th><th>Calidad</th></tr>
@@ -1259,6 +1270,18 @@ function zoneName(v) {
 function setMean(reps) {
   const v = reps.map(x => x.mv).filter(Number.isFinite), n = v.length;
   return { v: n ? v.reduce((a, b) => a + b, 0) / n : NaN, se: n ? Math.sqrt(reps.reduce((a, x) => a + (Number.isFinite(x.se) ? x.se ** 2 : 0), 0)) / n : NaN };
+}
+// Repeticiones en reserva: cuántas más podría hacer antes del fallo, por cómo viene bajando la velocidad.
+function rirKpi() {
+  const vm = vMaximo(), q = rirActual();
+  if (!vm) return '';
+  return `<div class="kpi"><span class="fine-label">Le quedaban</span><b class="mono">${q ? (q.lejos ? 'muchas' : esc(rirTexto(q))) : '–'} <small>${q && !q.lejos && q.n !== 0 ? 'reps' : ''}</small></b><small>${q ? (q.lejos ? 'la velocidad casi no bajó' : `hasta el fallo (≈ ${f(vm.v)} m/s${vm.propia ? ', su máximo' : ''})`) : 'hacen falta 3 repeticiones'}</small></div>`;
+}
+// Una serie de 1 repetición se puede marcar como su máximo: esa velocidad pasa a ser la de su 1RM.
+function maximoHtml(r) {
+  if (!vMaximo() || r.reps.length !== 1) return '';
+  return `<label class="gy-check"><input type="checkbox" id="gy-maximo"${S.maximo ? ' checked' : ''}> Fue su máximo (1RM): usar esta velocidad (${f(r.reps[0].mv)} m/s) como la de su máximo en ${esc(EXERCISES[$('gy-ex').value]?.label.toLowerCase() || '')}</label>
+    <p class="fine">Así el RM estimado, el RM del día y las repeticiones que le quedan se calculan con su velocidad y no con la típica del ejercicio. Cada persona llega al máximo a una velocidad algo distinta.</p>`;
 }
 function deficitKpi(d) {
   return `<div class="kpi"><span class="fine-label">Déficit de la serie</span><b class="mono">${d ? `${f(d.v, 2)} <small>%</small>` : '–'}</b><small>${d ? `±${f(1.96 * d.se, 1)} · 1.ª ${f(d.first)} / media ${f(d.mean)}` : 'hace falta más de una'}</small></div>`;
@@ -1375,6 +1398,7 @@ export async function openSaved(ev, file, opts = {}) {
   } else {
     if (d.scale?.p1 && d.scale?.p2 && d.scale.D) { S.scalePts = [d.scale.p1, d.scale.p2]; S.scale = barScale(d.scale.p1, d.scale.p2, d.scale.D); S.tool = 'center'; }
     if (d.rango) S.rango = { a: d.rango.a ?? null, b: d.rango.b ?? null };
+    S.maximo = !!d.maximo;
     const guardado = pathDeGuardado(d.path);
     if (guardado && S.scale) { S.pts = guardado; S.tool = null; compute(); }
     S.hint = guardado ? 'Medición guardada, con el recorrido de la barra. Si querés corregirla, tocá el centro del disco en el primer cuadro para volver a seguirlo.' : opts.compartir ? 'Para armar el video con datos, primero tocá el centro del disco en el primer cuadro: lo sigo de nuevo y después tocá «Video con datos para compartir».' : 'Medición guardada: tocá el centro del disco en el primer cuadro para volver a seguirlo y corregir la serie.';
@@ -1403,6 +1427,7 @@ function fvHtml() {
 
 function bindPanel() {
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  const mx = $('gy-maximo'); if (mx) mx.onchange = () => { S.maximo = mx.checked; };
   on('gy-scale', () => {
     if (S.tool === 'disco' || S.tool === 'disco-toque') { S.tool = null; S.disco = null; panel(); draw(); return; }
     if (!S.live) video().pause();
@@ -1526,14 +1551,14 @@ async function save() {
         rec = await store.saveEvaluation({ athleteId: aid, kind: 'gym', date, title: `Gym · ${EXERCISES[x.ex].label}`, event: Number.isFinite(x.load) ? `${f(x.load, 1)} kg` : '', summary: { mv: x.data.best.mv }, data: x.data, videoLocal: store.backend !== 'cloud' && S.keepVid ? x.file || null : null });
       }
       S.sesion = []; S.serieQuitada = null; S.evId = rec?.id || null; S.date = date;
-      panel();
+      panel(); cargarDatos().then(() => panel());
       H?.notify?.(`Guardé las ${series.length} series en la ficha con fecha ${date.split('-').reverse().join('/')}.`);
       return;
     }
     let ev;
     if (S.mode === 'bar') {
       const ex = $('gy-ex').value, load = num($('gy-load').value);
-      const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango) });
+      const data = barSaved(S.res, { exercise: ex, load: Number.isFinite(load) ? load : null, meta, scale: { p1: S.scalePts[0], p2: S.scalePts[1], D: S.scale.D }, corte: corteId(), rango: S.rango.a != null || S.rango.b != null ? S.rango : null, path: pathParaGuardar(S.pts, S.rango), ...(S.maximo && S.res.reps.length === 1 ? { maximo: true } : {}) });
       ev = { athleteId: aid, kind: 'gym', date, title: `Gym · ${EXERCISES[ex].label}`, event: Number.isFinite(load) ? `${f(load, 1)} kg` : '', summary: { mv: data.best.mv }, data };
     } else {
       const fv = fvProfile(num(S.mass), num(S.hpo), S.jumps.filter(j => j.type === 'loaded').map(j => ({ h: j.h, load: j.load || 0 })));
@@ -1549,6 +1574,7 @@ async function save() {
     const nuevo = !S.evId;
     S.evId = rec.id; S.date = date;
     panel();
+    cargarDatos().then(() => panel());
     H?.notify?.(nuevo ? `Guardado en la ficha con fecha ${date.split('-').reverse().join('/')}. Para corregirlo después: Alumnos → la ficha → tocá la medición.` : 'Cambios guardados.');
   } catch (err) { H?.notify?.('No se pudo guardar: ' + err.message); btn.disabled = false; btn.textContent = txt; }
 }
@@ -1573,8 +1599,8 @@ export function gymSummary(d) {
 // Sección Gym de la ficha: perfil carga-velocidad por ejercicio y saltos por fecha.
 // RM estimado: la carga de la recta carga-velocidad a la velocidad del 1RM del ejercicio. Usa las series del
 // último día con dos cargas distintas o más (la fuerza cambia de un día a otro); si no hay, todas las fechas.
-function rmHtml(ex, rows, lvAll) {
-  const v1 = EXERCISES[ex]?.v1rm;
+function rmHtml(ex, rows, lvAll, vm) {
+  const v1 = vm?.v;
   if (!v1) return '';
   let lv = lvAll, cuando = 'con todas las fechas';
   for (const dte of [...new Set(rows.map(e => e.date))].reverse()) {
@@ -1587,7 +1613,33 @@ function rmHtml(ex, rows, lvAll) {
   const r = !lv.error && lv.loadAt(v1);
   if (!r || !(r.load > 0)) return '';
   return `<div class="kpis gy-kpis"><div class="kpi gy-rm"><span class="fine-label">RM estimado</span><b class="mono">${f(r.load, 1)} <small>kg</small></b><small>${Number.isFinite(r.se) ? `margen de error de ${f(1.96 * r.se, 1)} kg de más o de menos · ` : ''}${cuando}</small></div></div>
-    <p class="fine">Es la carga con la que la barra subiría a ${f(v1)} m/s, la velocidad típica del 1RM en ${esc(EXERCISES[ex].label.toLowerCase())}. Sale sin hacer el máximo: con 2 o más series a cargas distintas. Más cargas, y más pesadas, dan un RM más preciso.</p>`;
+    <p class="fine">Es la carga con la que la barra subiría a ${f(v1)} m/s, ${vm.propia ? `la velocidad de su máximo real (${f(vm.load, 1)} kg el ${esc(day(vm.fecha))})` : `la velocidad típica del 1RM en ${esc(EXERCISES[ex].label.toLowerCase())}`}. Sale sin hacer el máximo: con 2 o más series a cargas distintas. Más cargas, y más pesadas, dan un RM más preciso.${vm.propia ? '' : ' Para afinarlo: cuando haga un máximo de 1 repetición, filmalo y marcá «Fue su máximo (1RM)»; desde ahí se usa su propia velocidad.'}</p>`;
+}
+
+// Evolución del RM estimado: un punto por día (con dos cargas, la recta del día; con una, su pendiente) y,
+// si hay 3 fechas en 2 semanas o más, cuánto sube por semana y adónde llegaría en 4 semanas si sigue igual.
+function rmEvoHtml(ex, rows, vm) {
+  if (!vm?.v) return '';
+  const serie = rmPorDia(rows.map(e => ({ date: e.date, load: e.data.load, v: e.data.best.mv })), vm.v);
+  if (serie.length < 2) return '';
+  const t = tendenciaRM(serie, 4);
+  const W = 380, Hc = 150, L = 38, R = 12, T = 12, B = 22;
+  const ts = serie.map(p => Date.parse(p.date + 'T12:00:00'));
+  const tFin = t ? ts[ts.length - 1] + 28 * 864e5 : ts[ts.length - 1];
+  const vals = serie.map(p => p.rm).concat(t ? [t.pred] : []);
+  const vals2 = t ? vals.concat([t.enDia(0)]) : vals;
+  let lo = Math.min(...vals2), hi = Math.max(...vals2); const pad = Math.max(2, (hi - lo) * 0.15); lo -= pad; hi += pad;
+  const X = (x) => L + (x - ts[0]) / (tFin - ts[0] || 1) * (W - L - R), Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (Hc - T - B);
+  const linea = serie.map((p, i) => `${i ? 'L' : 'M'}${X(ts[i]).toFixed(1)},${Y(p.rm).toFixed(1)}`).join('');
+  // tendencia: la recta de todas las fechas, punteada, hasta 4 semanas después de la última
+  const pron = t ? `<path d="M${X(ts[0]).toFixed(1)},${Y(t.enDia(0)).toFixed(1)}L${X(tFin).toFixed(1)},${Y(t.pred).toFixed(1)}" class="evo-line" stroke-dasharray="5 4" opacity=".6"/><circle cx="${X(tFin).toFixed(1)}" cy="${Y(t.pred).toFixed(1)}" r="4" class="evo-dot" opacity=".6"/>` : '';
+  const ticks = [lo + pad, (lo + hi) / 2, hi - pad];
+  const svg = `<svg viewBox="0 0 ${W} ${Hc}" role="img" aria-label="RM estimado por fecha">${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="evo-grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="evo-tick">${f(v, 0)}</text>`).join('')}<path d="${linea}" class="evo-line"/>${serie.map((p, i) => `<circle cx="${X(ts[i]).toFixed(1)}" cy="${Y(p.rm).toFixed(1)}" r="3.5" class="evo-dot"/>`).join('')}${pron}<text x="${L}" y="${Hc - 6}" class="evo-tick">${esc(day(serie[0].date))}</text><text x="${W - R}" y="${Hc - 6}" text-anchor="end" class="evo-tick">${t ? 'en 4 semanas' : esc(day(serie[serie.length - 1].date))}</text></svg>`;
+  const sube = t && Math.abs(t.porSemana) >= 0.1;
+  const pred = t ? `<p class="gy-rm-pred">${sube ? `${t.porSemana > 0 ? 'Viene subiendo' : 'Viene bajando'} <b class="mono">${f(Math.abs(t.porSemana), 1)} kg por semana</b>. ` : 'Viene estable. '}Si sigue así, en 4 semanas estaría en <b class="mono">${f(t.pred, 0)} kg</b>${Number.isFinite(t.se) ? ` <small>(entre ${f(t.pred - 1.96 * t.se, 0)} y ${f(t.pred + 1.96 * t.se, 0)})</small>` : ''}.</p>` : '<p class="fine">Con 3 fechas o más, en al menos 2 semanas, te digo cuánto sube por semana y adónde llegaría en 4 semanas.</p>';
+  return `<div class="gy-rm-evo"><span class="fine-label">Evolución del RM estimado</span>${svg}${pred}
+    <details class="gy-table"><summary>Ver por fecha</summary><div class="table-wrap"><table class="data sheet"><tr><th>Fecha</th><th>RM estimado</th><th>Con</th></tr>${serie.map(p => `<tr><th scope="row">${esc(day(p.date))}</th><td class="mono">${f(p.rm, 1)} kg</td><td>${esc(p.como)}</td></tr>`).join('')}</table></div>
+    <p class="fine">Con 2 cargas o más, la recta de ese día. Con 1 carga, esa serie y la inclinación de su recta carga-velocidad, que cambia poco aunque cambie la fuerza. La línea punteada es la tendencia: es una proyección, si cambia el entrenamiento, cambia.</p></details></div>`;
 }
 
 export function gymSheet(evs) {
@@ -1607,10 +1659,11 @@ export function gymSheet(evs) {
       if (k >= 0) eff.add(sets[k]);
     }
     h += `<div class="mgroup">${esc(EXERCISES[ex].label)}: carga y velocidad</div>
-      <div class="table-wrap"><table class="data sheet"><tr><th>Fecha</th><th>Carga (kg)</th><th>Mejor vel. media (m/s)</th><th>Pérdida de vel.</th><th>Déficit</th><th>Calidad</th></tr>${rows.map(e => { const d = seriesDeficit(e.data.reps || []); return `<tr${eff.has(e) ? ' class="hl"' : ''}><th scope="row">${esc(day(e.date))}${eff.has(e) ? ' <span class="pill">carga efectiva</span>' : ''}</th><td class="mono">${f(e.data.load, 1)}</td><td class="mono">${f(e.data.best.mv)}<span class="ci">±${f(1.96 * e.data.best.se)}</span></td><td class="mono">${e.data.vl ? f(e.data.vl.v, 1) + ' %' : '–'}</td><td class="mono">${d ? f(d.v, 2) + ' %' : '–'}</td><td>${esc(zoneName(setMean(e.data.reps || []).v))}</td></tr>`; }).join('')}</table></div>
+      <div class="table-wrap"><table class="data sheet"><tr><th>Fecha</th><th>Carga (kg)</th><th>Mejor vel. media (m/s)</th><th>Pérdida de vel.</th><th>Déficit</th><th>Calidad</th></tr>${rows.map(e => { const d = seriesDeficit(e.data.reps || []); return `<tr${eff.has(e) ? ' class="hl"' : ''}><th scope="row">${esc(day(e.date))}${eff.has(e) ? ' <span class="pill">carga efectiva</span>' : ''}${e.data.maximo ? ' <span class="pill">su máximo</span>' : ''}</th><td class="mono">${f(e.data.load, 1)}</td><td class="mono">${f(e.data.best.mv)}<span class="ci">±${f(1.96 * e.data.best.se)}</span></td><td class="mono">${e.data.vl ? f(e.data.vl.v, 1) + ' %' : '–'}</td><td class="mono">${d ? f(d.v, 2) + ' %' : '–'}</td><td>${esc(zoneName(setMean(e.data.reps || []).v))}</td></tr>`; }).join('')}</table></div>
       ${eff.size ? '<p class="fine">Carga efectiva: la serie posterior a la de mayor déficit del mismo día (series en el orden en que se guardaron).</p>' : ''}
       ${lv.error ? `<p class="fine">${esc(lv.error)}</p>` : `<p class="fine">Recta carga-velocidad con ${lv.n} series: velocidad = ${f(lv.a)} ${lv.b < 0 ? '−' : '+'} ${f(Math.abs(lv.b), 4)} × carga (R² ${f(lv.r2, 3)}). Mezcla todas las fechas: si el deportista cambió de fuerza, conviene usar series del mismo día.</p>
-      ${rmHtml(ex, rows, lv)}
+      ${rmHtml(ex, rows, lv, velocidadDelMaximo(ex, gym))}
+      ${rmEvoHtml(ex, rows, velocidadDelMaximo(ex, gym))}
       <div class="gy-row"><label>Carga estimada a una velocidad de (m/s)<input type="text" inputmode="decimal" data-gylv="${ex}" placeholder="por ejemplo, su velocidad en el 1RM"></label><span class="mono" data-gylvout="${ex}"></span></div>`}`;
   }
   const jumps = gym.filter(e => e.data.type === 'jump').sort((a, b) => String(a.date).localeCompare(String(b.date)));

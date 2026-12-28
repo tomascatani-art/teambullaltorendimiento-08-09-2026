@@ -328,3 +328,84 @@ export function fvProfile(mass, hpo, jumps) {
   const F0 = fit.a, V0 = -fit.a / fit.b;
   return { pts, F0, V0, Pmax: F0 * V0 / 4, slope: fit.b, r2: fit.r2, n: pts.length };
 }
+
+// ---------- Predicción ----------
+// Velocidad del 1RM propia del deportista: la de su máximo real (una serie de 1 repetición marcada como
+// «fue su máximo»). Cambia bastante de una persona a otra (en sentadilla, de 0,2 a 0,4 m/s), así que el RM
+// estimado con la propia sale más ajustado que con la típica del ejercicio. Si no hay, la del ejercicio.
+// evs: evaluaciones de Gym del deportista (como se guardan).
+export function velocidadDelMaximo(ex, evs = []) {
+  const tipica = EXERCISES[ex]?.v1rm;
+  const max = evs.filter(e => e?.kind === 'gym' && e.data?.type === 'bar' && e.data.exercise === ex && e.data.maximo && Number.isFinite(e.data.best?.mv) && e.data.best.mv > 0.05 && e.data.best.mv < 0.7)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.data.load || 0) - (a.data.load || 0));
+  if (max.length) { const m = max[0]; return { v: m.data.best.mv, propia: true, fecha: m.date, load: m.data.load, tipica }; }
+  return tipica ? { v: tipica, propia: false, tipica } : null;
+}
+
+// Repeticiones que le quedan antes del fallo, por cómo viene bajando la velocidad en la serie. La velocidad
+// de la última repetición posible (al fallo) es muy parecida a la del 1RM (González-Badillo y col., 2017;
+// García-Ramos y col., 2018): se ajusta una recta a las repeticiones desde la más rápida y se ve en cuántas
+// más llega a esa velocidad. Hacen falta 3 repeticiones; con menos, o si todavía no baja, no se dice nada.
+export function repsEnReserva(reps, vFallo) {
+  const v = (reps || []).map(r => r.mv);
+  if (!(vFallo > 0) || v.length < 3 || !v.every(Number.isFinite)) return null;
+  const ib = v.indexOf(Math.max(...v)), ys = v.slice(ib);
+  const last = v[v.length - 1];
+  if (last <= vFallo * 1.03) return { n: 0, lo: 0, hi: 0, last, vFallo };
+  if (ys.length < 3) return { lejos: true, last, vFallo };
+  const xs = ys.map((_, i) => i), n = ys.length, mx = mean(xs), my = mean(ys);
+  const Sxx = xs.reduce((s, x) => s + (x - mx) ** 2, 0), b = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / Sxx;
+  if (!(b < -0.003)) return { lejos: true, last, vFallo };
+  // desde la recta en la última repetición (menos ruido que la última sola)
+  const aqui = my + b * (n - 1 - mx);
+  const k = (aqui - vFallo) / -b;
+  if (!(k >= 0)) return { n: 0, lo: 0, hi: 0, last, vFallo };
+  if (k > 15) return { lejos: true, last, vFallo };
+  const res = ys.map((y, i) => y - (my + b * (i - mx))), s = n > 2 ? Math.sqrt(res.reduce((a, r) => a + r * r, 0) / (n - 2)) : 0;
+  const m = Math.max(1, Math.round(1.96 * s / -b));
+  const r = Math.floor(k);
+  return { n: r, lo: Math.max(0, r - m), hi: r + m, last, vFallo, pendiente: b };
+}
+
+// RM estimado de cada día, para ver cómo evoluciona. Con dos cargas o más ese día, la recta de ese día;
+// con una sola carga, esa serie y la pendiente del deportista (la inclinación de su recta con todas las
+// fechas, que cambia poco aunque cambie la fuerza: Jidovtseff y col., 2011; Banyard y col., 2018).
+// rows: [{ date, load, v }] (mejor velocidad media de cada serie). v1: velocidad del 1RM.
+export function rmPorDia(rows, v1) {
+  const P = rows.filter(p => Number.isFinite(p.load) && p.load > 0 && Number.isFinite(p.v));
+  if (!(v1 > 0) || !P.length) return [];
+  const todo = loadVelocity(P);
+  const bGlobal = !todo.error && todo.b < 0 && todo.r2 > 0.5 ? todo.b : null;
+  const out = [];
+  for (const date of [...new Set(P.map(p => p.date))].sort()) {
+    const S = P.filter(p => p.date === date);
+    let rm = null, como = '';
+    if (new Set(S.map(p => p.load)).size >= 2) {
+      const l = loadVelocity(S), r = !l.error && l.loadAt(v1);
+      if (r && r.load > 0) { rm = r.load; como = `${new Set(S.map(p => p.load)).size} cargas`; }
+    }
+    if (rm == null && bGlobal) {
+      const top = S.reduce((a, p) => (p.load > a.load ? p : a), S[0]);
+      const r = top.load + (v1 - top.v) / bGlobal;
+      if (r > 0 && r >= top.load * 0.98) { rm = r; como = `1 carga (${f1(top.load)} kg)`; }
+    }
+    if (rm != null) out.push({ date, rm, como });
+  }
+  return out;
+}
+const f1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+
+// Tendencia del RM: recta del RM contra los días. Con 3 fechas o más en al menos 2 semanas da cuántos kg
+// sube (o baja) por semana y adónde llegaría en `semanas` si sigue igual, con su margen.
+export function tendenciaRM(serie, semanas = 4) {
+  const P = serie.map(p => ({ t: Date.parse(p.date + 'T12:00:00') / 864e5, rm: p.rm })).filter(p => Number.isFinite(p.t) && Number.isFinite(p.rm));
+  if (P.length < 3) return null;
+  const t0 = P[0].t, span = P[P.length - 1].t - t0;
+  if (span < 14) return null;
+  const l = loadVelocity(P.map(p => ({ load: p.t - t0, v: p.rm })));
+  if (l.error) return null;
+  const tf = span + 7 * semanas, pred = l.a + l.b * tf;
+  const mt = P.reduce((s, p) => s + p.t - t0, 0) / P.length, Sxx = P.reduce((s, p) => s + (p.t - t0 - mt) ** 2, 0);
+  const se = Number.isFinite(l.s) && Sxx > 0 ? l.s * Math.sqrt(1 + 1 / P.length + (tf - mt) ** 2 / Sxx) : NaN;
+  return { porSemana: 7 * l.b, pred, se, semanas, n: P.length, ultimo: P[P.length - 1].rm, enDia: (dias) => l.a + l.b * dias };
+}

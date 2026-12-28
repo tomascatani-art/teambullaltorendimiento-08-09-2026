@@ -2535,13 +2535,20 @@ function rmsDelDiaBio(alumno, fecha = todayISO()) {
     const load = Number(d.load), v = Number(d.best && d.best.mv);
     if (load > 0 && v > 0) (porEj[d.exercise] = porEj[d.exercise] || []).push({ load, v });
   });
+  // velocidad del 1RM propia: la de su máximo real marcado en Biomecánica («Fue su máximo»), la más reciente
+  const vPropia = {};
+  (alumno?.biomecanica || []).forEach((e) => {
+    const d = e && e.data, v = Number(d && d.best && d.best.mv);
+    if (!d || e.kind !== "gym" || d.type !== "bar" || !d.maximo || !(v > 0.05 && v < 0.7)) return;
+    if (!vPropia[d.exercise] || String(e.date) > vPropia[d.exercise].date) vPropia[d.exercise] = { v, date: String(e.date) };
+  });
   return Object.entries(porEj).map(([k, P]) => {
     if (new Set(P.map((p) => p.load)).size < 2) return null;
     const n = P.length, mx = P.reduce((s, p) => s + p.load, 0) / n, my = P.reduce((s, p) => s + p.v, 0) / n;
     const sxx = P.reduce((s, p) => s + (p.load - mx) ** 2, 0), sxy = P.reduce((s, p) => s + (p.load - mx) * (p.v - my), 0);
     const b = sxy / sxx, a = my - b * mx;
     if (!(b < 0)) return null;
-    const rm = (V1RM_BIO[k][1] - a) / b;
+    const rm = ((vPropia[k] ? vPropia[k].v : V1RM_BIO[k][1]) - a) / b;
     return rm > 0 ? { ejercicio: V1RM_BIO[k][0], valor: String(Math.round(rm * 2) / 2), cargas: P.length } : null;
   }).filter(Boolean);
 }

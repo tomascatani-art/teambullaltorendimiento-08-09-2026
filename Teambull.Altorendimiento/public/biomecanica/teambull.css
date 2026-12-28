@@ -485,3 +485,12 @@ html.gv-abierto, html.gv-abierto body { overflow: hidden; }
 .gv-acciones .gv-armar, .gv-acciones .gv-compartir { flex: 1 1 100%; }
 .gv-barra { flex: 1; height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .gv-barra i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+/* Predicción: reps que le quedan (en vivo) y «fue su máximo» */
+.gy-vivo-rep.gy-vivo-rir { margin-left: 0; }
+.gy-vivo-rir b { color: #fff; }
+.gy-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 2px; font-size: 14px; line-height: 1.35; }
+.gy-check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--accent, #FF6B35); }
+.gy-rm-evo { margin: 6px 0 10px; }
+.gy-rm-evo svg { width: 100%; height: auto; display: block; }
+.gy-rm-pred { font-size: 14px; margin: 6px 0; }
