@@ -45,7 +45,33 @@ const FONTS = (
     @keyframes tbLuz1 { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(14vmax, 10vmax, 0) scale(1.12); } }
     @keyframes tbLuz2 { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-12vmax, -14vmax, 0) scale(0.95); } }
     @keyframes tbLuz3 { from { transform: translate3d(0,0,0); opacity: 0.6; } to { transform: translate3d(-20vmax, 22vh, 0); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .tb-luz i { animation: none !important; } }
+    /* ---------- Transiciones suaves ----------
+       Cada pantalla nueva entra con un fundido y un leve deslizamiento hacia arriba, y sus bloques
+       aparecen uno detrás de otro. Se usa la propiedad «translate» (no «transform») para no pisar
+       los transform que ya tienen algunos elementos. */
+    @keyframes tbEntra { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes tbAbre { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes tbFundido { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes tbHoja { from { translate: 0 100%; } to { translate: 0 0; } }
+    @keyframes tbPop { from { opacity: 0; scale: 0.94; } to { opacity: 1; scale: 1; } }
+    @keyframes tbMenu { from { translate: 100% 0; } to { translate: 0 0; } }
+    .tb-entra > * { animation: tbFundido 0.28s ease-out both; }
+    .tb-entra > * > * { animation: tbEntra 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tb-entra > * > *:nth-child(2) { animation-delay: 0.04s; }
+    .tb-entra > * > *:nth-child(3) { animation-delay: 0.08s; }
+    .tb-entra > * > *:nth-child(4) { animation-delay: 0.12s; }
+    .tb-entra > * > *:nth-child(5) { animation-delay: 0.16s; }
+    .tb-entra > * > *:nth-child(6) { animation-delay: 0.20s; }
+    .tb-entra > * > *:nth-child(7) { animation-delay: 0.24s; }
+    .tb-entra > * > *:nth-child(n+8) { animation-delay: 0.28s; }
+    .tb-abre { animation: tbAbre 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tb-hoja { animation: tbHoja 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tb-pop { animation: tbPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tb-menu { animation: tbMenu 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tb-fundido { animation: tbFundido 0.25s ease-out both; }
+    @media (prefers-reduced-motion: reduce) {
+      .tb-luz i, .tb-entra > *, .tb-entra > * > *, .tb-abre, .tb-hoja, .tb-pop, .tb-menu, .tb-fundido { animation: none !important; }
+    }
     @media (prefers-reduced-transparency: reduce) {
       :root { --tb-s0: #0C0C0E; --tb-s1: #111114; --tb-s2: #1D1D22; --tb-l0: #1D1D22; --tb-l1: #26262C; --tb-vidrio: #000000; }
       .tb-vidrio { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -2938,8 +2964,8 @@ function MenuLateral({ nombre, secciones, activo, onIr, onCerrar, onSalir, color
   const [abiertas, setAbiertas] = useState(() => Object.fromEntries(secciones.map((s) => [s.titulo, true])));
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 80, display: "flex" }}>
-      <div onClick={onCerrar} className="tb-vidrio" style={{ flex: "0 0 18%", background: "rgba(0,0,0,0.35)" }} />
-      <div className="font-body tb-vidrio" style={{ flex: 1, background: "rgba(10,10,13,0.78)", borderLeft: "1px solid var(--tb-l0)", display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <div onClick={onCerrar} className="tb-vidrio tb-fundido" style={{ flex: "0 0 18%", background: "rgba(0,0,0,0.35)" }} />
+      <div className="font-body tb-vidrio tb-menu" style={{ flex: 1, background: "rgba(10,10,13,0.78)", borderLeft: "1px solid var(--tb-l0)", display: "flex", flexDirection: "column", paddingTop: "env(safe-area-inset-top, 0px)" }}>
         <div style={{ display: "flex", alignItems: "center", padding: "18px 14px 10px 20px" }}>
           <span style={{ flex: 1, color: "#F4F1EA", fontSize: 17, fontWeight: 700 }}>{nombre}</span>
           <button onClick={onCerrar} aria-label="Cerrar" style={{ background: "none", border: "none", padding: 6, cursor: "pointer" }}><Icono n="cerrar" size={22} color="#8B8698" /></button>
@@ -4124,7 +4150,7 @@ function Seccion({ id, titulo, resumen, color = "#8B8698", children, abiertaPorD
         {resumen != null && resumen !== "" && <span style={{ color, fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>{resumen}</span>}
         <Icono n={abierta ? "arriba" : "abajo"} size={17} color="#8B8698" />
       </button>
-      {abierta && <div style={{ padding: "12px 14px 14px" }}>{children}</div>}
+      {abierta && <div className="tb-abre" style={{ padding: "12px 14px 14px" }}>{children}</div>}
     </div>
   );
 }
@@ -5812,7 +5838,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
 
           {diaCopiadoA && <div className="font-body" style={{ background: "rgba(51,214,166,0.12)", border: "1px solid #33D6A6", borderRadius: 8, color: "#33D6A6", fontSize: 11, fontWeight: 700, padding: "8px 10px", marginBottom: 10 }}>✓ Día copiado al plan de {diaCopiadoA}</div>}
           {diaACopiar && createPortal((
-            <div onClick={() => setDiaACopiar(null)} className="tb-vidrio" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 60, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+            <div onClick={() => setDiaACopiar(null)} className="tb-vidrio tb-fundido" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 60, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
               <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, maxHeight: "75vh", overflowY: "auto", background: "var(--tb-s1)", border: "1px solid var(--tb-l1)", borderRadius: "18px 18px 0 0", padding: 16, boxSizing: "border-box" }}>
                 <div className="font-display" style={{ color: "#F4F1EA", fontSize: 17, fontWeight: 600 }}>Copiar «{diaACopiar.nombre}» a…</div>
                 <div className="font-body" style={{ color: "#8B8698", fontSize: 10.5, margin: "3px 0 10px" }}>Se agrega como un día más al final de su plan. No le cambia lo que ya tiene ni sus RM.</div>
@@ -6492,7 +6518,7 @@ function EncuestaSemanalModal({ onSubmit, onClose }) {
   const set = (k) => (v) => setD((p) => ({ ...p, [k]: v }));
   return (
     <div style={{ position: "absolute", inset: 0, background: "rgba(11,10,15,0.92)", zIndex: 10, display: "flex", alignItems: "flex-end" }}>
-      <div className="tb-vidrio" style={{ width: "100%", background: "rgba(12,12,16,0.82)", borderTop: "1px solid var(--tb-l1)", borderRadius: "20px 20px 0 0", padding: 20, maxHeight: "88%", overflowY: "auto" }}>
+      <div className="tb-vidrio tb-hoja" style={{ width: "100%", background: "rgba(12,12,16,0.82)", borderTop: "1px solid var(--tb-l1)", borderRadius: "20px 20px 0 0", padding: 20, maxHeight: "88%", overflowY: "auto" }}>
         <div className="font-display" style={{ fontSize: 18, color: "#F4F1EA", fontWeight: 700, marginBottom: 2 }}>📋 Encuesta post-entrenamiento</div>
         <div className="font-body" style={{ fontSize: 11, color: "#8B8698", marginBottom: 16 }}>Contale a tu coach cómo veniste.</div>
         {[["fatiga", "Nivel de fatiga general"], ["sueno", "Calidad del sueño"], ["dolorMuscular", "Dolor muscular / molestias"], ["motivacion", "Motivación"]].map(([k, label]) => (
@@ -7031,7 +7057,7 @@ function AthleteInicio({ alumno, onMarcarAguaHecha, goEntrenar, onCheckin, onUpd
         </div>
         {menuJuegos && createPortal((
           <div onClick={() => setMenuJuegos(false)} style={{ position: "fixed", inset: 0, zIndex: 690, background: "rgba(10,9,14,0.88)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-            <div onClick={(e) => e.stopPropagation()} className="tb-vidrio" style={{ width: "100%", maxWidth: 380, background: "rgba(12,12,16,0.82)", border: "1px solid var(--tb-l1)", borderRadius: 18, padding: 18, boxSizing: "border-box" }}>
+            <div onClick={(e) => e.stopPropagation()} className="tb-vidrio tb-pop" style={{ width: "100%", maxWidth: 380, background: "rgba(12,12,16,0.82)", border: "1px solid var(--tb-l1)", borderRadius: 18, padding: 18, boxSizing: "border-box" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
                 <span className="font-display" style={{ color: "#F4F1EA", fontSize: 20, fontWeight: 700 }}>🎮 Juegos de activación</span>
                 <button onClick={() => setMenuJuegos(false)} className="font-body" style={{ background: "var(--tb-s2)", border: "none", borderRadius: 999, color: "#F4F1EA", width: 32, height: 32, fontSize: 14, cursor: "pointer" }}>✕</button>
@@ -11935,7 +11961,7 @@ export default function GymPlannerCoachApp() {
           </div>
         </div>
       )}
-      <div ref={scrollerRef} onTouchStart={session ? alEmpezarTiron : undefined} onTouchMove={session ? alMoverTiron : undefined} onTouchEnd={session ? alSoltarTiron : undefined} onTouchCancel={session ? alSoltarTiron : undefined} style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: session ? 0 : "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : "auto", overscrollBehaviorY: "contain" }}>
+      <div ref={scrollerRef} className="tb-entra" onTouchStart={session ? alEmpezarTiron : undefined} onTouchMove={session ? alMoverTiron : undefined} onTouchEnd={session ? alSoltarTiron : undefined} onTouchCancel={session ? alSoltarTiron : undefined} style={{ flex: 1, overflowY: "auto", paddingBottom: 8, paddingTop: session ? 0 : "env(safe-area-inset-top, 0px)", position: "relative", zIndex: bioCompleta ? 50 : "auto", overscrollBehaviorY: "contain" }}>
         {tiron > 0 && <div style={{ height: tiron }} />}
         <AccionesCtx.Provider value={accionesCtx}><SwimRecordsCtx.Provider value={swimRecordsCtx}>{body}</SwimRecordsCtx.Provider></AccionesCtx.Provider>
         {session?.role === "coach" && bioMontada && (
