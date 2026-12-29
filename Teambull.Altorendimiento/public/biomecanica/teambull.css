@@ -494,3 +494,36 @@ html.gv-abierto, html.gv-abierto body { overflow: hidden; }
 .gy-rm-evo { margin: 6px 0 10px; }
 .gy-rm-evo svg { width: 100%; height: auto; display: block; }
 .gy-rm-pred { font-size: 14px; margin: 6px 0; }
+
+/* ---------- Vidrio de capa + luz ambiental (igual que el resto de Team Bull) ----------
+   Fondo negro con una luz naranja arriba y una turquesa abajo; paneles y tarjetas de vidrio
+   oscuro semitransparente; barras fijas con desenfoque. */
+:root:not(#_tb) {
+  --bg: #000000;
+  --surface: rgba(26, 26, 32, 0.72);
+  --surface-2: rgba(44, 44, 54, 0.66);
+  --surface-3: rgba(60, 60, 72, 0.62);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
+  --accent-ink: #000000;
+}
+body {
+  background-color: #000000;
+  background-image:
+    radial-gradient(70% 45% at 0% 0%, rgba(255, 107, 53, 0.17), rgba(255, 107, 53, 0) 70%),
+    radial-gradient(65% 42% at 100% 100%, rgba(125, 214, 192, 0.13), rgba(125, 214, 192, 0) 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.panel, .gy-rt, .gy-calidad, .film-guide { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+html.in-teambull .tabbar, .stick {
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+}
+/* lo que tiene que quedar tapado (columna fija de tablas, avisos flotantes) sigue opaco */
+table.sheet th[scope=row] { background: #18181D; }
+.install-tip { background: rgba(20, 20, 26, 0.9); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+@media (prefers-reduced-transparency: reduce) {
+  :root:not(#_tb) { --surface: #1A1A20; --surface-2: #26262E; --surface-3: #303038; }
+  html.in-teambull .tabbar, .stick { background: #000000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

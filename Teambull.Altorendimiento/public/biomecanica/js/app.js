@@ -1411,7 +1411,7 @@ function drawChart() {
   const ids = state.chartSel;
   const rows = momentRows(r, state.moments);
   chartGeom = renderChart(chart, r, ids, state.frame, {
-    grid: css('--line'), text: css('--text'), text2: css('--text-3'), text3: css('--text-3'), accent: css('--accent'), surface: css('--surface'),
+    grid: css('--line'), text: css('--text'), text2: css('--text-3'), text3: css('--text-3'), accent: css('--accent'), surface: '#18181D',
     series: ids.length > 1 || state.cmp ? ids.map(seriesHex) : null, moments: rows.map(m => ({ frame: m.frame, n: m.n })), ghost: ghostSeries(ids),
   });
   // leyenda con el valor de cada serie en el cuadro actual
