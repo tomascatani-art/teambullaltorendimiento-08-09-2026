@@ -33,6 +33,12 @@ const FONTS = (
       --tb-vidrio: rgba(8, 8, 11, 0.62);
       --tb-fondo: radial-gradient(70% 42% at 0% 0%, rgba(255,107,53,0.16), rgba(255,107,53,0) 70%), radial-gradient(65% 40% at 100% 100%, rgba(125,214,192,0.12), rgba(125,214,192,0) 70%), #000000;
     }
+    /* Los campos para escribir (inputs, listas, notas) van opacos como antes del vidrio: si son
+       transparentes se pierden sobre las tarjetas de color (rol del ejercicio). */
+    input[style*="var(--tb-s2)"], select[style*="var(--tb-s2)"], textarea[style*="var(--tb-s2)"] { background-color: #1D1D22 !important; }
+    input[style*="var(--tb-s1)"], select[style*="var(--tb-s1)"], textarea[style*="var(--tb-s1)"] { background-color: #111114 !important; }
+    input[style*="var(--tb-s0)"], select[style*="var(--tb-s0)"], textarea[style*="var(--tb-s0)"] { background-color: #0C0C0E !important; }
+    input[style*="var(--tb-l"], select[style*="var(--tb-l"], textarea[style*="var(--tb-l"] { border-color: #26262C !important; }
     .tb-vidrio { -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
     /* brillo de borde superior en las tarjetas de primer nivel (las que no están dentro de otra) */
     [style*="var(--tb-s0)"]:not([style*="var(--tb-s"] *),
@@ -5793,9 +5799,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
                   <div className="font-body" style={{ color: "#5AA0E6", fontWeight: 700, fontSize: 12, marginBottom: 4 }}>📅 Próximo plan de {alumno.nombre}</div>
                   <div className="font-body" style={{ color: "#8B8698", fontSize: 10, marginBottom: 10 }}>Lo armás ahora y {alumno.nombre} sigue viendo el actual. El día que elijas le aparece el nuevo solo, y el actual se guarda solo en "Versiones guardadas" con su mes y fechas.</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                    <label className="font-body" style={{ flex: "1 1 140px", color: "#8B8698", fontSize: 10 }}>Empieza el<br /><input type="date" value={fechaProximo} min={todayISO()} onChange={(e) => setFechaProximo(e.target.value)} style={{ ...inp, width: "100%", marginTop: 3 }} /></label>
-                    <label className="font-body" style={{ flex: "1 1 160px", color: "#8B8698", fontSize: 10 }}>Arrancar desde<br />
-                      <select value={baseProximo} onChange={(e) => setBaseProximo(e.target.value)} style={{ ...inp, width: "100%", marginTop: 3 }}>
+                    <label className="font-body" style={{ flex: "1 1 140px", minWidth: 0, color: "#8B8698", fontSize: 10 }}>Empieza el<br /><input type="date" value={fechaProximo} min={todayISO()} onChange={(e) => setFechaProximo(e.target.value)} style={{ ...inp, display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", WebkitAppearance: "none", appearance: "none", minHeight: 34, marginTop: 3 }} /></label>
+                    <label className="font-body" style={{ flex: "1 1 160px", minWidth: 0, color: "#8B8698", fontSize: 10 }}>Arrancar desde<br />
+                      <select value={baseProximo} onChange={(e) => setBaseProximo(e.target.value)} style={{ ...inp, display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", minHeight: 34, marginTop: 3 }}>
                         <option value="copia">Una copia del plan actual</option>
                         <option value="vacio">Plan vacío</option>
                         {templates.map((t) => <option key={t.id} value={t.id}>Plantilla: {t.nombre}</option>)}
