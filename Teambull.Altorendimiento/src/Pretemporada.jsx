@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
    agua), así viaja con el resto de sus datos y no hace falta tocar la sincronización.
    ========================================================= */
 
-const C = { fondo: "#000000", card: "#111114", borde: "#26262C", input: "#1D1D22", texto: "#F4F1EA", gris: "#8B8698", gris2: "#C9C5D2", naranja: "#FF6B35", verde: "#7DD6C0" };
+const C = { fondo: "var(--tb-fondo)", card: "var(--tb-s1)", borde: "var(--tb-l1)", input: "var(--tb-s2)", texto: "#F4F1EA", gris: "#8B8698", gris2: "#C9C5D2", naranja: "#FF6B35", verde: "#7DD6C0" };
 const ACENTO = "#FF6B35";
 
 export const FASES_PRE = {
