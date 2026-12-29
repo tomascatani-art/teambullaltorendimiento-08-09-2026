@@ -9605,10 +9605,19 @@ function ImportarVariasAgua({ sesiones, como, activos, plantelGrupos, paraInicia
   );
 }
 
-function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, onGuardar, onCancelar }) {
+function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, onGuardar, onCancelar, modo = "nueva" }) {
   const [p, setP] = useState(inicial);
   const [para, setPara] = useState(alumnoIdsIniciales || []);
   const [varias, setVarias] = useState(null); // { sesiones, como }
+  // borrador: cada cambio queda guardado en el celular, así si la app se cierra (una llamada, el
+  // celular la mata en segundo plano) la sesión se retoma desde el Dashboard
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) { primeraVez.current = false; return; }
+    guardarBorrador("agua", { plan: p, para, modo });
+  }, [p, para]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cancelar = () => { borrarBorrador("agua"); onCancelar(); };
+  const guardar = (plan, ids) => { borrarBorrador("agua"); onGuardar(plan, ids); };
   const activos = alumnos.filter((a) => a.activo !== false);
   const setBloque = (bid, fn) => setP((x) => ({ ...x, bloques: x.bloques.map((b) => (b.id === bid ? fn(b) : b)) }));
   const setSerie = (bid, sid, campo, valor) => setBloque(bid, (b) => ({ ...b, series: b.series.map((s) => (s.id === sid ? { ...s, [campo]: valor } : s)) }));
@@ -9617,7 +9626,7 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
     return <ImportarVariasAgua sesiones={varias.sesiones} como={varias.como} activos={activos} plantelGrupos={plantelGrupos} paraInicial={para}
       onVolver={() => setVarias(null)}
       onEditarUna={(x) => { setP({ ...x, id: p.id }); setVarias(null); }}
-      onGuardarTodas={(lista, ids) => { lista.forEach((x) => onGuardar(x, ids)); }} />;
+      onGuardarTodas={(lista, ids) => { borrarBorrador("agua"); lista.forEach((x) => onGuardar(x, ids)); }} />;
   }
   return (
     <div>
@@ -9662,8 +9671,8 @@ function EditorPlanAgua({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, o
 
       <ElegirNadadoresAgua activos={activos} plantelGrupos={plantelGrupos} para={para} setPara={setPara} />
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: "var(--tb-s1)", border: "1px solid var(--tb-l1)", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
-        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? "#4FC3F7" : "#1D1D22", border: "none", borderRadius: 10, color: para.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
+        <button onClick={cancelar} className="font-body" style={{ flex: 1, background: "var(--tb-s1)", border: "1px solid var(--tb-l1)", borderRadius: 10, color: "#8B8698", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
+        <button disabled={para.length === 0} onClick={() => guardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? "#4FC3F7" : "#1D1D22", border: "none", borderRadius: 10, color: para.length ? "#0B2230" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
           Guardar · {fmtMetros(total)} · {para.length} nadador{para.length === 1 ? "" : "es"}
         </button>
       </div>
@@ -9746,9 +9755,20 @@ function EditorPlanAguaPantalla({ editando, alumnos, plantelGrupos, onGuardar, o
   return (
     <PantallaAgua titulo={titulo} onClose={onCerrar}>
       {editando.modo === "copiar" && <div className="font-body" style={{ color: "#8B8698", fontSize: 11.5, marginBottom: 10 }}>Es una copia: elegí abajo a quién se la pasás y cambiale la fecha o lo que quieras.</div>}
-      <EditorPlanAgua inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos}
+      <EditorPlanAgua inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos} modo={editando.modo}
         onCancelar={onCerrar} onGuardar={(plan, ids) => { onGuardar(plan, ids); onCerrar(plan); }} />
     </PantallaAgua>
+  );
+}
+
+// Aviso de «lo dejaste a medio hacer»: retomarlo o descartarlo.
+function AvisoBorrador({ texto, color = "#FFC94A", onRetomar, onDescartar }) {
+  return (
+    <div className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--tb-s1)", border: `1px solid ${color}`, borderRadius: 12, padding: "9px 12px", marginBottom: 8 }}>
+      <span style={{ flex: 1, minWidth: 0, color: "#F4F1EA", fontSize: 11.5, lineHeight: 1.35 }}>📝 {texto} <span style={{ color: "#8B8698" }}>Quedó guardada en el celular.</span></span>
+      <button onClick={onRetomar} style={{ background: color, border: "none", borderRadius: 999, color: "#000000", fontSize: 11, fontWeight: 700, padding: "6px 11px", cursor: "pointer", whiteSpace: "nowrap" }}>Retomar</button>
+      <button onClick={onDescartar} title="Descartar" style={{ background: "none", border: "none", color: "#6B6678", fontSize: 13, cursor: "pointer", padding: "0 2px" }}>✕</button>
+    </div>
   );
 }
 
@@ -9762,9 +9782,15 @@ function AccesoPlanAguaCoach({ alumnos, plantelGrupos, onGuardar, onBorrar }) {
   const copiar = (plan) => setEditando({ plan: copiaPlanAgua(plan), alumnoIds: [], modo: "copiar" });
   const borrar = (plan) => onBorrar(plan.id);
   const [plegado, plegar] = usePlegadoAgua("dash_agua");
+  // sesión que quedó a medio armar (la app se cerró antes de tocar Guardar)
+  const [borrador, setBorrador] = useState(() => leerBorrador("agua"));
+  useEffect(() => { if (!editando) setBorrador(leerBorrador("agua")); }, [editando]);
   return (
     <>
       <div style={{ padding: "0 20px 12px" }}>
+        {borrador && borrador.plan && !editando && <AvisoBorrador color="#4FC3F7" texto={`Tenés una sesión de agua sin guardar${borrador.plan.titulo ? ` («${borrador.plan.titulo}»)` : ""}.`}
+          onRetomar={() => setEditando({ plan: borrador.plan, alumnoIds: borrador.para || [], modo: borrador.modo || "nueva" })}
+          onDescartar={() => { if (window.confirm("¿Descartar esa sesión sin guardar? No se puede recuperar.")) { borrarBorrador("agua"); setBorrador(null); } }} />}
         <div style={{ background: "var(--tb-s1)", border: "1px solid var(--tb-l1)", borderRadius: 12, overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px" }}>
             <IconoCaja n="agua" color="#4FC3F7" />
@@ -10491,6 +10517,7 @@ function escribirLocal() {
   const data = _pendienteLocal; _pendienteLocal = null;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, _uidMax: _uid }));
+    escribirPendiente();
     return true;
   } catch {
     // almacenamiento lleno o no disponible: seguimos sin persistir
@@ -10513,13 +10540,65 @@ function leerDueno() { try { return window.localStorage.getItem(DUENO_KEY) || nu
 function leerSincronizado() {
   try { const s = JSON.parse(window.localStorage.getItem(SYNC_KEY) || "null"); return s && s.v && s.q ? s : null; } catch { return null; }
 }
+// «Cambios sin subir»: si la app se cierra (o el celular la mata en segundo plano) antes de que la
+// nube confirme lo último, al volver a abrir se bajaba lo de la nube y se pisaba lo del celular: se
+// perdía el trabajo. Ahora queda anotado qué había en la nube antes de esos cambios (solo de lo que
+// cambió, para no duplicar todos los datos) y al volver se combina: lo hecho acá no se pierde y lo
+// que cambiaron otros celulares mientras tanto tampoco.
+const PENDIENTE_KEY = "teambull_pendiente_v1";
+let _calcularPendiente = null; // lo pone la app: () => { q, base } | null (null = nada sin subir / no se sabe)
+function baseDeLoCambiado(base, data) {
+  const out = {};
+  new Set([...Object.keys(base || {}), ...Object.keys(data || {})]).forEach((k) => {
+    if (k === "_uidMax") return;
+    const b = base[k], d = data[k];
+    if (b === d) return;
+    if (Array.isArray(b) && Array.isArray(d) && b.every((x) => x && typeof x === "object" && x.id != null)) {
+      const md = new Map(d.map((x) => [x && x.id, x]));
+      const cambiados = b.filter((x) => { const y = md.get(x.id); return y !== x && !igualesProfundo(x, y); });
+      const mismoOrden = b.length === d.length && b.every((x, i) => d[i] && d[i].id === x.id);
+      if (cambiados.length || !mismoOrden) out[k] = { ids: b.map((x) => x.id), cambiados };
+      return;
+    }
+    if (igualesProfundo(b, d)) return;
+    out[k] = b === undefined ? { faltaba: true } : { valor: b };
+  });
+  return out;
+}
+function rearmarBase(parcial, local) {
+  const base = { ...local };
+  Object.keys(parcial || {}).forEach((k) => {
+    const p = parcial[k];
+    if (p && Array.isArray(p.ids)) {
+      const mc = new Map((p.cambiados || []).map((x) => [String(x.id), x]));
+      const ml = new Map((Array.isArray(local[k]) ? local[k] : []).filter((x) => x && x.id != null).map((x) => [String(x.id), x]));
+      base[k] = p.ids.map((id) => mc.get(String(id)) || ml.get(String(id))).filter(Boolean);
+    } else if (p && p.faltaba) delete base[k];
+    else if (p) base[k] = p.valor;
+  });
+  return base;
+}
+function escribirPendiente() {
+  if (!_calcularPendiente) return;
+  try {
+    const p = _calcularPendiente();
+    if (p === undefined) return; // todavía sin base de la nube: no se toca lo anotado
+    if (!p) window.localStorage.removeItem(PENDIENTE_KEY);
+    else window.localStorage.setItem(PENDIENTE_KEY, JSON.stringify({ ...p, t: Date.now() }));
+  } catch { /* sin espacio: seguimos como antes */ }
+}
+function leerPendiente(quien) {
+  try { const p = JSON.parse(window.localStorage.getItem(PENDIENTE_KEY) || "null"); return p && p.base && p.q === quien ? p : null; } catch { return null; }
+}
+function borrarPendiente() { try { window.localStorage.removeItem(PENDIENTE_KEY); } catch {} }
 function guardarTodo(data) {
   _pendienteLocal = data;
   if (!_timerLocal) _timerLocal = setTimeout(escribirLocal, 600);
 }
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", escribirLocal);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") escribirLocal(); });
+  // al salir de la app (llamada, cambiar de app, bloquear) se guarda todo en el celular en el momento
+  window.addEventListener("pagehide", () => { escribirLocal(); escribirPendiente(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { escribirLocal(); escribirPendiente(); } });
 }
 // "Repara" un alumno guardado en versiones anteriores completando los campos que puedan faltar,
 // para que la app nunca se rompa por datos viejos en el dispositivo.
@@ -10797,6 +10876,12 @@ export default function GymPlannerCoachApp() {
   const reintentandoRef = useRef(false);
   const sessionRef = sessionRefTmp; // los últimos datos que la nube confirmó iguales (marca de sincronizado)
   const colaGuardadoRef = useRef(Promise.resolve());
+  // qué cambios de este celular todavía no confirmó la nube (ver PENDIENTE_KEY)
+  _calcularPendiente = () => {
+    if (!MODO_SEGURO || !PASE_QUIEN || !remotoSincronizadoRef.current || !baseRemotaRef.current || !datosActualesRef.current) return undefined;
+    const base = baseDeLoCambiado(baseRemotaRef.current, datosActualesRef.current);
+    return Object.keys(base).length ? { q: PASE_QUIEN, base } : null;
+  };
   // Aplica en pantalla datos que llegaron de la nube (ya combinados con los de este celular).
   const aplicarDatos = (d) => {
     if (!d) return;
@@ -10863,6 +10948,7 @@ export default function GymPlannerCoachApp() {
       if (v && sinc && sinc.q === PASE_QUIEN && v === sinc.v && hayCopia) {
         // nadie cambió nada desde la última vez: la copia del celular ES la de la nube
         VERSION_NUBE = v;
+        borrarPendiente(); // la copia del celular es la de la nube: no quedó nada sin subir
         baseRemotaRef.current = datosArranqueRef.current || normalizarDatos(guardadoRef.current);
         remotoSincronizadoRef.current = true;
         setRemotoSincronizado(true);
@@ -10876,9 +10962,19 @@ export default function GymPlannerCoachApp() {
     if (r.ok) {
       const remotoNorm = r.data ? normalizarDatos(r.data) : null;
       const ini = datosArranqueRef.current, actual = datosActualesRef.current;
+      // la última vez se cerró la app con cambios que la nube no llegó a confirmar: se combinan
+      // con lo de la nube en vez de pisarlos (antes se perdían)
+      const pend = ini && actual && remotoNorm ? leerPendiente(PASE_QUIEN) : null;
       baseRemotaRef.current = remotoNorm;
       remotoSincronizadoRef.current = true;
-      if (remotoNorm && ini && actual && actual !== ini) {
+      if (pend) {
+        let combinado = null;
+        try { combinado = fusionar3(rearmarBase(pend.base, ini), actual, remotoNorm); } catch { combinado = null; }
+        if (combinado) {
+          combinado._uidMax = Math.max(_uid, Number(remotoNorm._uidMax) || 0, Number(actual._uidMax) || 0);
+          aplicarDatos(combinado);
+        } else aplicarRemotoInicial(r.data);
+      } else if (remotoNorm && ini && actual && actual !== ini) {
         // tocaste algo mientras llegaban los datos: se combina, no se pierde nada
         aplicarDatos(fusionar3(ini, actual, remotoNorm));
       } else aplicarRemotoInicial(r.data);
@@ -11042,6 +11138,7 @@ export default function GymPlannerCoachApp() {
           && (baseRemotaRef.current === data || igualesSalvoUid(data, baseRemotaRef.current))) {
           _pendienteLocal = data;
           if (escribirLocal()) { anotarSincronizado(VERSION_NUBE, PASE_QUIEN); confirmadoRef.current = data; }
+          borrarPendiente();
         }
         setErrorGuardadoRemoto(null);
         setGuardadoOk(true);

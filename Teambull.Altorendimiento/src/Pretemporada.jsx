@@ -1,5 +1,5 @@
 import { IconoCaja } from "./Iconos.jsx";
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 /* =========================================================
@@ -293,13 +293,25 @@ function EstadoHoy({ semana, total }) {
   );
 }
 
+/* ---------- borrador (lo que quedó a medio armar si la app se cerró antes de Guardar) ---------- */
+const CLAVE_BORRADOR = "tb_borrador_pretemporada";
+const leerBorradorPre = () => { try { const r = window.localStorage.getItem(CLAVE_BORRADOR); return r ? JSON.parse(r) : null; } catch { return null; } };
+const guardarBorradorPre = (d) => { try { window.localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(d)); } catch { /* sin espacio */ } };
+const borrarBorradorPre = () => { try { window.localStorage.removeItem(CLAVE_BORRADOR); } catch { /* nada */ } };
+
 /* ---------- editor del coach ---------- */
 const inp = { background: C.input, border: `1px solid ${C.borde}`, borderRadius: 8, color: C.texto, fontSize: 13, padding: "8px 9px", boxSizing: "border-box", outline: "none", minWidth: 0 };
 const btnChico = { background: C.input, border: "none", borderRadius: 8, color: C.texto, fontSize: 14, fontWeight: 700, width: 28, height: 28, cursor: "pointer", padding: 0 };
 
-function EditorPretemporada({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, onGuardar, onCancelar }) {
+function EditorPretemporada({ inicial, alumnoIdsIniciales, alumnos, plantelGrupos, onGuardar, onCancelar, nueva = false }) {
   const [p, setP] = useState(inicial);
   const [para, setPara] = useState(alumnoIdsIniciales || []);
+  // cada cambio queda guardado en el celular hasta tocar Guardar o Cancelar
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) { primeraVez.current = false; return; }
+    guardarBorradorPre({ plan: p, para, nueva });
+  }, [p, para]); // eslint-disable-line react-hooks/exhaustive-deps
   const [semSel, setSemSel] = useState(null);
   const activos = alumnos.filter((a) => a.activo !== false);
   const total = totalSemanas(p);
@@ -389,8 +401,8 @@ function EditorPretemporada({ inicial, alumnoIdsIniciales, alumnos, plantelGrupo
         {activos.map((a) => <Chip key={a.id} color={ACENTO} activo={para.includes(a.id)} onClick={() => toggle(a.id)}>{para.includes(a.id) ? "✓ " : ""}{corto(a.nombre)}</Chip>)}
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onCancelar} className="font-body" style={{ flex: 1, background: C.card, border: `1px solid ${C.borde}`, borderRadius: 10, color: C.gris, fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
-        <button disabled={para.length === 0} onClick={() => onGuardar(p, para)} className="font-body" style={{ flex: 2, background: para.length ? ACENTO : C.input, border: "none", borderRadius: 10, color: para.length ? "#000000" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
+        <button onClick={() => { borrarBorradorPre(); onCancelar(); }} className="font-body" style={{ flex: 1, background: C.card, border: `1px solid ${C.borde}`, borderRadius: 10, color: C.gris, fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: "pointer" }}>Cancelar</button>
+        <button disabled={para.length === 0} onClick={() => { borrarBorradorPre(); onGuardar(p, para); }} className="font-body" style={{ flex: 2, background: para.length ? ACENTO : C.input, border: "none", borderRadius: 10, color: para.length ? "#000000" : "#6B6678", fontWeight: 700, fontSize: 13, padding: "11px 0", cursor: para.length ? "pointer" : "default" }}>
           Guardar · {total} semanas · {para.length} alumno{para.length === 1 ? "" : "s"}
         </button>
       </div>
@@ -430,9 +442,18 @@ export function AccesoPretemporadaCoach({ alumnos, plantelGrupos, onGuardar, onB
   const nombreDe = (id) => corto(alumnos.find((a) => a.id === id)?.nombre || "");
   const vista = viendo && lista.find((x) => x.plan.id === viendo);
   const cerrar = () => { if (editando) setEditando(null); else if (vista) setViendo(null); else setAbierto(false); };
+  const [borrador, setBorrador] = useState(() => leerBorradorPre());
+  useEffect(() => { if (!editando) setBorrador(leerBorradorPre()); }, [editando]);
   return (
     <>
       <div style={{ padding: "0 20px 12px" }}>
+        {borrador && borrador.plan && !editando && (
+          <div className="font-body" style={{ display: "flex", alignItems: "center", gap: 8, background: C.card, border: `1px solid ${ACENTO}`, borderRadius: 12, padding: "9px 12px", marginBottom: 8 }}>
+            <span style={{ flex: 1, minWidth: 0, color: C.texto, fontSize: 11.5, lineHeight: 1.35 }}>📝 Tenés una pretemporada sin guardar{borrador.plan.titulo ? ` («${borrador.plan.titulo}»)` : ""}. <span style={{ color: C.gris }}>Quedó guardada en el celular.</span></span>
+            <button onClick={() => { setEditando({ plan: borrador.plan, alumnoIds: borrador.para || [], nueva: !!borrador.nueva }); setAbierto(true); }} style={{ background: ACENTO, border: "none", borderRadius: 999, color: "#000000", fontSize: 11, fontWeight: 700, padding: "6px 11px", cursor: "pointer", whiteSpace: "nowrap" }}>Retomar</button>
+            <button onClick={() => { if (window.confirm("¿Descartar esa pretemporada sin guardar? No se puede recuperar.")) { borrarBorradorPre(); setBorrador(null); } }} title="Descartar" style={{ background: "none", border: "none", color: "#6B6678", fontSize: 13, cursor: "pointer", padding: "0 2px" }}>✕</button>
+          </div>
+        )}
         <button onClick={() => setAbierto(true)} className="font-body" style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, background: C.card, border: `1px solid ${C.borde}`, borderRadius: 12, padding: "10px 12px", cursor: "pointer", textAlign: "left" }}>
           <IconoCaja n="fuego" color="#FF6B35" />
           <span style={{ flex: 1, minWidth: 0 }}>
@@ -445,7 +466,7 @@ export function AccesoPretemporadaCoach({ alumnos, plantelGrupos, onGuardar, onB
       {abierto && (
         <Pantalla titulo={editando ? (editando.nueva ? "🔥 Nueva pretemporada" : "🔥 Editar pretemporada") : vista ? "🔥 Pretemporada" : "🔥 Pretemporadas"} onClose={cerrar}>
           {editando ? (
-            <EditorPretemporada inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos}
+            <EditorPretemporada inicial={editando.plan} alumnoIdsIniciales={editando.alumnoIds} alumnos={alumnos} plantelGrupos={plantelGrupos} nueva={!!editando.nueva}
               onCancelar={() => setEditando(null)} onGuardar={(plan, ids) => { onGuardar(plan, ids); setEditando(null); setViendo(plan.id); }} />
           ) : vista ? (
             <VistaPretemporada plan={vista.plan} pie={(
