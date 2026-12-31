@@ -951,7 +951,7 @@ function agruparCircuitos(lista) {
 // cuentan como link: así un ejercicio sin link no tapa el que cargaste en otra planificación.
 function videoEfectivo(ex) {
   if (!ex) return null;
-  return VIDEOS_GUARDADOS[ex.id] || VIDEOS_GUARDADOS[claveVideoNombre(ex.nombre)] || (esLinkDeVideo(ex.video) ? ex.video : null) || (!ex.demix && VIDEOS_DEMIX_POR_NOMBRE[claveDemix(ex.nombre)]) || null;
+  return videoExacto(ex.nombre) || VIDEOS_GUARDADOS[ex.id] || VIDEOS_GUARDADOS[claveVideoNombre(ex.nombre)] || (esLinkDeVideo(ex.video) ? ex.video : null) || (!ex.demix && VIDEOS_DEMIX_POR_NOMBRE[claveDemix(ex.nombre)]) || null;
 }
 // Para abrir: el link cargado, o si no hay, el video por defecto / búsqueda de YouTube.
 const videoParaVer = (ex) => videoEfectivo(ex) || videoDe({ nombre: ex.nombre });
@@ -979,6 +979,15 @@ const VIDEOS_POR_CATEGORIA = [
 // Video que el coach ya le cargó a un ejercicio con ese nombre (en la biblioteca o en el plan de
 // cualquier alumno): se recuerda por nombre, así no hay que volver a pegarlo en cada planificación.
 const claveVideoNombre = (nombre) => "n:" + limpiarNombreEjercicio(String(nombre || "").split(/\s[—–]\s/)[0]);
+// Último link que pegaste para un ejercicio con ESTE nombre exacto (en una planificación, plantilla o
+// la biblioteca): gana siempre, así al cambiar un video por uno más directo el nuevo queda en todos lados
+// (antes cada fila se quedaba con su copia vieja del link y parecía que no se había guardado).
+const claveVideoExacto = (nombre) => "f:" + limpiarNombreEjercicio(String(nombre || ""));
+function videoExacto(nombre) {
+  if (!nombre || !String(nombre).trim()) return null;
+  const v = VIDEOS_GUARDADOS[claveVideoExacto(nombre)];
+  return esLinkDeVideo(v) ? v : null;
+}
 const esLinkDeVideo = (v) => /^https?:\/\/\S+\.\S{2,}/.test(v || "") && !/youtube\.com\/results/.test(v);
 function videoConocido(nombre) {
   if (!nombre || !String(nombre).trim()) return null;
@@ -991,10 +1000,18 @@ function videoConocido(nombre) {
 }
 let RECORDAR_VIDEO = null; // lo conecta la app: (nombre, video) => guarda en videosGuardados
 const recordarVideo = (nombre, video) => { if (RECORDAR_VIDEO && nombre && esLinkDeVideo(video)) RECORDAR_VIDEO(nombre, video); };
+let OLVIDAR_VIDEO = null; // lo conecta la app: (nombre) => borra el link de ese nombre exacto
+// Lo que escribís en el casillero del link: si es un link, queda para ese ejercicio en todos lados; si lo
+// borrás (o todavía no es un link), se saca el que había, para que el casillero no lo vuelva a mostrar.
+const anotarVideoEscrito = (nombre, video) => { if (esLinkDeVideo(video)) recordarVideo(nombre, video); else if (OLVIDAR_VIDEO && nombre) OLVIDAR_VIDEO(nombre); };
+// Lo que muestra el casillero del link de una fila: el último que pegaste para ese ejercicio, o el suyo.
+const videoDelCasillero = (fila) => (fila && (videoExacto(fila.nombre) || fila.video)) || "";
 // Link que cargó el coach para esta fila: el suyo propio o el que le puso a ese ejercicio en otra
 // planificación o en la biblioteca. null si no hay ninguno (ahí se usa un video por defecto).
 function linkCargado(pe) {
   if (!pe) return null;
+  const exacto = videoExacto(pe.nombre);
+  if (exacto) return exacto;
   if (esLinkDeVideo(pe.video)) return pe.video;
   return videoConocido(pe.nombre);
 }
@@ -1296,7 +1313,7 @@ function kgDeSemana(plan, fila, i, alumno) {
 // Link de video para compartir fuera de la app: el que tiene el ejercicio, o el que ya le cargaste a
 // un ejercicio con ese nombre en otra planificación. Los de YouTube van cortos (youtu.be/…).
 function linkVideoParaCompartir(fila) {
-  const v = esLinkDeVideo(fila && fila.video) ? fila.video : videoConocido(fila && fila.nombre);
+  const v = linkCargado(fila);
   if (!v) return null;
   const id = extraerYoutubeId(v);
   return id ? `https://youtu.be/${id}` : v;
@@ -3390,18 +3407,18 @@ function FilaEjercicio({ fila, onChange, onRemove, onAddToLibrary, rolesPersonal
 
       <div style={{ marginBottom: 8 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 3 }}>
-          <div className="font-body" style={{ fontSize: 9, color: esBusqueda ? "#FF6B35" : "#8B8698" }}>{esLinkDeVideo(fila.video) ? "Link de YouTube (lo cargaste vos — queda guardado en la biblioteca para todos)" : videoConocido(fila.nombre) ? "✓ Usa el video que ya le cargaste a este ejercicio. Pegá otro acá si querés cambiarlo:" : esBusqueda ? "⚠ Todavía no hay un video puntual — pegá el link acá:" : "Sin link puntual — se usa un video por defecto. Pegá uno acá si querés poner otro:"}</div>
+          <div className="font-body" style={{ fontSize: 9, color: esBusqueda ? "#FF6B35" : "#8B8698" }}>{esLinkDeVideo(videoDelCasillero(fila)) ? "Link de YouTube (lo cargaste vos — queda guardado en la biblioteca para todos)" : videoConocido(fila.nombre) ? "✓ Usa el video que ya le cargaste a este ejercicio. Pegá otro acá si querés cambiarlo:" : esBusqueda ? "⚠ Todavía no hay un video puntual — pegá el link acá:" : "Sin link puntual — se usa un video por defecto. Pegá uno acá si querés poner otro:"}</div>
           <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(fila.nombre + " técnica")}`} target="_blank" rel="noopener noreferrer" className="font-body" style={{ fontSize: 9, color: "#7DD6C0", fontWeight: 700, textDecoration: "none", flexShrink: 0, marginLeft: 8 }}>🔍 Buscar en YouTube</a>
         </div>
         <div style={{ display: "flex", gap: 6 }}>
           <input
-            value={fila.video || ""}
-            onChange={(e) => { const v = e.target.value.trim(); set("video")(v || null); recordarVideo(fila.nombre, v); }}
+            value={videoDelCasillero(fila)}
+            onChange={(e) => { const v = e.target.value.trim(); set("video")(v || null); anotarVideoEscrito(fila.nombre, v); }}
             placeholder="https://youtube.com/watch?v=..."
             className="font-body"
             style={{ flex: 1, minWidth: 0, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }}
           />
-          {fila.video && <button onClick={() => set("video")(null)} className="font-body" style={{ flexShrink: 0, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
+          {videoDelCasillero(fila) && <button onClick={() => { set("video")(null); anotarVideoEscrito(fila.nombre, ""); }} className="font-body" style={{ flexShrink: 0, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
         </div>
       </div>
 
@@ -3787,16 +3804,16 @@ function PlanEditor({ plan, onChange: onChangeOriginal, claveDeshacer, version, 
           )}
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
             <input
-              value={w.video || ""}
-              onChange={(e) => { const v = e.target.value.trim(); updateWarm(w.id, { video: v || null }); recordarVideo(w.nombre, v); }}
+              value={videoDelCasillero(w)}
+              onChange={(e) => { const v = e.target.value.trim(); updateWarm(w.id, { video: v || null }); anotarVideoEscrito(w.nombre, v); }}
               placeholder="Pegar link de YouTube (opcional)"
               className="font-body"
               style={{ flex: 1, minWidth: 0, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#F4F1EA", padding: "5px 8px", fontSize: 10, boxSizing: "border-box" }}
             />
-            {w.video ? (
+            {videoDelCasillero(w) ? (
               <>
-                <button onClick={() => openVideo(w.video)} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 9, fontWeight: 700, cursor: "pointer", padding: 0, whiteSpace: "nowrap" }}>▶ ver video</button>
-                <button onClick={() => updateWarm(w.id, { video: null })} style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 12, cursor: "pointer", padding: "0 2px", flexShrink: 0 }}>✕</button>
+                <button onClick={() => openVideo(videoDelCasillero(w))} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 9, fontWeight: 700, cursor: "pointer", padding: 0, whiteSpace: "nowrap" }}>▶ ver video</button>
+                <button onClick={() => { updateWarm(w.id, { video: null }); anotarVideoEscrito(w.nombre, ""); }} style={{ background: "none", border: "none", color: "#E85D5D", fontSize: 12, cursor: "pointer", padding: "0 2px", flexShrink: 0 }}>✕</button>
               </>
             ) : videoConocido(w.nombre) ? (
               <button onClick={() => openVideo(videoConocido(w.nombre))} className="font-body" style={{ background: "none", border: "none", color: "#7DD6C0", fontSize: 9, fontWeight: 700, cursor: "pointer", padding: 0, whiteSpace: "nowrap" }}>✓ ▶ ya tiene link</button>
@@ -6457,6 +6474,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
   const [limite, setLimite] = useState(60);
   const [editandoId, setEditandoId] = useState(null);
   const [valorEdicion, setValorEdicion] = useState("");
+  const [videoGuardadoId, setVideoGuardadoId] = useState(null); // muestra «✓ Guardado» sin cerrar el ejercicio
   useEffect(() => { setLimite(60); }, [filtro, filtroGrupo, busqueda]);
   const ampliada = useBibliotecaAmpliada();
   const listaCompleta = useMemo(() => {
@@ -6496,7 +6514,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
           const esBusqueda = !videoEf;
           const editando = editandoId === e.id;
           return (
-            <div key={e.id} style={{ background: "var(--tb-s1)", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%", boxSizing: "border-box" }}>
+            <div key={e.id} id={"ej-" + e.id} style={{ background: "var(--tb-s1)", border: `1.5px solid ${e.color}`, borderRadius: 12, padding: 10, width: "100%", boxSizing: "border-box", scrollMarginTop: 80 }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <button onClick={() => openVideo(videoParaVer(e))} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", gap: 10, alignItems: "center", flex: 1, textAlign: "left" }}>
                   <div style={{ width: 34, height: 34, borderRadius: 8, background: `${e.color}22`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{e.emoji}</div>
@@ -6505,7 +6523,7 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
                     <div className="font-body" style={{ fontSize: 9, color: e.color, marginTop: 2, fontWeight: 600 }}>{e.categoria}{e.grupoMuscular ? ` · ${e.grupoMuscular}` : ""} · {e.material} · {e.dificultad}{!esBusqueda && <span style={{ color: "#7DD6C0" }}> · con video directo</span>}</div>
                   </div>
                 </button>
-                <button onClick={() => { setEditandoId(editando ? null : e.id); setValorEdicion(!esBusqueda ? videoEf : ""); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: editando ? "#7DD6C0" : "#8B8698", flexShrink: 0 }}>✏️</button>
+                <button onClick={() => { setEditandoId(editando ? null : e.id); setValorEdicion(!esBusqueda ? videoEf : ""); setVideoGuardadoId(null); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: editando ? "#7DD6C0" : "#8B8698", flexShrink: 0 }}>✏️</button>
                 <button onClick={() => onToggleFav(e.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: FAVORITOS_SET.has(e.id) ? "#FFC94A" : "#2E2E35", flexShrink: 0 }}>★</button>
                 <button onClick={() => { if (window.confirm(`¿Eliminar "${e.nombre}" de la biblioteca? Esta acción no se puede deshacer.`)) onEliminarExercise(e.id); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#E85D5D", flexShrink: 0, padding: "0 2px" }}>✕</button>
               </div>
@@ -6521,9 +6539,13 @@ function CoachEjercicios({ onAddExercise, version, onToggleFav, onEditVideo, onE
                     <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(e.nombre + " técnica")}`} target="_blank" rel="noopener noreferrer" className="font-body" style={{ fontSize: 9, color: "#7DD6C0", fontWeight: 700, textDecoration: "none", flexShrink: 0, marginLeft: 8 }}>🔍 Buscar en YouTube</a>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <input value={valorEdicion} onChange={(ev) => setValorEdicion(ev.target.value)} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
+                    <input value={valorEdicion} onChange={(ev) => { setValorEdicion(ev.target.value); setVideoGuardadoId(null); }} placeholder="https://youtube.com/watch?v=..." className="font-body" style={{ flex: 1, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#F4F1EA", padding: "6px 8px", fontSize: 11, boxSizing: "border-box" }} />
                     {valorEdicion && <button onClick={() => setValorEdicion("")} className="font-body" style={{ flexShrink: 0, background: "var(--tb-s2)", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#E85D5D", fontWeight: 700, fontSize: 12, padding: "0 10px", cursor: "pointer" }}>✕</button>}
-                    <button onClick={() => { onEditVideo(e.id, valorEdicion.trim()); setEditandoId(null); }} className="font-body" style={{ background: "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 12px", cursor: "pointer", fontSize: 11 }}>Guardar</button>
+                    <button onClick={() => { onEditVideo(e.id, valorEdicion.trim(), e.nombre); setVideoGuardadoId(e.id); const id = e.id; setTimeout(() => { const el = document.getElementById("ej-" + id); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60); }} className="font-body" style={{ background: videoGuardadoId === e.id ? "#33D6A6" : "#7DD6C0", border: "none", borderRadius: 6, color: "#0B2A2E", fontWeight: 700, padding: "0 12px", cursor: "pointer", fontSize: 11, whiteSpace: "nowrap" }}>{videoGuardadoId === e.id ? "✓ Guardado" : "Guardar"}</button>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, gap: 8 }}>
+                    <div className="font-body" style={{ fontSize: 9, color: videoGuardadoId === e.id ? "#33D6A6" : "#6B6678" }}>{videoGuardadoId === e.id ? "Listo: este link ya se usa en todas las planificaciones y plantillas con este ejercicio." : "Al guardar, el link nuevo reemplaza al viejo en todas las planificaciones y plantillas."}</div>
+                    <button onClick={() => { setEditandoId(null); setVideoGuardadoId(null); }} className="font-body" style={{ flexShrink: 0, background: "none", border: "1px solid var(--tb-l1)", borderRadius: 6, color: "#8B8698", fontWeight: 700, fontSize: 10, padding: "5px 10px", cursor: "pointer" }}>Cerrar</button>
                   </div>
                 </div>
               )}
@@ -10782,14 +10804,22 @@ export default function GymPlannerCoachApp() {
     // en el ejercicio de la biblioteca que se llama igual, así aparece para todos los alumnos.
     RECORDAR_VIDEO = (nombre, video) => setVideosGuardados((prev) => {
       const k = claveVideoNombre(nombre);
-      const n = { ...prev, [k]: video };
+      const n = { ...prev, [k]: video, [claveVideoExacto(nombre)]: video };
       EXERCISES.forEach((e) => { if (claveVideoNombre(e.nombre) === k) n[e.id] = video; });
       if (igualesProfundo(n, prev)) return prev;
       VIDEOS_GUARDADOS = n;
       setLibVersion((v) => v + 1);
       return n;
     });
-    return () => { RECORDAR_VIDEO = null; };
+    OLVIDAR_VIDEO = (nombre) => setVideosGuardados((prev) => {
+      const k = claveVideoExacto(nombre);
+      if (!(k in prev)) return prev;
+      const n = { ...prev }; delete n[k];
+      VIDEOS_GUARDADOS = n;
+      setLibVersion((v) => v + 1);
+      return n;
+    });
+    return () => { RECORDAR_VIDEO = null; OLVIDAR_VIDEO = null; };
   }, []);
   const crearGrupo = (nombre, coachIds) => setGrupos((prev) => [...prev, { id: uid(), nombre, coachIds }]);
   const editarGrupo = (grupoId, nombre, coachIds) => setGrupos((prev) => prev.map((g) => (g.id === grupoId ? { ...g, nombre, coachIds } : g)));
@@ -11368,14 +11398,29 @@ export default function GymPlannerCoachApp() {
   };
   // Edita el video de un ejercicio de la biblioteca, de forma simple y compartida (como pediste):
   // lo ve cualquier entrenador, y esta vez sí queda guardado de verdad entre sesiones.
-  const editarVideoLibreria = (id, video) => {
+  const editarVideoLibreria = (id, video, nombreEj) => {
     const nuevoVideo = video || null;
     setVideosGuardados((prev) => {
       const actualizado = { ...prev };
       if (nuevoVideo) actualizado[id] = nuevoVideo; else delete actualizado[id];
-      // también por nombre, así las planificaciones que tienen este ejercicio usan el link nuevo
+      // también por nombre, así las planificaciones y plantillas que tienen este ejercicio usan el link
+      // nuevo (aunque la fila ya tuviera guardado el link viejo)
       const ex = EXERCISES.find((e) => e.id === id);
-      if (ex) { const k = claveVideoNombre(ex.nombre); if (nuevoVideo) actualizado[k] = nuevoVideo; else delete actualizado[k]; }
+      const nombre = (ex && ex.nombre) || nombreEj;
+      if (nombre) {
+        [claveVideoNombre(nombre), claveVideoExacto(nombre)].forEach((k) => { if (nuevoVideo) actualizado[k] = nuevoVideo; else delete actualizado[k]; });
+        const kf = claveVideoExacto(nombre);
+        EXERCISES.forEach((e) => { if (e.id !== id && claveVideoExacto(e.nombre) === kf) { if (nuevoVideo) actualizado[e.id] = nuevoVideo; else delete actualizado[e.id]; } });
+      }
+      // Las variantes de este ejercicio en las planificaciones (ej. «Press banca plano — Con pausa») que
+      // tenían su propio link viejo: también pasan a usar el nuevo.
+      if (nombre) {
+        const kn = claveVideoNombre(nombre), kf = claveVideoExacto(nombre);
+        const ver = (f) => { if (f && f.nombre && claveVideoNombre(f.nombre) === kn) { const k = claveVideoExacto(f.nombre); if (k !== kf) { if (nuevoVideo) actualizado[k] = nuevoVideo; else delete actualizado[k]; } } };
+        const verPlan = (pl) => { if (!pl) return; (pl.calentamiento || []).forEach(ver); (pl.dias || []).forEach((d) => (d.bloques || []).forEach((b) => (b.ejercicios || []).forEach(ver))); };
+        alumnos.forEach((a) => { verPlan(a.plan); (a.planesSecundarios || []).forEach((x) => verPlan(x.plan)); if (a.planProximo) verPlan(a.planProximo.plan); });
+        templates.forEach((t) => verPlan(t.plan));
+      }
       VIDEOS_GUARDADOS = actualizado;
       return actualizado;
     });
