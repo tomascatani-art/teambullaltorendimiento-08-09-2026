@@ -3523,7 +3523,7 @@ function BloqueEditor({ bloque, onChange, onRemove, version, onAddToLibrary, rol
   );
 }
 
-function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, onCopiarDia }) {
+function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, onCopiarDia, onDuplicarDia }) {
   const hayEjercicios = dia.bloques.some((b) => b.ejercicios.length);
   const btnRapido = { background: "var(--tb-s1)", border: "1px solid var(--tb-l1)", borderRadius: 8, color: "#7DD6C0", fontWeight: 700, fontSize: 10, padding: "6px 9px", cursor: "pointer" };
   const updateBloque = (id, u) => onChange({ ...dia, bloques: dia.bloques.map((b) => (b.id === id ? u : b)) });
@@ -3543,8 +3543,9 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
         <input value={dia.nombre} onChange={(e) => onChange({ ...dia, nombre: e.target.value })} className="font-display" style={{ background: "transparent", border: "none", color: "#F4F1EA", fontSize: 15, fontWeight: 700, flex: 1 }} />
         <button onClick={onRemove} className="font-body" style={{ background: "none", border: "none", color: "#8B8698", fontSize: 10, cursor: "pointer", whiteSpace: "nowrap" }}>Eliminar día ✕</button>
       </div>
-      {hayEjercicios && onCopiarDia && (
+      {hayEjercicios && (onCopiarDia || onDuplicarDia) && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+          {onDuplicarDia && <button onClick={onDuplicarDia} className="font-body" style={btnRapido}>⧉ Duplicar día</button>}
           {onCopiarDia && <button onClick={() => onCopiarDia(dia)} className="font-body" style={btnRapido}>📤 Copiar este día a otro alumno</button>}
         </div>
       )}
@@ -3694,6 +3695,16 @@ function PlanEditor({ plan, onChange: onChangeOriginal, claveDeshacer, version, 
   const removeDia = (id) => onChange({ ...plan, dias: plan.dias.filter((d) => d.id !== id) });
   const addDia = () => onChange({ ...plan, dias: [...plan.dias, mkDia(`DÍA ${plan.dias.length + 1}`)] });
   const moverDia = (from, to) => { if (from === to || from == null) return; const dias = [...plan.dias]; const [item] = dias.splice(from, 1); dias.splice(to, 0, item); onChange({ ...plan, dias }); };
+  // Duplica un día completo (bloques y ejercicios) y lo deja justo debajo del original, con ids nuevos.
+  const duplicarDia = (id) => {
+    const i = plan.dias.findIndex((d) => d.id === id);
+    if (i < 0) return;
+    const d = JSON.parse(JSON.stringify(plan.dias[i]));
+    const copia = { ...d, id: uid(), nombre: `${d.nombre || `DÍA ${i + 1}`} (copia)`, diaSemana: "", bloques: (d.bloques || []).map((b) => ({ ...b, id: uid(), ejercicios: (b.ejercicios || []).map((f) => ({ ...f, id: uid() })) })) };
+    const dias = [...plan.dias];
+    dias.splice(i + 1, 0, copia);
+    onChange({ ...plan, dias });
+  };
   const duplicarSemana = () => {
     const nuevos = plan.dias.map((d) => ({ ...d, id: uid(), bloques: d.bloques.map((b) => ({ ...b, id: uid(), ejercicios: b.ejercicios.map((f) => ({ ...f, id: uid(), semanas: [...f.semanas] })) })) }));
     onChange({ ...plan, dias: [...plan.dias, ...nuevos] });
@@ -3865,7 +3876,7 @@ function PlanEditor({ plan, onChange: onChangeOriginal, claveDeshacer, version, 
               </span>
             </button>
           ) : (
-          <DiaEditor dia={d} onChange={(u) => updateDia(d.id, u)} onRemove={() => removeDia(d.id)} version={version} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} onCopiarDia={onCopiarDia} />
+          <DiaEditor dia={d} onChange={(u) => updateDia(d.id, u)} onRemove={() => removeDia(d.id)} version={version} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} onCopiarDia={onCopiarDia} onDuplicarDia={() => duplicarDia(d.id)} />
           )}
         </div>
       ))}
