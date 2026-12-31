@@ -3549,7 +3549,108 @@ function DiaEditor({ dia, onChange, onRemove, version, onAddToLibrary, rolesPers
   );
 }
 
-function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, historialRMAlumno, rmPrincipal, onConfirmarRM, notasAlumno, nombreAlumno, onResponderNota, onCopiarDia }) {
+// Deshacer / rehacer de las planificaciones (alumnos/as, rutinas extra, próximo plan y plantillas).
+// Guarda hasta 60 pasos. Lo que se escribe seguido en un mismo campo cuenta como un solo paso,
+// pero agregar, borrar o mover un ejercicio, un bloque o un día siempre es un paso aparte.
+const PASOS_DESHACER = 60;
+function firmaPlan(p) {
+  if (!p) return "";
+  const ids = (l) => (l || []).map((x) => x.id).join(",");
+  return [ids(p.calentamiento), ids(p.rm), (p.dias || []).map((d) => d.id + ":" + (d.bloques || []).map((b) => b.id + "(" + ids(b.ejercicios) + ")").join(";")).join("|")].join("/");
+}
+// Con clave (alumno/a o rutina extra) el historial sobrevive aunque cambies de pestaña y vuelvas.
+const HISTORIALES_DESHACER = new Map();
+const historialNuevo = () => ({ atras: [], adelante: [], ultimoMs: 0 });
+function historialDeClave(clave) {
+  if (clave == null) return historialNuevo();
+  if (!HISTORIALES_DESHACER.has(clave)) HISTORIALES_DESHACER.set(clave, historialNuevo());
+  return HISTORIALES_DESHACER.get(clave);
+}
+function useDeshacerPlan(plan, aplicar, clave) {
+  const ref = useRef(null);
+  if (ref.current === null) ref.current = historialDeClave(clave);
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const aplicarRef = useRef(aplicar);
+  aplicarRef.current = aplicar;
+  const [, setVer] = useState(0);
+  const claveRef = useRef(clave);
+  if (claveRef.current !== clave) { claveRef.current = clave; ref.current = historialDeClave(clave); }
+  const cambiar = (nuevo) => {
+    const h = ref.current;
+    const actual = planRef.current;
+    const ahora = Date.now();
+    const mismoArmado = firmaPlan(nuevo) === firmaPlan(actual);
+    // Seguir escribiendo en el mismo campo (sin agregar ni borrar nada) se junta en el mismo paso.
+    if (!(mismoArmado && h.agrupable && ahora - h.ultimoMs < 1500 && h.atras.length)) {
+      h.atras = [...h.atras, actual].slice(-PASOS_DESHACER);
+      setVer((v) => v + 1);
+    }
+    h.adelante = [];
+    h.ultimoMs = ahora;
+    h.agrupable = mismoArmado;
+    planRef.current = nuevo;
+    aplicarRef.current(nuevo);
+  };
+  const deshacer = () => {
+    const h = ref.current;
+    if (!h.atras.length) return;
+    const anterior = h.atras[h.atras.length - 1];
+    h.atras = h.atras.slice(0, -1);
+    h.adelante = [...h.adelante, planRef.current].slice(-PASOS_DESHACER);
+    h.ultimoMs = 0;
+    planRef.current = anterior;
+    aplicarRef.current(anterior);
+    setVer((v) => v + 1);
+  };
+  const rehacer = () => {
+    const h = ref.current;
+    if (!h.adelante.length) return;
+    const siguiente = h.adelante[h.adelante.length - 1];
+    h.adelante = h.adelante.slice(0, -1);
+    h.atras = [...h.atras, planRef.current].slice(-PASOS_DESHACER);
+    h.ultimoMs = 0;
+    planRef.current = siguiente;
+    aplicarRef.current(siguiente);
+    setVer((v) => v + 1);
+  };
+  // En la compu: Ctrl/Cmd+Z deshace y Ctrl/Cmd+Shift+Z o Ctrl+Y rehace (fuera de los campos de texto,
+  // que tienen su propio deshacer).
+  useEffect(() => {
+    const tecla = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const k = String(e.key || "").toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); deshacer(); }
+      else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); rehacer(); }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return { cambiar, deshacer, rehacer, pasosAtras: ref.current.atras.length, pasosAdelante: ref.current.adelante.length };
+}
+function BotonesDeshacer({ pasosAtras, pasosAdelante, onDeshacer, onRehacer }) {
+  const [aviso, setAviso] = useState(null);
+  useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 1400); return () => clearTimeout(t); }, [aviso]);
+  if (!pasosAtras && !pasosAdelante) return null;
+  const boton = (activo) => ({ background: "none", border: "none", padding: "10px 14px", fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", gap: 6, cursor: activo ? "pointer" : "default", color: activo ? "#FFC94A" : "#4A4658", fontFamily: "inherit" });
+  return createPortal((
+    <div style={{ position: "fixed", bottom: "calc(76px + env(safe-area-inset-bottom, 0px))", right: 12, zIndex: 60, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, pointerEvents: "none" }}>
+      {aviso && <div className="font-body" style={{ background: "rgba(28,26,36,0.95)", border: "1px solid #FFC94A", borderRadius: 8, color: "#FFC94A", fontSize: 11, fontWeight: 700, padding: "5px 10px" }}>{aviso}</div>}
+      <div className="font-body" style={{ pointerEvents: "auto", display: "flex", background: "rgba(28,26,36,0.92)", border: "1px solid var(--tb-l1)", borderRadius: 999, overflow: "hidden", boxShadow: "0 4px 14px rgba(0,0,0,0.45)" }}>
+        <button onClick={() => { if (!pasosAtras) return; onDeshacer(); setAviso("↶ Volviste un paso atrás"); }} disabled={!pasosAtras} title="Deshacer (volver atrás)" style={boton(pasosAtras)}><span style={{ fontSize: 17, lineHeight: 1 }}>↶</span>Atrás</button>
+        <div style={{ width: 1, background: "#26262C" }} />
+        <button onClick={() => { if (!pasosAdelante) return; onRehacer(); setAviso("↷ Volviste a hacer el cambio"); }} disabled={!pasosAdelante} title="Rehacer (ir adelante)" style={boton(pasosAdelante)}>Adelante<span style={{ fontSize: 17, lineHeight: 1 }}>↷</span></button>
+      </div>
+    </div>
+  ), document.body);
+}
+
+function PlanEditor({ plan, onChange: onChangeOriginal, claveDeshacer, version, onGuardarHistorialRM, onAddToLibrary, rolesPersonalizados, onAgregarRolPersonalizado, historialRMAlumno, rmPrincipal, onConfirmarRM, notasAlumno, nombreAlumno, onResponderNota, onCopiarDia }) {
+  const historial = useDeshacerPlan(plan, onChangeOriginal, claveDeshacer);
+  const onChange = historial.cambiar;
   const [warmPicking, setWarmPicking] = useState(false);
   const [dragIdx, setDragIdx] = useState(null);
   // Días minimizados en el editor (para no tener que subir y bajar tanto).
@@ -3628,6 +3729,7 @@ function PlanEditor({ plan, onChange, version, onGuardarHistorialRM, onAddToLibr
   return (
     <RmEditorCtx.Provider value={rmEditorCtx}>
     <div>
+      <BotonesDeshacer pasosAtras={historial.pasosAtras} pasosAdelante={historial.pasosAdelante} onDeshacer={historial.deshacer} onRehacer={historial.rehacer} />
       <div className="font-body" style={{ fontSize: 11, color: "#8B8698", fontWeight: 700, marginBottom: 8 }}>DATOS DEL MESOCICLO</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
         <MiniInput label="Objetivo" value={plan.meta.objetivo} onChange={setMeta("objetivo")} wide />
@@ -5404,30 +5506,9 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
   const [carpetaMedicionesAbierta, setCarpetaMedicionesAbierta] = useState(false);
   const [masOpcionesPlan, setMasOpcionesPlan] = useState(false);
   const [guardandoVersion, setGuardandoVersion] = useState(false);
-  // Historial de "Deshacer": guarda una copia del plan justo antes de cada cambio, para poder
-  // volver atrás con un toque si borrás un día, un bloque, o cualquier otra cosa por error.
-  const [historialPlan, setHistorialPlan] = useState([]);
-  const [redoPlan, setRedoPlan] = useState([]);
-  useEffect(() => { setHistorialPlan([]); setRedoPlan([]); }, [alumno.id]); // arranca de cero al cambiar de alumno/a
-  const cambiarPlanConHistorial = (newPlan) => {
-    setHistorialPlan((h) => [...h.slice(-9), alumno.plan]); // guardamos hasta 10 pasos atrás
-    setRedoPlan([]); // un cambio nuevo invalida lo que se podía "rehacer"
-    onUpdatePlan(alumno.id, newPlan);
-  };
-  const deshacerUltimoCambio = () => {
-    if (historialPlan.length === 0) return;
-    const anterior = historialPlan[historialPlan.length - 1];
-    setHistorialPlan((h) => h.slice(0, -1));
-    setRedoPlan((r) => [...r.slice(-9), alumno.plan]);
-    onUpdatePlan(alumno.id, anterior);
-  };
-  const rehacerUltimoCambio = () => {
-    if (redoPlan.length === 0) return;
-    const siguiente = redoPlan[redoPlan.length - 1];
-    setRedoPlan((r) => r.slice(0, -1));
-    setHistorialPlan((h) => [...h.slice(-9), alumno.plan]);
-    onUpdatePlan(alumno.id, siguiente);
-  };
+  // El «↶ Atrás / Adelante ↷» de la planificación ahora vive en el propio editor (PlanEditor),
+  // así también funciona en rutinas extra, próximo plan y plantillas.
+  const cambiarPlanConHistorial = (newPlan) => onUpdatePlan(alumno.id, newPlan);
   const ejerciciosConHistorialCoach = Object.keys(alumno.historialRM || {}).filter((k) => (alumno.historialRM[k] || []).length > 0);
   const [ejercicioRMCoach, setEjercicioRMCoach] = useState(ejerciciosConHistorialCoach[0] || null);
   useEffect(() => {
@@ -5502,7 +5583,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           <PlanEditor
             plan={{ calentamiento: [], dias: [], rm: [], ...p.plan, meta: { ...((p.plan && p.plan.meta) || {}) } }}
             onChange={(pl) => onUpdateAlumno(alumno.id, { planesSecundarios: alumno.planesSecundarios.map((x) => (x.id === p.id ? { ...x, plan: pl } : x)) })}
-            version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} rmPrincipal={(alumno.plan && alumno.plan.rm) || []} nombreAlumno={alumno.nombre}
+            claveDeshacer={p.id} version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} rmPrincipal={(alumno.plan && alumno.plan.rm) || []} nombreAlumno={alumno.nombre}
           />
           <button onClick={cerrarExtra} className="font-body" style={{ width: "100%", marginTop: 4, background: "#FF6B35", color: "#000000", border: "none", borderRadius: 10, fontWeight: 700, fontSize: 14, padding: 13, cursor: "pointer" }}>✓ Listo, volver al perfil</button>
           <div className="font-body" style={{ color: "#6B6678", fontSize: 10, textAlign: "center", marginTop: 6 }}>Los cambios se guardan solos.</div>
@@ -5513,13 +5594,6 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
   }
   return (
     <div>
-      {tab === "plan" && (historialPlan.length > 0 || redoPlan.length > 0) && (
-        <div style={{ position: "fixed", bottom: "calc(72px + env(safe-area-inset-bottom, 0px))", right: 14, zIndex: 50, display: "flex", background: "rgba(28,26,36,0.85)", border: "1px solid var(--tb-l1)", borderRadius: 999, overflow: "hidden" }}>
-          <button onClick={deshacerUltimoCambio} disabled={historialPlan.length === 0} title="Deshacer" style={{ background: "none", border: "none", padding: "8px 11px", fontSize: 15, cursor: historialPlan.length ? "pointer" : "default", color: historialPlan.length ? "#FFC94A" : "#4A4658" }}>⬅</button>
-          <div style={{ width: 1, background: "#26262C" }} />
-          <button onClick={rehacerUltimoCambio} disabled={redoPlan.length === 0} title="Rehacer" style={{ background: "none", border: "none", padding: "8px 11px", fontSize: 15, cursor: redoPlan.length ? "pointer" : "default", color: redoPlan.length ? "#FFC94A" : "#4A4658" }}>➡</button>
-        </div>
-      )}
       <div style={{ padding: "20px 20px 8px", display: "flex", alignItems: "center", gap: 10 }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: "#F4F1EA", fontSize: 18, cursor: "pointer" }}>←</button>
         <Avatar text={alumno.foto} foto={alumno.fotoPerfil} size={36} />
@@ -5861,7 +5935,7 @@ function AlumnoDetalle({ alumno, alumnos, templates, onBack, onAsignarPlantilla,
           {pp && viendoProximo ? (
             <PlanEditor key={"prox-" + pp.id} plan={pp.plan} onChange={(plan) => onUpdateAlumno(alumno.id, { planProximo: { ...pp, plan } })} version={version} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} />
           ) : (
-            <PlanEditor plan={alumno.plan} onChange={cambiarPlanConHistorial} version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} notasAlumno={alumno.notasEjercicios} nombreAlumno={alumno.nombre} onCopiarDia={setDiaACopiar} onResponderNota={(clave, texto) => onUpdateAlumno(alumno.id, { notasEjercicios: { ...(alumno.notasEjercicios || {}), [clave]: { ...((alumno.notasEjercicios || {})[clave] || {}), respuesta: texto && texto.trim() ? { texto: texto.trim(), fecha: todayISO() } : null } } })} onConfirmarRM={(ejercicio, valor, de) => onUpdateAlumno(alumno.id, { avisosRM: [...(alumno.avisosRM || []), { id: uid(), ejercicio, de, a: valor, fecha: new Date().toISOString(), por: "coach", confirmado: true }].slice(-30) })} />
+            <PlanEditor plan={alumno.plan} onChange={cambiarPlanConHistorial} claveDeshacer={alumno.id} version={version} onGuardarHistorialRM={(ejercicio, valor) => onGuardarHistorialRM(alumno.id, ejercicio, valor)} onAddToLibrary={onAddToLibrary} rolesPersonalizados={rolesPersonalizados} onAgregarRolPersonalizado={onAgregarRolPersonalizado} historialRMAlumno={alumno.historialRM} notasAlumno={alumno.notasEjercicios} nombreAlumno={alumno.nombre} onCopiarDia={setDiaACopiar} onResponderNota={(clave, texto) => onUpdateAlumno(alumno.id, { notasEjercicios: { ...(alumno.notasEjercicios || {}), [clave]: { ...((alumno.notasEjercicios || {})[clave] || {}), respuesta: texto && texto.trim() ? { texto: texto.trim(), fecha: todayISO() } : null } } })} onConfirmarRM={(ejercicio, valor, de) => onUpdateAlumno(alumno.id, { avisosRM: [...(alumno.avisosRM || []), { id: uid(), ejercicio, de, a: valor, fecha: new Date().toISOString(), por: "coach", confirmado: true }].slice(-30) })} />
           )}
         </div>
       )}
