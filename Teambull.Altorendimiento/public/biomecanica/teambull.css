@@ -485,6 +485,14 @@ html.gv-abierto, html.gv-abierto body { overflow: hidden; }
 .gv-acciones .gv-armar, .gv-acciones .gv-compartir { flex: 1 1 100%; }
 .gv-barra { flex: 1; height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .gv-barra i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.sv-paso { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.sv-paso[hidden] { display: none; }
+.sv-paso > b { font: 800 15px var(--sans); }
+.sv-esc { display: block; max-width: 100%; max-height: 46vh; width: auto; height: auto; touch-action: none; cursor: crosshair; }
+.sv-d { display: flex; align-items: center; gap: 6px; font: 600 13px var(--sans); white-space: nowrap; }
+.sv-d input { width: 4em; }
+.sv-acciones[hidden] { display: none; }
+.fl-video { margin: 10px 0 4px; }
 
 /* Predicción: reps que le quedan (en vivo) y «fue su máximo» */
 .gy-vivo-rep.gy-vivo-rir { margin-left: 0; }

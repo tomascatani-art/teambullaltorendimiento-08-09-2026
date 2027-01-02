@@ -1575,6 +1575,11 @@ function momentsUi() {
   $('mom-out').innerHTML = `${flightHtml(state.flight)}<div class="table-wrap"><table class="data sheet wide mom-table">${head}${body}</table></div>
     <p class="fine">Tiempos con precisión de un cuadro (±${fmt(frameDur, 3)} s a ${fmt(r.meta.fps, 0)} fps). Ángulos 2D en el plano de la imagen, solo con confianza ≥ ${r.meta.minVisibility}; – = articulación no vista con confianza en ese cuadro; * = punto interpolado. Tocá una fila para ir a ese cuadro.</p>`;
   const fc = $('mom-flight-show'); if (fc) fc.onchange = () => { state.showFlight = fc.checked; draw(); };
+  const sv = $('mom-salida-video'); if (sv) sv.onclick = async () => {
+    video.pause();
+    const { abrirVideoSalida } = await import('./salida-video.js');
+    abrirVideoSalida({ r, rows, cam: camOf(r), url: state.url || video.currentSrc, nombre: r.meta.swimmer === 'Sin nombre' ? '' : r.meta.swimmer, fecha: r.meta.date, marcas: r.salidaMarcas || null, onMarcas: (m) => { r.salidaMarcas = m; } });
+  };
   $('mom-out').querySelectorAll('tr[data-frame]').forEach(tr => tr.onclick = (e) => {
     const del = e.target.closest('[data-del]');
     if (del) { state.moments = state.moments.filter(m => m.frame !== +del.dataset.del); momentsUi(); drawChart(); return; }
@@ -1593,6 +1598,7 @@ function flightHtml(fl) {
     ${fl.body ? kpi('Cuerpo al entrar', g(fl.body.deg), `${e(fl.body)} · cadera → mano; + = mano más abajo`) : ''}
   </div>
   ${fl.warn.map(w => `<div class="obs baja">${esc(w)}</div>`).join('')}
+  <button class="btn primary small fl-video" id="mom-salida-video" type="button">Video de la salida con datos (4K)</button>
   <label class="check fl-show"><input type="checkbox" id="mom-flight-show"${state.showFlight ? ' checked' : ''}> Ver trayectoria en el video</label>
   <p class="fine">Cadera = punto medio de las dos caderas, como aproximación del centro de masa, en ${fl.pts.length} cuadros. Se ajusta una parábola (vuelo libre) y de ahí sale la dirección al despegar y al entrar; el margen sale del error de ese ajuste (${fmt(fl.rms, 1)} px). Ángulos en el plano de la imagen: valen con toma lateral, cámara fija y nivelada. Si la cámara se movió o está en diagonal, el ángulo real es otro.</p></div>`;
 }

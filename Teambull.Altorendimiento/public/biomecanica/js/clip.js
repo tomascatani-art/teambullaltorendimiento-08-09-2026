@@ -13,9 +13,17 @@ const CANDIDATES = [
 
 export const canExportClip = () => typeof window.VideoEncoder === 'function' && typeof window.VideoFrame === 'function';
 
+// H.264 nivel 5.1 para más de 1080p (4K); el nivel 4.0 de la lista común llega solo hasta 1080p
+const CANDIDATES_4K = [
+  { codec: 'avc1.640033', mux: 'avc' },
+  { codec: 'avc1.4d0033', mux: 'avc' },
+  { codec: 'avc1.640034', mux: 'avc' },
+];
+
 async function pickCodec(width, height, fps) {
-  for (const c of CANDIDATES) {
-    const cfg = { codec: c.codec, width, height, bitrate: Math.round(width * height * fps * 0.12), framerate: fps };
+  const lista = width * height > 1920 * 1088 ? [...CANDIDATES_4K, ...CANDIDATES] : CANDIDATES;
+  for (const c of lista) {
+    const cfg = { codec: c.codec, width, height, bitrate: Math.round(Math.min(width * height * fps * 0.12, 40e6)), framerate: fps };
     if (c.mux === 'avc') cfg.avc = { format: 'avc' };
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return { ...c, cfg }; } catch {}
   }
