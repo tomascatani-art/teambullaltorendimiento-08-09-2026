@@ -1578,7 +1578,8 @@ function momentsUi() {
   const sv = $('mom-salida-video'); if (sv) sv.onclick = async () => {
     video.pause();
     const { abrirVideoSalida } = await import('./salida-video.js');
-    abrirVideoSalida({ r, rows, cam: camOf(r), url: state.url || video.currentSrc, nombre: r.meta.swimmer === 'Sin nombre' ? '' : r.meta.swimmer, fecha: r.meta.date, marcas: r.salidaMarcas || null, onMarcas: (m) => { r.salidaMarcas = m; } });
+    abrirVideoSalida({ r, rows, cam: camOf(r), url: state.url || video.currentSrc, nombre: r.meta.swimmer === 'Sin nombre' ? '' : r.meta.swimmer, fecha: r.meta.date, marcas: r.salidaMarcas || null, onMarcas: (m) => { r.salidaMarcas = m; },
+      onMomento: (label, de, a) => { const m = state.moments.find(q => q.label === label && q.frame === de); if (m) { m.frame = a; momentsUi(); drawChart(); } } });
   };
   $('mom-out').querySelectorAll('tr[data-frame]').forEach(tr => tr.onclick = (e) => {
     const del = e.target.closest('[data-del]');

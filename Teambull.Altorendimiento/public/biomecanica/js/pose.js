@@ -93,6 +93,7 @@ const PARTES = {
   'vendor/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm': 4,
   'models/pose_landmarker_full.task.wasm': 3,
   'models/pose_landmarker_lite.task.wasm': 2,
+  'models/pose_landmarker_heavy.task.wasm': 8, // solo para afinar la salida (se baja cuando hace falta)
 };
 const unidos = new Map();
 function archivoUnido(ruta, base) {
@@ -386,3 +387,24 @@ export async function seguirPose(video, times, i0, pose0, landmarker, { frameDur
   }
   return out;
 }
+
+// ---------- recorte girado (salidas) ----------
+// El modelo de pose está entrenado con personas paradas: con el cuerpo horizontal o cabeza abajo (vuelo y
+// entrada de una salida) confunde brazos con piernas o achica el esqueleto. Girando el recorte para que el
+// cuerpo quede parado, lo reconoce. lm en modo IMAGE. theta en radianes (giro aplicado a la imagen).
+// Devuelve candidatos en píxeles del video: [{ pts: [[x, y, vis, pres]...], score }].
+export function detectarGirado(video, lm, ctx, size, cx, cy, side, theta) {
+  const s = size / side;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, size, size);
+  ctx.translate(size / 2, size / 2); ctx.rotate(theta); ctx.scale(s, s); ctx.translate(-cx, -cy);
+  ctx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  let cands = [];
+  try { const res = lm.detect(ctx.canvas); cands = res.landmarks || []; } catch { cands = []; }
+  const c = Math.cos(-theta), sn = Math.sin(-theta);
+  return cands.map(p => ({
+    pts: p.map(q => { const u = (q.x * size - size / 2) / s, v = (q.y * size - size / 2) / s; return [cx + c * u - sn * v, cy + sn * u + c * v, q.visibility ?? 0, q.presence ?? 1]; }),
+  }));
+}
+export { seekTo as buscarCuadro };

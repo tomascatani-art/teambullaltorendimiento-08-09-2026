@@ -493,6 +493,9 @@ html.gv-abierto, html.gv-abierto body { overflow: hidden; }
 .sv-d input { width: 4em; }
 .sv-acciones[hidden] { display: none; }
 .fl-video { margin: 10px 0 4px; }
+.sv-mom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 14px var(--sans); }
+.sv-mom > span { flex: 1 1 9em; }
+.sv-mom b { min-width: 6.5em; text-align: center; }
 
 /* Predicción: reps que le quedan (en vivo) y «fue su máximo» */
 .gy-vivo-rep.gy-vivo-rir { margin-left: 0; }
