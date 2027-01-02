@@ -42,6 +42,8 @@ const ANG = [
   { id: 'rodilla', label: 'Rodilla', pts: (L) => [L.h, L.k, L.a] },
 ];
 
+// ángulo mínimo creíble de cada articulación en una salida
+const POSIBLE = { cuello: 90, muneca: 90, codo: 30, hombro: 0, cadera: 30, rodilla: 30 };
 function angulo(a, b, c) {
   const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
   const n = Math.hypot(...v1) * Math.hypot(...v2);
@@ -118,7 +120,8 @@ export function prepararSalida(r, rows, cam, marcas, girado = false) {
       let pts, okA;
       if (A.id === 'cuello') { pts = [cabeza, hombro, cad]; okA = (ok(i, 7) || ok(i, 8) || ok(i, 0)) && (ok(i, 11) || ok(i, 12)) && (ok(i, 23) || ok(i, 24)); }
       else { const js = A.pts(L); pts = js.map(j => P(i, j)); okA = js.every(j => ok(i, j)); }
-      const v = pts.every(Boolean) ? angulo(...pts) : NaN;
+      let v = pts.every(Boolean) ? angulo(...pts) : NaN;
+      if (v < (POSIBLE[A.id] ?? 0)) v = NaN; // menos que eso es una pose mal leída (cabeza tapada por los brazos, mano sin ver)
       angs[A.id] = { v, ok: okA && Number.isFinite(v) };
     }
     cuadros.push({
@@ -294,7 +297,7 @@ function sobreVideo(ctx, k, S, st, V, VB, kk, pausa) {
   for (let m = 0; m <= S.D; m++) {
     const a = VB(S.deM([m, 0])), b = VB(S.deM([m, 0.12]));
     linea(ctx, [a, b], '#fff', 4, false);
-    if (m === 0 || m === S.D) etiquetaEn(ctx, `${m} m`, b[0] - 30, b[1] - 30, C.rojo, 26);
+    if (m === 0 || m === S.D) etiquetaEn(ctx, `${m} m`, b[0] - 30, b[1] - 30, C.rojo, 26, undefined, CAJA.video);
   }
   // recorrido del centro de masa hasta este cuadro (estimado) y de la cadera (medido)
   const cadT = [], cmT = [];
@@ -492,7 +495,7 @@ function graficos(ctx, k, S) {
     for (let q = 0; q <= 3; q++) { const v = ya + (yb - ya) * q / 3, yy = Y(v); ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(R, yy); ctx.stroke(); ctx.fillText(f(v, Math.abs(yb - ya) > 20 ? 0 : 1), L - 10, yy); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const pasoX = xb - xa < 3 ? 0.5 : 1;
-    for (let m = Math.ceil(xa / pasoX) * pasoX; m <= xb + 1e-9; m += pasoX) { const xx = X(m); ctx.beginPath(); ctx.moveTo(xx, Tp); ctx.lineTo(xx, Bt); ctx.stroke(); ctx.fillText(`${f(m, m % 1 ? 1 : 0)} m`, xx, Bt + 8); }
+    for (let m = Math.ceil(xa / pasoX) * pasoX; m <= xb + 1e-9; m += pasoX) { const xx = X(m); ctx.beginPath(); ctx.moveTo(xx, Tp); ctx.lineTo(xx, Bt); ctx.stroke(); ctx.fillText(`${f(Math.abs(m) < 1e-9 ? 0 : m, m % 1 ? 1 : 0)} m`, xx, Bt + 8); }
     if (ya < 0 && yb > 0) linea(ctx, [[L, Y(0)], [R, Y(0)]], '#3a4150', 2, false);
     // momentos: despegue y entrada
     for (const [kk, lab] of [[S.kD, 'Despegue'], [S.kE, 'Entrada']]) {
